@@ -247,7 +247,7 @@ export function MarkdownRenderer({
     ),
     th: ({ node, ...props }) => (
       <th
-        className="border-r border-slate-200 px-4 py-2.5 text-left font-bold whitespace-nowrap text-slate-900 last:border-r-0"
+        className="border-r border-slate-200 px-4 py-2.5 text-left font-bold text-slate-900 last:border-r-0"
         {...props}
       />
     ),
