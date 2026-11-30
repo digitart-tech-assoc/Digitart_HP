@@ -246,9 +246,17 @@ export function MarkdownRenderer({
       <tr className="border-b border-slate-200 last:border-b-0" {...props} />
     ),
     th: ({ node, ...props }) => (
-      <th className="px-4 py-2.5 text-left font-bold whitespace-nowrap text-slate-900" {...props} />
+      <th
+        className="border-r border-slate-200 px-4 py-2.5 text-left font-bold whitespace-nowrap text-slate-900 last:border-r-0"
+        {...props}
+      />
     ),
-    td: ({ node, ...props }) => <td className="px-4 py-2.5 font-medium" {...props} />,
+    td: ({ node, ...props }) => (
+      <td
+        className="border-r border-slate-200 px-4 py-2.5 font-medium last:border-r-0"
+        {...props}
+      />
+    ),
   };
 
   /*
