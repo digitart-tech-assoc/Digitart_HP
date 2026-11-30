@@ -232,6 +232,31 @@ export function MarkdownRenderer({
     hr: ({ node, ...props }) => (
       <hr className="my-10 border-t-2 border-dashed border-slate-100" {...props} />
     ),
+    // Tailwind の preflight で表の罫線が消えるため、表の部品ごとに見た目を付ける。
+    // 列が多い表でも本文の幅を超えて崩れないよう、表だけを横スクロールさせる
+    table: ({ node, ...props }) => (
+      <div className="mb-5 overflow-x-auto rounded-xl border border-slate-200">
+        <table className="w-full border-collapse text-sm text-slate-700 md:text-base" {...props} />
+      </div>
+    ),
+    thead: ({ node, ...props }) => (
+      <thead className="border-b border-slate-200 bg-slate-50" {...props} />
+    ),
+    tr: ({ node, ...props }) => (
+      <tr className="border-b border-slate-200 last:border-b-0" {...props} />
+    ),
+    th: ({ node, ...props }) => (
+      <th
+        className="border-r border-slate-200 px-4 py-2.5 text-left font-bold text-slate-900 last:border-r-0"
+        {...props}
+      />
+    ),
+    td: ({ node, ...props }) => (
+      <td
+        className="border-r border-slate-200 px-4 py-2.5 font-medium last:border-r-0"
+        {...props}
+      />
+    ),
   };
 
   /*
