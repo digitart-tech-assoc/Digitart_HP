@@ -1,6 +1,6 @@
 # Digitart テクノロジー愛好会 公式サイト
 
-<https://www.digitart.jp> のリポジトリ。Next.js（App Router / TypeScript / Tailwind CSS v4）で作り、`@cloudflare/next-on-pages` で Cloudflare Pages に公開している。人間向けの説明は [README.md](README.md)。
+<https://www.digitart.jp> のリポジトリ。Next.js（App Router / TypeScript / Tailwind CSS v4）で作り、OpenNext（`@opennextjs/cloudflare`）で Cloudflare Workers に公開している。人間向けの説明は [README.md](README.md)。
 
 ## Build & Test
 
@@ -10,9 +10,10 @@
 - Lint `npm run lint`
 - 型チェック `npm run typecheck`
 - ユニットテスト `npm test`（Vitest）
-- ビルド `npm run build`（記事の frontmatter と `content/*.json` の zod による検証もここで行われる）
+- ビルド `npm run build`（記事の frontmatter と `content/*.json` の zod による検証もここで行われる）。CI は本番と同じく `npx opennextjs-cloudflare build` でビルドし、内部で `npm run build` も実行される
 - E2E のスモークテスト `npm run test:e2e`（Playwright。先に `npm run build` が必要。初回は `npx playwright install chromium` でブラウザを入れる）
 - 動作確認: `npm run dev` で <http://localhost:3000> を開く。UI の変更は実際の画面で確認する
+- 本番と同じ環境での確認: ルーティング・ヘッダー・キャッシュ・サーバー側の処理（管理画面など）を変えたときは、`npm run preview`（OpenNext でビルドし、ローカルの Workers ランタイムで起動する）でも確認する。`npm run dev` では Workers 特有の問題は見つからない
 
 依存は `npm ci` で入れる。Node.js は `.node-version`（24）、npm は 11 を使い、古い npm で `package-lock.json` を書き換えない。
 
@@ -72,10 +73,10 @@ PR のレビューでは、次の観点で確認する。項目を細かく増�
 - 公開ページの URL の変更・削除（外部からのリンクと検索結果に影響する）。
 - 記事の frontmatter・`content/*.json` のスキーマの変更（既存の記事と管理画面からの投稿に影響する）。
 - npm パッケージの追加・削除・メジャーバージョンの更新。
-- 環境変数の追加・変更（Cloudflare Pages と GitHub Actions の設定も変える必要がある）。
+- 環境変数の追加・変更（Cloudflare Workers と GitHub Actions の設定も変える必要がある）。
 - 認証（`lib/adminSession.ts`・`features/auth/`）、記事 HTML の許可リスト（`components/markdown/sanitizeSchema.ts`）、セキュリティヘッダー（`lib/securityHeaders.ts`）の変更。
 - `.github/workflows/` の変更、特に `permissions` の変更。
-- ビルド・デプロイ設定（`next.config.ts`・`wrangler.toml`・`public/_headers`）の変更。
+- ビルド・デプロイ設定（`next.config.ts`・`open-next.config.ts`・`wrangler.toml`・`public/_headers`）の変更。
 - 破壊的操作（ファイルの一括削除、外部サービスへの書き込み等）の実行。
 
 ### Never

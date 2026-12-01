@@ -12,7 +12,8 @@ export default defineConfig({
   },
   test: {
     include: ["**/*.test.{ts,tsx}"],
-    exclude: ["node_modules/**", ".next/**", "e2e/**"],
+    // .open-next は OpenNext のビルド結果で、テストファイルもソースごと複製されているため除く
+    exclude: ["node_modules/**", ".next/**", ".open-next/**", "e2e/**"],
     environment: "node",
   },
 });

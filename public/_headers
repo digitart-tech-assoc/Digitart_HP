@@ -1,4 +1,13 @@
-# Cloudflare Pages が静的ファイルに付けるヘッダー（https://developers.cloudflare.com/pages/configuration/headers/）
+# Cloudflare が静的ファイルに付けるヘッダー。Pages と Workers の Static Assets で書式は同じ
+# （https://developers.cloudflare.com/pages/configuration/headers/ ・ https://developers.cloudflare.com/workers/static-assets/headers/）
+# 静的ファイルの Cache-Control は next.config.ts の headers() では変えられないため、ここで指定する
+
 # 画像は同じファイル名のまま差し替えることがあるため、古い画像が残っても困らない 1 日にとどめる
 /images/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+# ビルドの成果物はファイル名に内容のハッシュが入り、中身が変わると URL も変わるので、1 年間・再検証なし（immutable）でキャッシュさせる。
+# Pages では今もこの値で配信されているが、Workers の Static Assets は既定で max-age=0, must-revalidate になり、
+# 読み込みのたびに再検証が走るため、OpenNext への移行後も同じ値になるようにここでも指定する
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable
