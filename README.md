@@ -130,5 +130,5 @@ GitHub のアカウントがあり、Git を使えるメンバー向けの方法
 - Cloudflare Workers Builds の Git 連携で、`main` へのマージ時に自動でビルド・公開されます（`main` 以外のブランチは、本番とは別に Workers Builds に接続したプレビュー用の Worker `digitart-hp-worker-preview` に、`npm run deploy:preview` でデプロイされます。本番の Worker では `main` 以外のブランチをビルドしません。プレビュー用の Worker には本番の secret を設定せず、Cloudflare Access で保護します）
 - ビルドには OpenNext（`@opennextjs/cloudflare`）を使っています（設定は `open-next.config.ts` と `wrangler.toml`）。デプロイは必ず `npm run deploy`（`opennextjs-cloudflare deploy`）で行います。`wrangler deploy` を直接使うと、ページのキャッシュが入らず一部のページが表示できなくなります
 - `GITHUB_OWNER`・`GITHUB_REPO` は `wrangler.toml` の `[vars]` に、秘密情報は Worker の secret に設定します（[docs/requirements.md](docs/requirements.md) の「9. 環境変数・外部サービス」）
-- 管理画面のパスワード（`ADMIN_PASSWORD`）は、GitHub Actions（`.github/workflows/rotate-password.yml`）が毎週日曜 0 時（UTC）に自動で変更し、再デプロイが完了してから Discord に通知します。再デプロイに失敗したときは、パスワードを含まない失敗の通知が Discord に届くので、原因を直してからこのワークフローを手動実行してください（新しいパスワードが登録済みだと、次のデプロイで誰も知らないパスワードに切り替わるため）。手動で変えたいときも、このワークフローを手動実行してください
-- 上記のワークフローには、リポジトリのシークレット `CLOUDFLARE_API_TOKEN`・`CLOUDFLARE_ACCOUNT_ID`・`DISCORD_WEBHOOK` が必要です
+- 管理画面のパスワード（`ADMIN_PASSWORD`）は、GitHub Actions（`.github/workflows/rotate-password.yml`）が毎週日曜 0 時（UTC）に自動で変更し、Worker の secret に登録してから Discord に通知します（登録した時点で本番に反映されます）。失敗したときは、パスワードを含まない失敗の通知が Discord に届くので、原因を直してからこのワークフローを手動実行してください。手動で変えたいときも、このワークフローを手動実行してください
+- 上記のワークフローには、リポジトリのシークレット `CLOUDFLARE_API_TOKEN`（Workers のスクリプトを編集できる権限）・`CLOUDFLARE_ACCOUNT_ID`・`DISCORD_WEBHOOK` が必要です
