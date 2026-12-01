@@ -21,3 +21,18 @@ service = "digitart-hp-worker"
 [vars]
 GITHUB_OWNER = "digitart-tech-assoc"
 GITHUB_REPO = "Digitart_HP"
+
+# main 以外のブランチのプレビュー用の Worker（`npm run deploy:preview`）。本番の Worker に `versions upload` でプレビュー版を作ると、
+# 最新のバージョンがデプロイされていない状態になり、パスワードのローテーション（wrangler secret put）が失敗するため、別の Worker にする。
+# 本番の secret を使わせないため、この Worker には secret を設定しない（管理画面には誰もログインできない）。
+# services と vars は環境ごとに書く必要がある（上の設定は引き継がれない）
+[env.preview]
+name = "digitart-hp-worker-preview"
+
+[[env.preview.services]]
+binding = "WORKER_SELF_REFERENCE"
+service = "digitart-hp-worker-preview"
+
+[env.preview.vars]
+GITHUB_OWNER = "digitart-tech-assoc"
+GITHUB_REPO = "Digitart_HP"
