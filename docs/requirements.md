@@ -353,6 +353,7 @@ npm run test:e2e
 - ISR（`revalidate`）は使わないため、キャッシュはビルド時に作ったページを読むだけの `staticAssetsIncrementalCache` を使う（KV・R2は不要）
 - `public/` とビルドの成果物（`/_next/static/` など）はWorkerを通さずStatic Assetsから返す
 - `public/images/` の画像は `Cache-Control: public, max-age=86400, stale-while-revalidate=604800` で配信し、ブラウザとエッジにキャッシュさせる（`public/_headers`。静的ファイルはWorkerを通らず、`next.config.ts` の `headers()` が効かないため）。同じファイル名のまま画像を差し替えると、最大1日は古い画像が表示されることがある
+- `/_next/static/` のビルド成果物は、`public/_headers` で `Cache-Control: public, max-age=31536000, immutable` を指定する（ファイル名に内容のハッシュが入るため）。Workers の Static Assets では、指定しないと既定の `max-age=0, must-revalidate` になり、読み込みのたびに再検証が走る
 - デプロイ先の環境変数に管理用秘密情報を設定する（「9. 環境変数・外部サービス」）
 - GitHub APIを使う投稿機能は、デプロイ環境のServer Actionから外部通信できることを前提とする
 
