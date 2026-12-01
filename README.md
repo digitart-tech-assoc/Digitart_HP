@@ -1,7 +1,7 @@
 # Digitart テクノロジー愛好会 公式サイト
 
 青山学院大学公認学生団体「Digitart テクノロジー愛好会」の公式サイト（<https://www.digitart.jp>）のリポジトリです。
-Next.js（App Router）で作り、Cloudflare Pages で公開しています。
+Next.js（App Router）で作り、OpenNext（`@opennextjs/cloudflare`）で Cloudflare Workers に公開しています。
 
 ## ドキュメント
 
@@ -50,6 +50,7 @@ npm run dev
 | `npm test` | ユニットテスト（Vitest） |
 | `npm run test:e2e` | E2E のスモークテスト（Playwright。先に `npm run build` が必要。初回は `npx playwright install chromium`） |
 | `npm run build` | 本番ビルド（記事の frontmatter や `content/events.json` の検証もここで行われる） |
+| `npm run preview` | OpenNext でビルドし、ローカルの Workers ランタイム（`wrangler dev`）で起動する。本番と同じ環境で確認したいときに使う |
 
 PR を出すと、GitHub Actions で整形・lint・型チェック・ユニットテスト・ビルド・E2E のスモークテストと、秘密情報の検出（Gitleaks）が実行されます。すべて通るまでマージしないでください。
 
@@ -104,13 +105,14 @@ GitHub のアカウントがあり、Git を使えるメンバー向けの方法
 
 どちらの方法で投稿しても、公開されるのは PR がマージされたあとです。
 
-1. PR が作られると、GitHub Actions のチェックと Cloudflare Pages のプレビュー環境のビルドが自動で始まる。PR の「Cloudflare Pages」のコメントにあるプレビュー URL から、公開後と同じ見た目を確認できる
+1. PR が作られると、GitHub Actions のチェックと Cloudflare Workers Builds によるプレビュー用の Worker へのデプロイが自動で始まる。プレビュー用の Worker の URL から、公開後と同じ見た目を確認できる（Cloudflare Access で保護しているので、開くには GitHub の organization のメンバーのアカウントでのログインが必要。初めてログインするときは、GitHub の認可画面で organization へのアクセスを許可する）
+   - URL は 1 つで、最後に push されたブランチの内容になる。ほかの記事の PR があると上書きされていることがあるので、開いたら自分の記事が表示されるかを確かめる
 2. 幹部が内容（誤字・表現・画像・個人情報の写り込みなど）を確認し、コメントや修正の依頼をする
 3. 修正を頼まれたら、次のどちらかで直す
    - Git を使える場合：同じブランチで修正をコミットして push する（PR に自動で反映される）
    - 管理画面から投稿した場合：PR の「Files changed」から該当ファイルの「…」→「Edit file」で直接直すか、幹部に修正を頼む。管理画面から投稿し直すと別の PR になるので、元の PR は閉じてもらう
 4. チェックがすべて通り、幹部が承認したら、幹部がマージする
-5. `main` へのマージで Cloudflare Pages が自動でビルドし、数分後にサイトに公開される
+5. `main` へのマージで Cloudflare Workers Builds が自動でビルドし、数分後にサイトに公開される
 
 ## その他のコンテンツの更新
 
@@ -125,7 +127,8 @@ GitHub のアカウントがあり、Git を使えるメンバー向けの方法
 
 ## デプロイ
 
-- Cloudflare Pages の Git 連携で、`main` へのマージ時に自動でビルド・公開されます（PR ごとにプレビュー環境も作られます）
-- ビルドには `@cloudflare/next-on-pages` を使っています（設定は `wrangler.toml`）
+- Cloudflare Workers Builds の Git 連携で、`main` へのマージ時に自動でビルド・公開されます（`main` 以外のブランチは、本番とは別に Workers Builds に接続したプレビュー用の Worker `digitart-hp-worker-preview` に、`npm run deploy:preview` でデプロイされます。本番の Worker では `main` 以外のブランチをビルドしません。プレビュー用の Worker には本番の secret を設定せず、Cloudflare Access で保護します）
+- ビルドには OpenNext（`@opennextjs/cloudflare`）を使っています（設定は `open-next.config.ts` と `wrangler.toml`）。デプロイは必ず `npm run deploy`（`opennextjs-cloudflare deploy`）で行います。`wrangler deploy` を直接使うと、ページのキャッシュが入らず一部のページが表示できなくなります
+- `GITHUB_OWNER`・`GITHUB_REPO` は `wrangler.toml` の `[vars]` に、秘密情報は Worker の secret に設定します（[docs/requirements.md](docs/requirements.md) の「9. 環境変数・外部サービス」）
 - 管理画面のパスワード（`ADMIN_PASSWORD`）は、GitHub Actions（`.github/workflows/rotate-password.yml`）が毎週日曜 0 時（UTC）に自動で変更し、再デプロイが完了してから Discord に通知します。再デプロイに失敗したときは、パスワードを含まない失敗の通知が Discord に届くので、原因を直してからこのワークフローを手動実行してください（新しいパスワードが登録済みだと、次のデプロイで誰も知らないパスワードに切り替わるため）。手動で変えたいときも、このワークフローを手動実行してください
 - 上記のワークフローには、リポジトリのシークレット `CLOUDFLARE_API_TOKEN`・`CLOUDFLARE_ACCOUNT_ID`・`DISCORD_WEBHOOK` が必要です

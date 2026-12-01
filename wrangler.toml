@@ -1,5 +1,38 @@
+# Cloudflare Workers の設定。OpenNext（@opennextjs/cloudflare）でビルドした Worker を、`npm run deploy` でデプロイする
+# （https://opennext.js.org/cloudflare/get-started）
 name = "digitart-hp-worker"
-compatibility_date = "2026-02-27"
-compatibility_flags = ["nodejs_compat"]
-pages_build_output_dir = ".vercel/output/static"
+main = ".open-next/worker.js"
+compatibility_date = "2026-11-16"
+# global_fetch_strictly_public: Worker からの fetch を、同じゾーンのオリジンではなく常に公開インターネットへ送る（OpenNext の推奨）
+compatibility_flags = ["nodejs_compat", "global_fetch_strictly_public"]
 
+# public/ とビルドの成果物（/_next/static など）は、Worker を通さずに Static Assets から返す
+[assets]
+directory = ".open-next/assets"
+binding = "ASSETS"
+
+# OpenNext がキャッシュの処理で自分自身を呼ぶためのバインディング（service は上の name と同じにする）
+[[services]]
+binding = "WORKER_SELF_REFERENCE"
+service = "digitart-hp-worker"
+
+# 秘密ではない設定値。秘密情報（ADMIN_PASSWORD・ADMIN_SESSION_SECRET・GITHUB_TOKEN）は、ここに書かず Worker の secret に設定する。
+# デプロイすると、ダッシュボードで設定した平文の変数はこの内容で置き換わる。GITHUB_BRANCH は未設定なら main を使う
+[vars]
+GITHUB_OWNER = "digitart-tech-assoc"
+GITHUB_REPO = "Digitart_HP"
+
+# main 以外のブランチのプレビュー用の Worker（`npm run deploy:preview`）。本番の Worker に `versions upload` でプレビュー版を作ると、
+# 最新のバージョンがデプロイされていない状態になり、パスワードのローテーション（wrangler secret put）が失敗するため、別の Worker にする。
+# 本番の secret を使わせないため、この Worker には secret を設定しない（管理画面には誰もログインできない）。
+# services と vars は環境ごとに書く必要がある（上の設定は引き継がれない）
+[env.preview]
+name = "digitart-hp-worker-preview"
+
+[[env.preview.services]]
+binding = "WORKER_SELF_REFERENCE"
+service = "digitart-hp-worker-preview"
+
+[env.preview.vars]
+GITHUB_OWNER = "digitart-tech-assoc"
+GITHUB_REPO = "Digitart_HP"

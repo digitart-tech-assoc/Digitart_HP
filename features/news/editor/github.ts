@@ -53,6 +53,8 @@ function createClient(): GitHubClient {
       Authorization: `Bearer ${token}`,
       Accept: "application/vnd.github.v3+json",
       "X-GitHub-Api-Version": "2022-11-28",
+      // GitHub API は User-Agent のないリクエストを 403 で拒否する。Cloudflare Workers の fetch は自動では付けないため明示する
+      "User-Agent": "digitart-hp",
     },
     baseBranch,
   };
