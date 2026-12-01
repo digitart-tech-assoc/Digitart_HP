@@ -42,9 +42,10 @@ jobs:
       - name: ユニットテスト (Vitest)
         run: npm test
 
+      # 本番と同じく OpenNext で Worker までビルドする（内部で npm run build も実行される）。
       # 記事の frontmatter はビルド時に zod で検証されるため、記事の書き間違いもここで検出できる
-      - name: ビルド
-        run: npm run build
+      - name: ビルド (OpenNext)
+        run: npx --no-install opennextjs-cloudflare build
 
       # ビルドしたアプリを起動し、主要ページの表示と管理画面のリダイレクトを確認する。
       # ブラウザは package-lock.json の Playwright のバージョンで決まったものが入る

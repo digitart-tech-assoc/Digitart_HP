@@ -1,5 +1,4 @@
-// OpenNext（@opennextjs/cloudflare）の設定。Cloudflare Pages から Workers へ移るまでは、ビルドにもデプロイにも使われない
-// （移行の計画は #151、PR の分け方は #245）
+// OpenNext（@opennextjs/cloudflare）の設定。Worker の設定は wrangler.toml
 import { defineCloudflareConfig } from "@opennextjs/cloudflare";
 import staticAssetsIncrementalCache from "@opennextjs/cloudflare/overrides/incremental-cache/static-assets-incremental-cache";
 

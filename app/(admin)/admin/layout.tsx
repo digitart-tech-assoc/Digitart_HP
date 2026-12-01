@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 
 export const dynamic = "force-dynamic";
-export const runtime = "edge";
 
 // 管理画面は検索結果に載せない（next.config.ts の X-Robots-Tag と同じ指定）
 export const metadata: Metadata = {
