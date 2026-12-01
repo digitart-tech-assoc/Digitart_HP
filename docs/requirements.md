@@ -348,6 +348,7 @@ npm run test:e2e
 - Worker名は`digitart-hp-worker`
 - Node.js互換フラグを有効にする
 - `public/images/` の画像は `Cache-Control: public, max-age=86400, stale-while-revalidate=604800` で配信し、ブラウザとエッジにキャッシュさせる（`public/_headers`。Cloudflare Pages では静的ファイルの `Cache-Control` を `next.config.ts` の `headers()` で上書きできないため）。同じファイル名のまま画像を差し替えると、最大1日は古い画像が表示されることがある
+- `/_next/static/` のビルド成果物は、`public/_headers` で `Cache-Control: public, max-age=31536000, immutable` を指定する（ファイル名に内容のハッシュが入るため）。Pages ではこの指定がなくても同じ値で配信されているが、OpenNext（Workers の Static Assets）では既定が `max-age=0, must-revalidate` になるため、移行後も同じ値にするために指定している
 - デプロイ先の環境変数に管理用秘密情報を設定する
 - GitHub APIを使う投稿機能は、デプロイ環境のServer Actionから外部通信できることを前提とする
 
