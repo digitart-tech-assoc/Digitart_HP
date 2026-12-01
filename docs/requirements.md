@@ -375,6 +375,7 @@ npm run test:e2e
 - 管理画面の認証は共有パスワード方式であり、個人単位のアカウント・権限管理は行わない
 - 投稿の公開はPull Requestのマージと再ビルドに依存するため、即時公開ではない
 - ページのHTMLはOpenNextのキャッシュから `Cache-Control: s-maxage=31536000, stale-while-revalidate=2592000` で返る。再デプロイ後に古いページが残らないかは、移行時（#247）に確認する
+- Workers Freeプランで運用する。CPU時間の上限は1リクエストあたり10msで、公開ページ（キャッシュから返る）は概ね収まるが、管理画面のリクエスト（ログイン・エディタの表示・投稿）は数十〜数百msかかる。ときどき超える程度なら許容されるが、超え続けると Error 1102 で打ち切られる（[Workers Limits](https://developers.cloudflare.com/workers/platform/limits/#cpu-time)）。ダッシュボードで `exceededCpu`（Exceeded CPU Time Limits）を確認し、投稿が失敗するようならWorkers Paidへの切り替えを検討する
 - `lib/adminSession.ts` のコメントは、Edge Runtimeで動かすためにWeb Cryptoを使うと説明しているが、Workersへの移行後は管理画面もNode.js互換の環境で動く（Web CryptoはNode.jsでも使えるので動作に影響はない）
 - ニュース投稿画面は画像をBase64としてServer Actionへ渡すため、画像サイズ・リクエストサイズの上限に注意する
 - `app/api` に公開APIはないため、外部からのイベント取得や会員情報更新が必要になった場合はAPI設計を別途定義する
