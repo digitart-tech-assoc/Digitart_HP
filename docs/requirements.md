@@ -349,8 +349,9 @@ npm run test:e2e
 - Worker名は`digitart-hp-worker`。`www.digitart.jp` をWorkerのCustom Domainに設定する
 - Node.js互換フラグ（`nodejs_compat`）を有効にする。OpenNextはEdge Runtimeに対応していないため、`export const runtime = "edge"` は使わない
 - Workers BuildsのGit連携で、`main` へのマージ時にビルド・デプロイする。デプロイコマンドは `npm run deploy`（`opennextjs-cloudflare build && opennextjs-cloudflare deploy`）
-- `main` 以外のブランチは、`npm run deploy:preview` でプレビュー用の別のWorker（`digitart-hp-worker-preview`。`wrangler.toml` の `[env.preview]`）にデプロイする。本番のWorkerに `versions upload` でプレビュー版を作らないのは、最新のバージョンがデプロイされていない状態になると `wrangler secret put` がエラー（10215）で失敗し、パスワードのローテーションが止まるため。プレビュー用のWorkerには本番のsecretを設定しない（管理画面には誰もログインできない）
-- プレビュー用のWorkerは、Cloudflare Accessで保護し、許可したメンバーだけが開けるようにする（設定は #248 で行う）。Workersが `X-Robots-Tag: noindex` を自動で付けるのはバージョンのPreview URLだけで、別のWorkerとして `workers.dev` にデプロイしたプレビューには付かず（推定）、`public/robots.txt` もすべてのクローラーを許可しているため、保護しないと未レビューのブランチを含むサイトの複製が検索エンジンに登録されるおそれがある。保護されていることは、#247 で `curl -sI https://digitart-hp-worker-preview.<サブドメイン>.workers.dev/` を実行して確かめる（未実施）
+- 本番のWorkerのWorkers Buildsでは「Enable Preview Builds」を無効にし、`main` 以外のブランチをビルドしない。本番のWorkerに `versions upload` や `wrangler preview` でデプロイされていないバージョンを作ると、`wrangler secret put` がエラー（10215）で失敗し、パスワードのローテーションが止まるため（`wrangler preview` で起きるかは未確認）
+- `main` 以外のブランチは、プレビュー用の別のWorker（`digitart-hp-worker-preview`。`wrangler.toml` の `[env.preview]`）を本番とは別にWorkers Buildsに接続し、デプロイコマンド・Previewコマンドとも `npm run deploy:preview` でデプロイする（[Advanced setups](https://developers.cloudflare.com/workers/ci-cd/builds/advanced-setups/) の環境ごとにWorkerを分ける構成）。プレビュー用のWorkerには本番のsecretを設定しない（管理画面には誰もログインできない）
+- プレビュー用のWorkerは、Cloudflare Accessで保護し、GitHubのorganization（`digitart-tech-assoc`）のメンバーだけが開けるようにする（ログイン方法はGitHub）。Workersが `X-Robots-Tag: noindex` を自動で付けるのはバージョンのPreview URLだけで、別のWorkerとして `workers.dev` にデプロイしたプレビューには付かず（推定）、`public/robots.txt` もすべてのクローラーを許可しているため、保護しないと未レビューのブランチを含むサイトの複製が検索エンジンに登録されるおそれがある。Accessの設定は、プレビュー用のWorkerのWorkers Buildsを接続する前に行う
 - デプロイは必ず `opennextjs-cloudflare deploy` で行う。ビルド時に作ったページのキャッシュをStatic Assetsに入れるのはこのコマンドで、`wrangler deploy` を直接使うと `/`・`/bylaws` が500、記事ページが404になる（実行時に `fs` でファイルを読めないため）
 - ISR（`revalidate`）は使わないため、キャッシュはビルド時に作ったページを読むだけの `staticAssetsIncrementalCache` を使う（KV・R2は不要）
 - `public/` とビルドの成果物（`/_next/static/` など）はWorkerを通さずStatic Assetsから返す
@@ -379,7 +380,8 @@ npm run test:e2e
 - 投稿の公開はPull Requestのマージと再ビルドに依存するため、即時公開ではない
 - ページのHTMLはOpenNextのキャッシュから `Cache-Control: s-maxage=31536000, stale-while-revalidate=2592000` で返る。再デプロイ後に古いページが残らないかは、移行時（#247）に確認する
 - Workers Freeプランで運用する。CPU時間の上限は1リクエストあたり10msで、公開ページ（キャッシュから返る）は概ね収まるが、管理画面のリクエスト（ログイン・エディタの表示・投稿）は数十〜数百msかかる。ときどき超える程度なら許容されるが、超え続けると Error 1102 で打ち切られる（[Workers Limits](https://developers.cloudflare.com/workers/platform/limits/#cpu-time)）。ダッシュボードで `exceededCpu`（Exceeded CPU Time Limits）を確認し、投稿が失敗するようならWorkers Paidへの切り替えを検討する
-- ブランチのプレビューは1つのWorker（`digitart-hp-worker-preview`）を共有するため、URLは1つで、最後にpushされたブランチの内容で上書きされる。Pagesのように、PRごとのプレビューURLは作られない。記事のPRが同時に複数あると、別のブランチの内容を見てしまうおそれがあるため、開いたときに確認したい記事が表示されるかを確かめる。また、プレビュー用のWorkerにはsecretがないため、プレビューで管理画面からの投稿は確認できない（`npm run preview` で確認する）。Workers Buildsの「main以外のブランチのデプロイコマンド」で別のWorkerにデプロイできるかは、#248 で確認する（推定）
+- ブランチのプレビューは1つのWorker（`digitart-hp-worker-preview`）を共有するため、URLは1つで、最後にpushされたブランチの内容で上書きされる。Pagesのように、PRごとのプレビューURLは作られない。記事のPRが同時に複数あると、別のブランチの内容を見てしまうおそれがあるため、開いたときに確認したい記事が表示されるかを確かめる。また、プレビュー用のWorkerにはsecretがないため、プレビューで管理画面からの投稿は確認できない（`npm run preview` で確認する）
+- 本番をWorkersに切り替えた時点（#248）では、プレビュー用のWorkerとAccessは準備中で、ブランチのプレビューはない。準備が終わるまで、記事の見た目はマージ後に本番で確認する。プレビュー用のWorkerのWorkers Buildsで、`--env preview` のWorker名（`digitart-hp-worker-preview`）とダッシュボードのWorker名の一致の確認が通るかは、準備のときに確かめる（推定）
 - 本番のWorkerで `wrangler versions upload`（`opennextjs-cloudflare upload`）を使うと、パスワードのローテーションが失敗するようになる（上の10.3節）。使う場合は、すぐにそのバージョンを `wrangler versions deploy` するか、ローテーションの方法を見直す
 - `lib/adminSession.ts` のコメントは、Edge Runtimeで動かすためにWeb Cryptoを使うと説明しているが、Workersへの移行後は管理画面もNode.js互換の環境で動く（Web CryptoはNode.jsでも使えるので動作に影響はない）
 - ニュース投稿画面は画像をBase64としてServer Actionへ渡すため、画像サイズ・リクエストサイズの上限に注意する

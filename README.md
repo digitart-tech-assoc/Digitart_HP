@@ -105,7 +105,7 @@ GitHub のアカウントがあり、Git を使えるメンバー向けの方法
 
 どちらの方法で投稿しても、公開されるのは PR がマージされたあとです。
 
-1. PR が作られると、GitHub Actions のチェックと Cloudflare Workers Builds によるプレビュー用の Worker へのデプロイが自動で始まる。プレビュー用の Worker の URL から、公開後と同じ見た目を確認できる（Cloudflare Access で保護しているので、開くには許可されたアカウントでのログインが必要）
+1. PR が作られると、GitHub Actions のチェックと Cloudflare Workers Builds によるプレビュー用の Worker へのデプロイが自動で始まる。プレビュー用の Worker の URL から、公開後と同じ見た目を確認できる（Cloudflare Access で保護しているので、開くには GitHub の organization のメンバーのアカウントでのログインが必要。初めてログインするときは、GitHub の認可画面で organization へのアクセスを許可する）
    - URL は 1 つで、最後に push されたブランチの内容になる。ほかの記事の PR があると上書きされていることがあるので、開いたら自分の記事が表示されるかを確かめる
 2. 幹部が内容（誤字・表現・画像・個人情報の写り込みなど）を確認し、コメントや修正の依頼をする
 3. 修正を頼まれたら、次のどちらかで直す
@@ -127,7 +127,7 @@ GitHub のアカウントがあり、Git を使えるメンバー向けの方法
 
 ## デプロイ
 
-- Cloudflare Workers Builds の Git 連携で、`main` へのマージ時に自動でビルド・公開されます（`main` 以外のブランチは、`npm run deploy:preview` でプレビュー用の Worker `digitart-hp-worker-preview` にデプロイされます。本番の secret は設定せず、Cloudflare Access で保護します）
+- Cloudflare Workers Builds の Git 連携で、`main` へのマージ時に自動でビルド・公開されます（`main` 以外のブランチは、本番とは別に Workers Builds に接続したプレビュー用の Worker `digitart-hp-worker-preview` に、`npm run deploy:preview` でデプロイされます。本番の Worker では `main` 以外のブランチをビルドしません。プレビュー用の Worker には本番の secret を設定せず、Cloudflare Access で保護します）
 - ビルドには OpenNext（`@opennextjs/cloudflare`）を使っています（設定は `open-next.config.ts` と `wrangler.toml`）。デプロイは必ず `npm run deploy`（`opennextjs-cloudflare deploy`）で行います。`wrangler deploy` を直接使うと、ページのキャッシュが入らず一部のページが表示できなくなります
 - `GITHUB_OWNER`・`GITHUB_REPO` は `wrangler.toml` の `[vars]` に、秘密情報は Worker の secret に設定します（[docs/requirements.md](docs/requirements.md) の「9. 環境変数・外部サービス」）
 - 管理画面のパスワード（`ADMIN_PASSWORD`）は、GitHub Actions（`.github/workflows/rotate-password.yml`）が毎週日曜 0 時（UTC）に自動で変更し、再デプロイが完了してから Discord に通知します。再デプロイに失敗したときは、パスワードを含まない失敗の通知が Discord に届くので、原因を直してからこのワークフローを手動実行してください（新しいパスワードが登録済みだと、次のデプロイで誰も知らないパスワードに切り替わるため）。手動で変えたいときも、このワークフローを手動実行してください
