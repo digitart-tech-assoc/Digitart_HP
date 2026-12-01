@@ -1,6 +1,6 @@
 # Digitart テクノロジー愛好会 公式サイト
 
-<https://www.digitart.jp> のリポジトリ。Next.js（App Router / TypeScript / Tailwind CSS v4）で作り、`@cloudflare/next-on-pages` で Cloudflare Pages に公開している。人間向けの説明は [README.md](README.md)。
+<https://www.digitart.jp> のリポジトリ。Next.js（App Router / TypeScript / Tailwind CSS v4）で作り、OpenNext（`@opennextjs/cloudflare`）で Cloudflare Workers に公開している。人間向けの説明は [README.md](README.md)。
 
 ## Build & Test
 
@@ -72,10 +72,10 @@ PR のレビューでは、次の観点で確認する。項目を細かく増�
 - 公開ページの URL の変更・削除（外部からのリンクと検索結果に影響する）。
 - 記事の frontmatter・`content/*.json` のスキーマの変更（既存の記事と管理画面からの投稿に影響する）。
 - npm パッケージの追加・削除・メジャーバージョンの更新。
-- 環境変数の追加・変更（Cloudflare Pages と GitHub Actions の設定も変える必要がある）。
+- 環境変数の追加・変更（Cloudflare Workers と GitHub Actions の設定も変える必要がある）。
 - 認証（`lib/adminSession.ts`・`features/auth/`）、記事 HTML の許可リスト（`components/markdown/sanitizeSchema.ts`）、セキュリティヘッダー（`lib/securityHeaders.ts`）の変更。
 - `.github/workflows/` の変更、特に `permissions` の変更。
-- ビルド・デプロイ設定（`next.config.ts`・`wrangler.toml`・`public/_headers`）の変更。
+- ビルド・デプロイ設定（`next.config.ts`・`open-next.config.ts`・`wrangler.toml`・`public/_headers`）の変更。
 - 破壊的操作（ファイルの一括削除、外部サービスへの書き込み等）の実行。
 
 ### Never

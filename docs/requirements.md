@@ -217,7 +217,7 @@ image: "/images/articles/2026-09-23/example.png"
 | 数式 | remark-math、rehype-katex |
 | Code表示 | react-syntax-highlighter |
 | Image | next/image（SVG）、ImageWithFallback |
-| Hosting | Cloudflare Pages / `@cloudflare/next-on-pages` |
+| Hosting | Cloudflare Workers / OpenNext（`@opennextjs/cloudflare`） |
 | Analytics | Cloudflare Web Analytics |
 | 外部連携 | GitHub REST API |
 | Validation | zod |
@@ -310,6 +310,8 @@ docs/                   ドキュメント
 | `GITHUB_REPO` | 投稿機能利用時 | 記事を追加するリポジトリ |
 | `GITHUB_BRANCH` | 任意 | Pull Requestのベースブランチ。未設定時は`main` |
 
+本番では、秘密ではない `GITHUB_OWNER`・`GITHUB_REPO` を `wrangler.toml` の `[vars]` に書き、`ADMIN_PASSWORD`・`ADMIN_SESSION_SECRET`・`GITHUB_TOKEN` は Worker の secret に設定する。デプロイするとダッシュボードで設定した平文の変数は `[vars]` の内容で置き換わるため、平文の変数はダッシュボードではなく `[vars]` で管理する。
+
 外部サービスのURLは、サイト内の導線と組織情報に利用する。
 
 - Contact: `https://auth.digitart.jp/contact`
@@ -339,16 +341,19 @@ npm run build
 npm run test:e2e
 ```
 
-`npm test` はユニットテスト（Vitest）、`npm run test:e2e` はビルドしたアプリを起動して主要ページの表示、管理画面のリダイレクト、記事一覧で他のページの画像を読み込まないことを確認するスモークテスト（Playwright）。PRとmainへのpushでは、GitHub Actionsが上記を順に実行する。
+`npm test` はユニットテスト（Vitest）、`npm run test:e2e` はビルドしたアプリを起動して主要ページの表示、管理画面のリダイレクト、記事一覧で他のページの画像を読み込まないことを確認するスモークテスト（Playwright）。PRとmainへのpushでは、GitHub Actionsが上記を順に実行する（ビルドは本番と同じく `opennextjs-cloudflare build` で行い、内部で `npm run build` も実行される）。
 
-### 10.3 Cloudflare Pages
+### 10.3 Cloudflare Workers
 
-- Next.jsを`@cloudflare/next-on-pages`でCloudflare Pages向けに変換する
-- Pages出力先は`.vercel/output/static`
-- Worker名は`digitart-hp-worker`
-- Node.js互換フラグを有効にする
-- `public/images/` の画像は `Cache-Control: public, max-age=86400, stale-while-revalidate=604800` で配信し、ブラウザとエッジにキャッシュさせる（`public/_headers`。Cloudflare Pages では静的ファイルの `Cache-Control` を `next.config.ts` の `headers()` で上書きできないため）。同じファイル名のまま画像を差し替えると、最大1日は古い画像が表示されることがある
-- デプロイ先の環境変数に管理用秘密情報を設定する
+- Next.jsをOpenNext（`@opennextjs/cloudflare`）でCloudflare Workers向けに変換する（設定は `open-next.config.ts` と `wrangler.toml`）
+- Worker名は`digitart-hp-worker`。`www.digitart.jp` をWorkerのCustom Domainに設定する
+- Node.js互換フラグ（`nodejs_compat`）を有効にする。OpenNextはEdge Runtimeに対応していないため、`export const runtime = "edge"` は使わない
+- Workers BuildsのGit連携で、`main` へのマージ時にビルド・デプロイする。デプロイコマンドは `npm run deploy`（`opennextjs-cloudflare build && opennextjs-cloudflare deploy`）、`main` 以外のブランチは `npm run upload` でプレビュー版をアップロードする
+- デプロイは必ず `opennextjs-cloudflare deploy` で行う。ビルド時に作ったページのキャッシュをStatic Assetsに入れるのはこのコマンドで、`wrangler deploy` を直接使うと `/`・`/bylaws` が500、記事ページが404になる（実行時に `fs` でファイルを読めないため）
+- ISR（`revalidate`）は使わないため、キャッシュはビルド時に作ったページを読むだけの `staticAssetsIncrementalCache` を使う（KV・R2は不要）
+- `public/` とビルドの成果物（`/_next/static/` など）はWorkerを通さずStatic Assetsから返す
+- `public/images/` の画像は `Cache-Control: public, max-age=86400, stale-while-revalidate=604800` で配信し、ブラウザとエッジにキャッシュさせる（`public/_headers`。静的ファイルはWorkerを通らず、`next.config.ts` の `headers()` が効かないため）。同じファイル名のまま画像を差し替えると、最大1日は古い画像が表示されることがある
+- デプロイ先の環境変数に管理用秘密情報を設定する（「9. 環境変数・外部サービス」）
 - GitHub APIを使う投稿機能は、デプロイ環境のServer Actionから外部通信できることを前提とする
 
 ## 11. 運用・更新規約
@@ -369,6 +374,8 @@ npm run test:e2e
 - イベントの入力値には将来日付や「未定」を含むため、表示時の年月・開催状態の扱いを運用で確認する
 - 管理画面の認証は共有パスワード方式であり、個人単位のアカウント・権限管理は行わない
 - 投稿の公開はPull Requestのマージと再ビルドに依存するため、即時公開ではない
+- ページのHTMLはOpenNextのキャッシュから `Cache-Control: s-maxage=31536000, stale-while-revalidate=2592000` で返る。再デプロイ後に古いページが残らないかは、移行時（#247）に確認する
+- `lib/adminSession.ts` のコメントは、Edge Runtimeで動かすためにWeb Cryptoを使うと説明しているが、Workersへの移行後は管理画面もNode.js互換の環境で動く（Web CryptoはNode.jsでも使えるので動作に影響はない）
 - ニュース投稿画面は画像をBase64としてServer Actionへ渡すため、画像サイズ・リクエストサイズの上限に注意する
 - `app/api` に公開APIはないため、外部からのイベント取得や会員情報更新が必要になった場合はAPI設計を別途定義する
 - 統計値は `features/stats/data.ts` の定数であり、更新日時と集計根拠を合わせて更新する必要がある
