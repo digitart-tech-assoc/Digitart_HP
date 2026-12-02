@@ -175,7 +175,7 @@ image: "/images/articles/2026-09-23/example.png"
 ---
 ```
 
-必須項目は `title`、`date`、`author`、`category`、本文、slug。`excerpt`、`image`、`updated` は任意とする。`updated` は公開後に内容を直した日（`YYYY-MM-DD`）で、サイトマップの `lastmod` に使う。実装では `gray-matter` でfrontmatterを分離し、本文を `react-markdown` で描画する。
+必須項目は `title`、`date`、`author`、`category`、本文、slug。`excerpt`、`image`、`updated` は任意とする。`updated` は公開後に内容を直した日（`YYYY-MM-DD`）で、サイトマップの `lastmod` に使う。実装では `gray-matter` でfrontmatterを分離し、本文を `react-markdown` で描画する。frontmatterはYAMLだけを受け付け、`---js`・`---json` のように1行目の区切りの後ろに別の言語を書いた記事はビルドでエラーにする。
 
 ### 5.2 イベントデータ
 
@@ -294,6 +294,7 @@ docs/                   ドキュメント
 - ログイン試行の回数制限はアプリ内（インスタンスごとのメモリ上）でも行うが、確実な制限としてCloudflareのRate Limitingルールを設定する（例：`/admin/news/login` へのPOSTを同一IPから1分間に10回まで）
 - `GITHUB_TOKEN` は対象リポジトリのみを対象にしたFine-grained Personal Access Tokenとし、権限は Contents: Read and write と Pull requests: Read and write だけにする。**Workflows権限は付与しない**（付与しないことで、万一 `.github/workflows/` への書き込みが試みられてもGitHub側で拒否される）
 - GitHub Actionsのワークフローは、必要な権限だけを `permissions` で指定する。秘密情報を扱うワークフローや CI で使うツールは、実行時に最新版を取得せず、`package-lock.json` や digest でバージョンと中身を固定したものを使う。アクション（`uses:`）は後から付け替えられるタグではなく、コミット SHA で指定する（バージョンは `# v7.0.1` のようにコメントで書く）。秘密情報を扱うワークフローでは、必要なツールだけを専用の lockfile から install スクリプトを実行せずに入れる
+- 記事のfrontmatterはYAMLだけを読み込む（`features/news/articles.ts`）。`gray-matter` は `---js` と書くとfrontmatterをJavaScriptとして実行するため、記事だけのPRでビルド中にコードを動かせないよう、JavaScript・JSONのエンジンを無効にしている
 - 記事本文のHTMLは、PRのレビューの見落としがそのままXSSにならないよう、許可リスト（`components/markdown/sanitizeSchema.ts`）にある要素・属性だけを描画する。`<script>`・`<style>`・`on*` 属性・`style` 属性・`javascript:` のURLなどは描画しない。iframeは許可したURL（現在はSpotifyの埋め込み）のものだけを表示し、新しいサービスを埋め込むときは許可リストに追加する。iframeの `allow` 属性は記事側の値を使わず、`sanitizeSchema.ts` の `IFRAME_ALLOW` を固定で付ける。id・name には既定どおり `user-content-` を付け（DOM clobbering対策）、ページ内リンク（`#...`）の飛び先もそれに合わせる
 - 全ページに `X-Content-Type-Options: nosniff`、`Referrer-Policy: strict-origin-when-cross-origin`、`Content-Security-Policy: frame-ancestors 'none'`、`X-Frame-Options: DENY` を付け、他サイトのiframeに埋め込ませない（値は `lib/securityHeaders.ts`。`next.config.ts` の `headers()` で付ける）
 - 管理画面（`/admin` 配下）は `X-Robots-Tag: noindex, nofollow` とmetadataの `robots` で検索結果に載せない

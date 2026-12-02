@@ -37,6 +37,7 @@ const valid = { title: "タイトル", date: "2026-04-01", category: "notice" };
 describe("getAllArticles", () => {
   afterEach(() => {
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
   });
 
   it("frontmatter を検証し、新しい順に並べて本文を除いて返す", async () => {
@@ -65,6 +66,30 @@ describe("getAllArticles", () => {
     });
 
     expect(() => getAllArticles()).toThrow(/YYYY-MM-DD/);
+  });
+
+  it.each(["js", "javascript", "JS", " javascript ", "json"])(
+    "frontmatter を `---%s` で始めた記事は、中身を実行せずにエラーにする",
+    async (language) => {
+      const executed = vi.fn();
+      vi.stubGlobal("__frontmatterExecuted", executed);
+      const { getAllArticles } = await loadWithArticles({
+        "2026-04-01-js.md": `---${language}\n{ title: (globalThis.__frontmatterExecuted(), "x") }\n---\n\n本文\n`,
+      });
+
+      expect(() => getAllArticles()).toThrow(
+        /content\/news\/2026-04-01-js\.md[\s\S]*YAML で書いてください/,
+      );
+      expect(executed).not.toHaveBeenCalled();
+    },
+  );
+
+  it("`---yaml` と明示した frontmatter は読み込める", async () => {
+    const { getAllArticles } = await loadWithArticles({
+      "2026-04-01-a.md": article(valid).replace(/^---\n/, "---yaml\n"),
+    });
+
+    expect(getAllArticles()[0]?.title).toBe("タイトル");
   });
 });
 
