@@ -16,8 +16,7 @@
     "test:e2e": "playwright test",
     "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
-    "deploy:preview": "opennextjs-cloudflare build && opennextjs-cloudflare deploy --env preview",
-    "pages:build": "npx @cloudflare/next-on-pages"
+    "deploy:preview": "opennextjs-cloudflare build && opennextjs-cloudflare deploy --env preview"
   },
   "dependencies": {
     "@opennextjs/cloudflare": "^1.20.19",
@@ -38,7 +37,6 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@cloudflare/next-on-pages": "^1.13.7",
     "@playwright/test": "^1.65.1",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^26",
