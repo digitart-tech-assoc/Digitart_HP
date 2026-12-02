@@ -37,6 +37,7 @@ app  →  features  →  components / lib
 ├── content/             # コードではないもの（記事 Markdown・イベント JSON・規約など）
 ├── public/images/       # 画像。URL で参照する
 ├── e2e/                 # E2E のスモークテスト（ユニットテストは対象のファイルの隣に置く）
+├── preview/             # ブランチのプレビュー用の Worker の入口（Basic 認証）。Next.js のアプリには含まれない
 └── docs/                # ドキュメント
 ```
 
@@ -115,11 +116,11 @@ app  →  features  →  components / lib
 
 PR と main への push では、GitHub Actions（`.github/workflows/ci.yml`）が `format:check`・`lint`・`typecheck`・`test`・`build`・`test:e2e` を順に実行します。lint は警告も失敗扱いです。同時に Gitleaks で、追加されたコミットにトークンなどの秘密情報が含まれていないかも検査します。Gitleaks は `.github/gitleaks/Dockerfile` に書いた公式イメージ（タグと digest で固定）を `docker build` して実行します。ビルドでは記事の frontmatter も検証されるので、記事の PR もここで確認できます。
 
-PR のときは、CI がビルドの成果物（`.open-next/`）を保存し、`.github/workflows/preview-deploy.yml` がそれをプレビュー用の Worker にデプロイして、PR に URL をコメントします。`preview-deploy.yml` は `workflow_run` で起動するので、定義は常に `main` のものが使われます。ブランチのコードを Cloudflare の API トークンと同じジョブで動かさないよう、`opennextjs-cloudflare deploy` は使わず、`main` の `wrangler.toml` と `.github/wrangler/` の wrangler で `wrangler deploy` だけを実行します（詳しくは [requirements.md](requirements.md) の「10.3 Cloudflare Workers」）。
+PR のときは、CI がビルドの成果物（`.open-next/`）を保存し、`.github/workflows/preview-deploy.yml` がそれをプレビュー用の Worker にデプロイして、PR に URL をコメントします。`preview-deploy.yml` は `workflow_run` で起動するので、定義は常に `main` のものが使われます。ブランチのコードを Cloudflare の API トークンと同じジョブで動かさないよう、`opennextjs-cloudflare deploy` は使わず、`main` の `wrangler.toml` と `.github/wrangler/` の wrangler で `wrangler deploy` だけを実行します。プレビュー用の Worker の入口は `preview/worker.ts` で、Basic 認証を確かめてから、ブランチの Worker（`.open-next/worker.js`）か静的ファイルに渡します（詳しくは [requirements.md](requirements.md) の「10.3 Cloudflare Workers」）。
 
 依存パッケージ（npm。`.github/wrangler/` の wrangler を含む）・GitHub Actions・Gitleaks のイメージの更新 PR は、Dependabot が毎月 1 日に作成します（`.github/dependabot.yml`）。ワークフローのアクションは、タグを付け替えられても別の中身が実行されないよう、`actions/checkout@<コミット SHA> # v7.0.1` のように SHA で指定しています。Dependabot は後ろのコメントのバージョンを見て、SHA とコメントをまとめて更新します。
 
-`ADMIN_PASSWORD` は `.github/workflows/rotate-password.yml` が毎週日曜に作り直し、`wrangler secret put` で Worker の secret に登録してから、Discord に新しいパスワードを通知します。Workers の `secret put` は新しいバージョンを作ってすぐに本番へ反映するので、再デプロイや完了待ちはしません。secret はコードのデプロイ（記事のマージなど）では変わらないため、登録に失敗しても前のパスワードのまま使えます。どこかのステップで失敗したときは、パスワードを含まない失敗の通知を送り、手動での再実行を求めます。このワークフローは Cloudflare の API トークンを扱うため、トークンは `main` だけが使える Environment `production` に置き、権限は `contents: read` だけにし、wrangler は `npx` でその場で取得せず、wrangler だけを書いた `.github/wrangler/package.json` と `package-lock.json` から `npm ci --ignore-scripts` で入れたものを `npx --no-install` で使います。サイトの依存は入れず、install スクリプトも実行しないので、乗っ取られた依存パッケージが wrangler を書き換えて API トークンと一緒に実行される余地を減らせます。
+`ADMIN_PASSWORD` は `.github/workflows/rotate-password.yml` が毎週日曜に作り直し（プレビューの `PREVIEW_PASSWORD` も同時に作り直し）、`wrangler secret put` で Worker の secret に登録してから、Discord に新しいパスワードを通知します。Workers の `secret put` は新しいバージョンを作ってすぐに本番へ反映するので、再デプロイや完了待ちはしません。secret はコードのデプロイ（記事のマージなど）では変わらないため、登録に失敗しても前のパスワードのまま使えます。どこかのステップで失敗したときは、パスワードを含まない失敗の通知を送り、手動での再実行を求めます。このワークフローは Cloudflare の API トークンを扱うため、トークンは `main` だけが使える Environment `production` に置き、権限は `contents: read` だけにし、wrangler は `npx` でその場で取得せず、wrangler だけを書いた `.github/wrangler/package.json` と `package-lock.json` から `npm ci --ignore-scripts` で入れたものを `npx --no-install` で使います。サイトの依存は入れず、install スクリプトも実行しないので、乗っ取られた依存パッケージが wrangler を書き換えて API トークンと一緒に実行される余地を減らせます。
 
 ## テスト
 
