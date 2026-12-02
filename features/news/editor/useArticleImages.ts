@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import { prepareImage } from "@/features/news/editor/imageCompression";
+import { isLoadableImageSrc } from "@/features/news/editor/imagePaths";
 import type { EditorImage } from "@/features/news/editor/types";
 import { ARTICLE_IMAGES_DIR } from "@/lib/contentPaths";
 
@@ -88,8 +89,10 @@ export function useArticleImages({ date, textareaRef, setContent }: UseArticleIm
     }
   };
 
-  // まだアップロードしていない画像は、手元にある base64 データでプレビューする
+  // まだアップロードしていない画像は、手元にある base64 データでプレビューする。
+  // 相対パスの画像は /admin/news/ を基準に解決されて必ず 404 になり、入力のたびに取りに行くため、読み込まない（エディタで警告を出す）
   const resolvePreviewImageSrc = (src: string) => {
+    if (!isLoadableImageSrc(src)) return undefined;
     const pendingImage = images.find((img) => img.path === "public" + src);
     return pendingImage ? `data:${pendingImage.mimeType};base64,${pendingImage.content}` : src;
   };
