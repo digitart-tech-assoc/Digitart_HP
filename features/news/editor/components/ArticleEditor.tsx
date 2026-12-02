@@ -65,7 +65,7 @@ export function ArticleEditor() {
     },
   });
 
-  // 相対パスの画像は、プレビューでも公開後の記事ページでも表示されないため、書いた時点で知らせる
+  // 相対パスやデータ URL など表示できない画像は、プレビューでも公開後の記事ページでも表示されないため、書いた時点で知らせる
   const unloadableImageSrcs = findUnloadableImageSrcs(content);
 
   const updateField = <K extends keyof ArticleFields>(key: K, value: ArticleFields[K]) => {
@@ -144,7 +144,8 @@ export function ArticleEditor() {
           <AlertCircle size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
           <div>
             <p className="font-bold">
-              相対パスの画像は表示されません。画像はドラッグ＆ドロップ・貼り付け・右上のボタンから挿入してください。
+              表示できない画像が含まれています（相対パスやデータ URL
+              など）。画像はドラッグ＆ドロップ・貼り付け・「画像を挿入」ボタンから挿入してください。
             </p>
             <ul className="mt-1 list-inside list-disc font-mono text-xs">
               {unloadableImageSrcs.map((src) => (

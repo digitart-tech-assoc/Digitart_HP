@@ -7,26 +7,29 @@ describe("isLoadableImageSrc", () => {
     "/images/articles/2026-12-01/a.png",
     "https://example.com/a.png",
     "http://example.com/a.png",
-    "data:image/png;base64,AAAA",
-    "blob:https://www.digitart.jp/abc",
   ])("%s は読み込める", (src) => {
     expect(isLoadableImageSrc(src)).toBe(true);
   });
 
-  it.each(["images/01-icl.png", "./images/a.png", "../images/a.png", "a.png"])(
-    "%s は相対パスなので読み込めない",
-    (src) => {
-      expect(isLoadableImageSrc(src)).toBe(false);
-    },
-  );
+  it.each([
+    "images/01-icl.png",
+    "./images/a.png",
+    "../images/a.png",
+    "a.png",
+    "data:image/png;base64,AAAA",
+    "blob:https://www.digitart.jp/abc",
+  ])("%s は表示できないため読み込めない", (src) => {
+    expect(isLoadableImageSrc(src)).toBe(false);
+  });
 });
 
 describe("findUnloadableImageSrcs", () => {
-  it("Markdown の画像記法から相対パスだけを返す", () => {
+  it("Markdown の画像記法から表示できない src だけを返す", () => {
     const content = [
       "![相対](images/01-icl.png)",
       "![ドット](./images/02-scaling.png)",
       '![親](../images/03.png "タイトル")',
+      "![データURL](data:image/png;base64,AAAA)",
       "![絶対](/images/ok.png)",
       "![外部](https://example.com/ok.png)",
     ].join("\n\n");
@@ -34,6 +37,7 @@ describe("findUnloadableImageSrcs", () => {
       "images/01-icl.png",
       "./images/02-scaling.png",
       "../images/03.png",
+      "data:image/png;base64,AAAA",
     ]);
   });
 
@@ -53,6 +57,17 @@ describe("findUnloadableImageSrcs", () => {
   it("コードブロックとインラインコードの中は対象にしない", () => {
     const content = ["```md", "![例](images/example.png)", "```", "", "`![例](b.png)`"].join("\n");
     expect(findUnloadableImageSrcs(content)).toEqual([]);
+  });
+
+  it("閉じていないバッククォートが別段落にあっても、間の画像は検出する", () => {
+    const content = [
+      "前の段落に ` がある",
+      "",
+      "![相対](images/a.png)",
+      "",
+      "後の段落に ` がある",
+    ].join("\n");
+    expect(findUnloadableImageSrcs(content)).toEqual(["images/a.png"]);
   });
 
   it("リンク（! のない記法）と空の src は対象にしない", () => {

@@ -90,7 +90,7 @@ export function useArticleImages({ date, textareaRef, setContent }: UseArticleIm
   };
 
   // まだアップロードしていない画像は、手元にある base64 データでプレビューする。
-  // 相対パスの画像は /admin/news/ を基準に解決されて必ず 404 になり、入力のたびに取りに行くため、読み込まない（エディタで警告を出す）
+  // 相対パスなど表示できない画像は、プレビューで 404 になったりサニタイズで消えたりするため読み込まない（エディタで警告を出す）
   const resolvePreviewImageSrc = (src: string) => {
     if (!isLoadableImageSrc(src)) return undefined;
     const pendingImage = images.find((img) => img.path === "public" + src);
