@@ -1,0 +1,143 @@
+name: Preview Deploy
+
+# PR のブランチを、プレビュー用の Worker（wrangler.toml の [env.preview]）にデプロイする。
+# ブランチのコードと Cloudflare の API トークンを同じ場所で動かさないため、ビルドは CI（ci.yml。トークンなし）で行い、
+# このワークフローは CI の成果物を受け取って wrangler deploy だけを実行する。
+# workflow_run のワークフローは、常に main にある定義で動く（ブランチでこのファイルを書き換えても、そのブランチのデプロイには効かない）
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+
+permissions: {}
+
+# 共有の Worker に、複数の PR のデプロイが同時に走らないようにする（実行中のものは打ち切らない）
+concurrency:
+  group: preview-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: プレビュー用の Worker へのデプロイ
+    # 同じリポジトリのブランチからの PR で、CI が成功したときだけ。fork の PR は、成果物を信用できないのでデプロイしない
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # プレビュー用の API トークンは、main だけが使える Environment に置く（ブランチのワークフローからは読めない）
+    environment: preview
+    permissions:
+      contents: read # main の wrangler.toml と .github/wrangler を取得する
+      actions: read # CI の成果物を取得する
+      pull-requests: write # PR にプレビューの URL をコメントする
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+      PR_NUMBER: ${{ github.event.workflow_run.pull_requests[0].number }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      # wrangler.toml と成果物だけを置いてデプロイする場所（リポジトリの外）
+      WORK_DIR: ${{ runner.temp }}/preview
+    steps:
+      # PR が閉じられたり、新しいコミットが push されたりしていたら、古い成果物はデプロイしない
+      - name: デプロイする PR の確認
+        id: pr
+        run: |
+          if [ -z "$PR_NUMBER" ]; then
+            echo "::notice::CI の実行に対応する PR が見つからないため、デプロイしません"
+            exit 0
+          fi
+          CURRENT=$(gh api "repos/$REPO/pulls/$PR_NUMBER" --jq '.state + " " + .head.sha')
+          if [ "$CURRENT" != "open $HEAD_SHA" ]; then
+            echo "::notice::PR #$PR_NUMBER が閉じられたか、新しいコミットがあるため、デプロイしません（$CURRENT）"
+            exit 0
+          fi
+          echo "deploy=true" >> "$GITHUB_OUTPUT"
+
+      # main の wrangler.toml と .github/wrangler を使う（ブランチの内容ではない）。
+      # 認証情報を .git/config に残さない（wrangler の bundle で、ランナーの中のファイルを取り込まれないようにする）
+      - if: steps.pr.outputs.deploy == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # 秘密情報を扱うワークフローなので、他のワークフローと共有するキャッシュは使わない
+      - if: steps.pr.outputs.deploy == 'true'
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+
+      # サイトの依存は入れず、wrangler だけの lockfile から入れる。
+      # --ignore-scripts: 乗っ取られたパッケージが postinstall で wrangler を書き換え、API トークンと一緒に実行されるのを防ぐ
+      - name: wrangler のインストール
+        if: steps.pr.outputs.deploy == 'true'
+        working-directory: .github/wrangler
+        run: npm ci --ignore-scripts
+
+      - name: CI の成果物の取得
+        if: steps.pr.outputs.deploy == 'true'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: preview-build
+          path: ${{ env.WORK_DIR }}/.open-next
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+
+      # 成果物はブランチのコードなので、ここでは実行しない。wrangler は bundle してアップロードするだけ。
+      # - opennextjs-cloudflare deploy は成果物の中の設定ファイルを import して実行するので使わない
+      #   （キャッシュは CI の populateCache local で Static Assets に入れてある）
+      # - --config を指定し、OPEN_NEXT_DEPLOY も付けて、wrangler が opennextjs-cloudflare deploy に処理を回さないようにする
+      # - Worker 名とバインディングは main の wrangler.toml の [env.preview] で決まる（ブランチで name を変えても本番には出ない）
+      - name: プレビュー用の Worker へのデプロイ
+        id: deploy
+        if: steps.pr.outputs.deploy == 'true'
+        shell: bash
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          OPEN_NEXT_DEPLOY: "true"
+          WRANGLER_SEND_METRICS: "false"
+        run: |
+          cp wrangler.toml "$WORK_DIR/"
+          WRANGLER="$GITHUB_WORKSPACE/.github/wrangler/node_modules/.bin/wrangler"
+          cd "$WORK_DIR"
+          "$WRANGLER" deploy --config wrangler.toml --env preview 2>&1 | tee deploy.log
+          URL=$(grep -oE 'https://[A-Za-z0-9.-]+\.workers\.dev' deploy.log | head -n 1 || true)
+          echo "url=$URL" >> "$GITHUB_OUTPUT"
+
+      # PR ごとに 1 つのコメントを作り、デプロイのたびに書き換える
+      - name: PR へのコメント
+        if: always() && steps.pr.outputs.deploy == 'true'
+        env:
+          OUTCOME: ${{ steps.deploy.outcome }}
+          URL: ${{ steps.deploy.outputs.url }}
+        run: |
+          MARKER="<!-- preview-deploy -->"
+          SHORT_SHA="${HEAD_SHA:0:7}"
+          NOW=$(TZ=Asia/Tokyo date '+%Y-%m-%d %H:%M JST')
+          if [ "$OUTCOME" = "success" ]; then
+            BODY="${MARKER}
+          ### プレビュー
+          ${SHORT_SHA} を ${NOW} にプレビュー用の Worker にデプロイしました。
+
+          ${URL:-（URL を取得できませんでした。実行ログを確認してください）}
+
+          - 開くには、GitHub の organization のメンバーのアカウントでのログインが必要です（Cloudflare Access）。
+          - URL はすべての PR で共有で、最後にデプロイした PR の内容になります。ほかの PR で上書きされていることがあるので、確認したい内容が表示されているかを確かめてください。
+          - プレビューでは管理画面にログインできません。
+
+          [実行ログ](${RUN_URL})"
+          else
+            BODY="${MARKER}
+          ### プレビュー
+          ${SHORT_SHA} のプレビュー用の Worker へのデプロイに失敗しました（${NOW}）。[実行ログ](${RUN_URL})"
+          fi
+          COMMENT_ID=$(gh api --paginate "repos/$REPO/issues/$PR_NUMBER/comments" \
+            --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"$MARKER\"))) | .id" | head -n 1)
+          if [ -n "$COMMENT_ID" ]; then
+            gh api --method PATCH "repos/$REPO/issues/comments/$COMMENT_ID" -f body="$BODY" > /dev/null
+          else
+            gh api --method POST "repos/$REPO/issues/$PR_NUMBER/comments" -f body="$BODY" > /dev/null
+          fi
