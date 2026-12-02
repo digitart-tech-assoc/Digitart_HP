@@ -105,7 +105,7 @@ GitHub のアカウントがあり、Git を使えるメンバー向けの方法
 
 どちらの方法で投稿しても、公開されるのは PR がマージされたあとです。
 
-1. PR が作られると、GitHub Actions のチェックと Cloudflare Workers Builds によるプレビュー用の Worker へのデプロイが自動で始まる。プレビュー用の Worker の URL から、公開後と同じ見た目を確認できる（Cloudflare Access で保護しているので、開くには GitHub の organization のメンバーのアカウントでのログインが必要。初めてログインするときは、GitHub の認可画面で organization へのアクセスを許可する）
+1. PR が作られると、GitHub Actions のチェックが自動で始まり、通るとプレビュー用の Worker にデプロイされる。PR に付くコメント（「プレビュー」）の URL から、公開後と同じ見た目を確認できる（Cloudflare Access で保護しているので、開くには GitHub の organization のメンバーのアカウントでのログインが必要。初めてログインするときは、GitHub の認可画面で organization へのアクセスを許可する）
    - URL は 1 つで、最後に push されたブランチの内容になる。ほかの記事の PR があると上書きされていることがあるので、開いたら自分の記事が表示されるかを確かめる
 2. 幹部が内容（誤字・表現・画像・個人情報の写り込みなど）を確認し、コメントや修正の依頼をする
 3. 修正を頼まれたら、次のどちらかで直す
@@ -127,8 +127,9 @@ GitHub のアカウントがあり、Git を使えるメンバー向けの方法
 
 ## デプロイ
 
-- Cloudflare Workers Builds の Git 連携で、`main` へのマージ時に自動でビルド・公開されます（`main` 以外のブランチは、本番とは別に Workers Builds に接続したプレビュー用の Worker `digitart-hp-worker-preview` に、`npm run deploy:preview` でデプロイされます。本番の Worker では `main` 以外のブランチをビルドしません。プレビュー用の Worker には本番の secret を設定せず、Cloudflare Access で保護します）
+- Cloudflare Workers Builds の Git 連携で、`main` へのマージ時に自動でビルド・公開されます（本番の Worker では `main` 以外のブランチをビルドしません）
+- PR のブランチは、GitHub Actions がプレビュー用の Worker `digitart-hp-worker-preview` にデプロイします。CI（`ci.yml`）でビルドした成果物を、`main` の定義で動く `preview-deploy.yml` が `wrangler deploy` します。ブランチのコードと Cloudflare の API トークンを同じ場所で動かさないためです。プレビュー用の Worker には本番の secret を設定せず、Cloudflare Access で保護します（詳しくは [docs/requirements.md](docs/requirements.md) の「10.3 Cloudflare Workers」）
 - ビルドには OpenNext（`@opennextjs/cloudflare`）を使っています（設定は `open-next.config.ts` と `wrangler.toml`）。デプロイは必ず `npm run deploy`（`opennextjs-cloudflare deploy`）で行います。`wrangler deploy` を直接使うと、ページのキャッシュが入らず一部のページが表示できなくなります
 - `GITHUB_OWNER`・`GITHUB_REPO` は `wrangler.toml` の `[vars]` に、秘密情報は Worker の secret に設定します（[docs/requirements.md](docs/requirements.md) の「9. 環境変数・外部サービス」）
 - 管理画面のパスワード（`ADMIN_PASSWORD`）は、GitHub Actions（`.github/workflows/rotate-password.yml`）が毎週日曜 0 時（UTC）に自動で変更し、Worker の secret に登録してから Discord に通知します（登録した時点で本番に反映されます）。失敗したときは、パスワードを含まない失敗の通知が Discord に届くので、原因を直してからこのワークフローを手動実行してください。手動で変えたいときも、このワークフローを手動実行してください
-- 上記のワークフローには、リポジトリのシークレット `CLOUDFLARE_API_TOKEN`（Workers のスクリプトを編集できる権限）・`CLOUDFLARE_ACCOUNT_ID`・`DISCORD_WEBHOOK` が必要です
+- 上記のワークフローには、Environment `production` のシークレット `CLOUDFLARE_API_TOKEN`（Workers のスクリプトを編集できる権限）・`CLOUDFLARE_ACCOUNT_ID`・`DISCORD_WEBHOOK` が必要です。プレビューのデプロイ（`preview-deploy.yml`）には、Environment `preview` のシークレット `CLOUDFLARE_API_TOKEN`（プレビュー専用に作ったもの）・`CLOUDFLARE_ACCOUNT_ID` が必要です。どちらの Environment も、デプロイできるブランチを `main` だけにします。リポジトリのシークレットには置きません（同じリポジトリのブランチで動くワークフローにも渡ってしまうため）
