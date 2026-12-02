@@ -28,17 +28,26 @@ const dateSchema = z
   .regex(/^\d{4}-\d{2}-\d{2}$/, "公開日の形式が正しくありません。")
   .refine(isRealDate, "公開日の形式が正しくありません。");
 
+/**
+ * 改行・タブなどの制御文字と、行区切り・段落区切りの文字を含まない。
+ * タイトルは PR のタイトル・本文とコミットメッセージにも埋め込むため、改行を許すと
+ * `Closes #12` や `Co-authored-by:` などの行を書き足せてしまう。入力欄は 1 行なので、通常の入力には影響しない。
+ */
+const SINGLE_LINE_PATTERN = /^[^\p{Cc}\p{Zl}\p{Zp}]*$/u;
+
 const articleFieldsSchema = z.object({
   title: z
     .string()
     .trim()
     .min(1, REQUIRED_MESSAGE)
-    .max(200, "タイトルが長すぎます（200 文字まで）。"),
+    .max(200, "タイトルが長すぎます（200 文字まで）。")
+    .regex(SINGLE_LINE_PATTERN, "タイトルに改行などの制御文字は使えません。"),
   author: z
     .string()
     .trim()
     .min(1, REQUIRED_MESSAGE)
-    .max(100, "著者名が長すぎます（100 文字まで）。"),
+    .max(100, "著者名が長すぎます（100 文字まで）。")
+    .regex(SINGLE_LINE_PATTERN, "著者名に改行などの制御文字は使えません。"),
   date: dateSchema,
   slug: z
     .string()
