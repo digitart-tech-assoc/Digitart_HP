@@ -55,6 +55,29 @@ jobs:
       - name: E2E のスモークテスト (Playwright)
         run: npm run test:e2e
 
+      # ブランチのプレビュー（preview-deploy.yml）でデプロイする成果物を作る。
+      # このジョブには Cloudflare の API トークンを渡さず、デプロイは main の定義で動く preview-deploy.yml が行う
+      # （ブランチのコードとトークンを同じ場所で動かさないため。opennextjs-cloudflare deploy はキャッシュを入れてから
+      # wrangler deploy を呼ぶが、成果物の中の設定ファイルを読み込んで実行するので、トークンのあるジョブでは使わない）。
+      # populateCache local は、ビルド時に作ったページのキャッシュを Static Assets（.open-next/assets）にコピーするだけ
+      - name: プレビュー用にページのキャッシュを Static Assets に入れる
+        if: github.event_name == 'pull_request'
+        run: npx --no-install opennextjs-cloudflare populateCache local
+
+      # worker.js が .open-next/.build/ を参照するので、隠しファイルも含める。
+      # .open-next/cache は上で assets にコピー済みなので含めない
+      - name: プレビュー用の成果物を保存
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: preview-build
+          path: |
+            .open-next/
+            !.open-next/cache/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+
       - name: 失敗したときのトレースを保存
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
