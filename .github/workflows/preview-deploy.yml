@@ -56,7 +56,7 @@ jobs:
           fi
           echo "deploy=true" >> "$GITHUB_OUTPUT"
 
-      # main の wrangler.toml と .github/wrangler を使う（ブランチの内容ではない）。
+      # main の wrangler.toml・preview/（Basic 認証の入口）・.github/wrangler を使う（ブランチの内容ではない）。
       # 認証情報を .git/config に残さない（wrangler の bundle で、ランナーの中のファイルを取り込まれないようにする）
       - if: steps.pr.outputs.deploy == 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -89,7 +89,8 @@ jobs:
       # - opennextjs-cloudflare deploy は成果物の中の設定ファイルを import して実行するので使わない
       #   （キャッシュは CI の populateCache local で Static Assets に入れてある）
       # - --config を指定し、OPEN_NEXT_DEPLOY も付けて、wrangler が opennextjs-cloudflare deploy に処理を回さないようにする
-      # - Worker 名とバインディングは main の wrangler.toml の [env.preview] で決まる（ブランチで name を変えても本番には出ない）
+      # - Worker 名・バインディング・入口は main の wrangler.toml の [env.preview] で決まる（ブランチで name を変えても本番には出ない）。
+      #   入口は main の preview/worker.ts で、Basic 認証を確かめてからブランチの Worker（.open-next/worker.js）に渡す
       - name: プレビュー用の Worker へのデプロイ
         id: deploy
         if: steps.pr.outputs.deploy == 'true'
@@ -100,7 +101,7 @@ jobs:
           OPEN_NEXT_DEPLOY: "true"
           WRANGLER_SEND_METRICS: "false"
         run: |
-          cp wrangler.toml "$WORK_DIR/"
+          cp -r wrangler.toml preview "$WORK_DIR/"
           WRANGLER="$GITHUB_WORKSPACE/.github/wrangler/node_modules/.bin/wrangler"
           cd "$WORK_DIR"
           "$WRANGLER" deploy --config wrangler.toml --env preview 2>&1 | tee deploy.log
@@ -124,7 +125,7 @@ jobs:
 
           ${URL:-（URL を取得できませんでした。実行ログを確認してください）}
 
-          - 開くには、GitHub の organization のメンバーのアカウントでのログインが必要です（Cloudflare Access）。
+          - 開くには、Discord で共有しているプレビューのパスワードが必要です（ユーザー名は何でもかまいません。パスワードは毎週変わります）。
           - URL はすべての PR で共有で、最後にデプロイした PR の内容になります。ほかの PR で上書きされていることがあるので、確認したい内容が表示されているかを確かめてください。
           - プレビューでは管理画面にログインできません。
 

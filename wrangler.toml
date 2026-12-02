@@ -22,12 +22,27 @@ service = "digitart-hp-worker"
 GITHUB_OWNER = "digitart-tech-assoc"
 GITHUB_REPO = "Digitart_HP"
 
+# preview/worker.ts（プレビュー用の Worker の入口）が、OpenNext でビルドした Worker をこの名前で import する。
+# ビルドの前（CI の型チェックなど）にはファイルがないため、相対パスではなく名前で書き、型は preview/previewApp.d.ts で宣言する。
+# alias は環境ごとには書けないが、本番の入口（.open-next/worker.js）はこの名前を使わないので、本番には影響しない
+[alias]
+"preview-app" = "./.open-next/worker.js"
+
 # main 以外のブランチのプレビュー用の Worker（`npm run deploy:preview`）。本番の Worker に `versions upload` でプレビュー版を作ると、
 # 最新のバージョンがデプロイされていない状態になり、パスワードのローテーション（wrangler secret put）が失敗するため、別の Worker にする。
-# 本番の secret を使わせないため、この Worker には secret を設定しない（管理画面には誰もログインできない）。
+# 本番の secret を使わせないため、この Worker には本番の secret を設定しない（管理画面には誰もログインできない）。
 # services と vars は環境ごとに書く必要がある（上の設定は引き継がれない）
 [env.preview]
 name = "digitart-hp-worker-preview"
+# Basic 認証を確かめてから、ブランチの Worker に渡す入口（preview/worker.ts）。パスワードは secret の PREVIEW_PASSWORD
+# （rotate-password.yml が毎週変える）。本番の secret はこの Worker に設定しない
+main = "preview/worker.ts"
+
+# 静的ファイル（画像・ビルド時に作ったページのキャッシュなど）も、認証のために必ず Worker を通す
+[env.preview.assets]
+directory = ".open-next/assets"
+binding = "ASSETS"
+run_worker_first = true
 
 [[env.preview.services]]
 binding = "WORKER_SELF_REFERENCE"
