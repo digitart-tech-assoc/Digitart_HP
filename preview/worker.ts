@@ -7,6 +7,9 @@
 //
 // [env.preview.assets] で run_worker_first = true にしているので、静的ファイルへのリクエストもまずここに来る
 // （そうしないと、画像やビルド時に作ったページのキャッシュ（/cdn-cgi/_next_cache/...）が認証なしで返ってしまう）。
+//
+// OpenNext が自分自身を呼ぶ WORKER_SELF_REFERENCE の呼び出しもここを通り、Authorization がないので 401 になる。
+// OpenNext がこれを使うのは ISR の再検証だけで、このサイトは ISR を使っていないので今は問題ない。ISR を入れるときは見直す
 import app from "preview-app";
 
 import {
