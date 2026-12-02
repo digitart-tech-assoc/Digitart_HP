@@ -12,9 +12,9 @@ updates:
       minor-and-patch:
         update-types: [minor, patch]
 
-  # rotate-password.yml で使う wrangler（.github/rotate/package.json）
+  # rotate-password.yml・preview-deploy.yml で使う wrangler（.github/wrangler/package.json）
   - package-ecosystem: npm
-    directory: /.github/rotate
+    directory: /.github/wrangler
     # monthly は毎月 1 日に実行される
     schedule:
       interval: monthly
