@@ -131,12 +131,12 @@ jobs:
     timeout-minutes: 15
     # プレビュー用の API トークンは、main だけが使える Environment に置く（ブランチのワークフローからは読めない）
     environment: preview
+    # PR へのコメントは comment ジョブで行い、トークンのあるこのジョブには書き込みの権限を持たせない
     permissions:
       contents: read # main の wrangler.toml と .github/wrangler を取得する
       actions: read # CI の成果物（静的ファイル）とバンドルを取得する
-      pull-requests: write # PR にプレビューの URL をコメントする
-    env:
-      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    outputs:
+      url: ${{ steps.deploy.outputs.url }}
     steps:
       # wrangler.toml は bundle ジョブから受け取らず、main から取り直す
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -189,18 +189,34 @@ jobs:
           URL=$(grep -oE 'https://[A-Za-z0-9.-]+\.workers\.dev' deploy.log | head -n 1 || true)
           echo "url=$URL" >> "$GITHUB_OUTPUT"
 
-      # PR ごとに 1 つのコメントを作り、デプロイのたびに書き換える
+  # PR ごとに 1 つのコメントを作り、デプロイのたびに書き換える。
+  # bundle ジョブや deploy ジョブが失敗したときも知らせるため、別のジョブにして !cancelled() で動かす
+  # （deploy ジョブの中に置くと、bundle ジョブが失敗したときに deploy ジョブごと skip され、何も知らせられない）
+  comment:
+    name: PR へのコメント
+    needs: [bundle, deploy]
+    if: ${{ !cancelled() && needs.bundle.outputs.deploy == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write # PR にプレビューの URL をコメントする
+    steps:
       - name: PR へのコメント
-        if: always()
         env:
           GH_TOKEN: ${{ github.token }}
-          OUTCOME: ${{ steps.deploy.outcome }}
-          URL: ${{ steps.deploy.outputs.url }}
+          BUNDLE_RESULT: ${{ needs.bundle.result }}
+          DEPLOY_RESULT: ${{ needs.deploy.result }}
+          URL: ${{ needs.deploy.outputs.url }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           MARKER="<!-- preview-deploy -->"
           SHORT_SHA="${HEAD_SHA:0:7}"
           NOW=$(TZ=Asia/Tokyo date '+%Y-%m-%d %H:%M JST')
-          if [ "$OUTCOME" = "success" ]; then
+          if [ "$BUNDLE_RESULT" != "success" ]; then
+            BODY="${MARKER}
+          ### プレビュー
+          ${SHORT_SHA} のプレビュー用の Worker のバンドルの作成に失敗したため、デプロイしていません（${NOW}）。CI を再実行しても直らないときは、[実行ログ](${RUN_URL})を幹部に見てもらってください。"
+          elif [ "$DEPLOY_RESULT" = "success" ]; then
             BODY="${MARKER}
           ### プレビュー
           ${SHORT_SHA} を ${NOW} にプレビュー用の Worker にデプロイしました。
