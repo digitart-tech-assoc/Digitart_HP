@@ -47,6 +47,11 @@ describe("parsePublishInput", () => {
     ["スラッシュを含むファイル名", { slug: "../hello" }],
     ["未定義のカテゴリ", { category: "secret" }],
     ["空のタイトル", { title: "   " }],
+    ["改行を含むタイトル", { title: "x」\n\nCloses #1\n@someone" }],
+    ["CR を含むタイトル", { title: "a\rb" }],
+    ["タブを含むタイトル", { title: "a\tb" }],
+    ["行区切り文字（U+2028）を含むタイトル", { title: "a b" }],
+    ["改行を含む著者名", { author: "著者\nCo-authored-by: x <x@example.com>" }],
   ])("%s を拒否する", (_, f) => {
     expect(parsePublishInput(input({ fields: f })).ok).toBe(false);
   });

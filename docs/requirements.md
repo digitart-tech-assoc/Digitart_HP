@@ -156,9 +156,11 @@
 投稿内容はServer Actionで再検証する（`features/news/editor/publishInput.ts`）。
 
 - 公開日は実在する `YYYY-MM-DD`、カテゴリは定義済みのもののみ
+- タイトルと著者名は、改行・タブなどの制御文字を含まない1行の文字列のみ（タイトルはPRのタイトル・本文とコミットメッセージにも使うため、行を書き足せないようにする）
 - 画像の保存先は `public/images/articles/<YYYY-MM-DD>/<ファイル名>` のみ。拡張子はPNG・JPEG・GIF・WebP・AVIFに限り、データの先頭バイトでも形式を確認する（SVGは不可）
 - 画像は1枚10MB・30枚まで。リクエスト全体は25MBまで（`next.config.ts`）
 - frontmatterの値はエスケープして出力し、タイトルなどに `"` や改行が含まれても構造が変わらないようにする
+- PRのタイトル（コミットメッセージにも使う）と本文に埋め込むタイトルは、`#`・`@` を全角に置き換え、`Closes #12` によるIssueのクローズや `@name` のメンションにならないようにする（`features/news/editor/pullRequestText.ts`。記事ファイルのタイトルはそのまま）
 
 ## 5. データ仕様
 

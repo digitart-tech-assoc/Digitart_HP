@@ -11,6 +11,7 @@ import {
   type RepositoryFile,
 } from "@/features/news/editor/github";
 import { parsePublishInput } from "@/features/news/editor/publishInput";
+import { buildPullRequestText } from "@/features/news/editor/pullRequestText";
 import type { PublishState } from "@/features/news/editor/types";
 import { ADMIN_SESSION_COOKIE, isAdminSession } from "@/lib/adminSession";
 import { ARTICLES_DIR } from "@/lib/contentPaths";
@@ -89,8 +90,7 @@ export async function publishArticleAction(
     const prUrl = await createPullRequestWithFiles({
       files,
       branchName: `digitart/article-${fields.date}-${Date.now()}`,
-      title: `add: 記事「${fields.title}」を追加`,
-      body: `/admin/news/new より、記事「${fields.title}」の追加リクエストが作成されました。\n\n内容を確認し、問題なければマージしてください。`,
+      ...buildPullRequestText(fields),
     });
 
     return { error: null, success: true, prUrl };
