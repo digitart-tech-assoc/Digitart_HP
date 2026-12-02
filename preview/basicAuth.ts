@@ -77,9 +77,29 @@ export function notConfiguredResponse(): Response {
   });
 }
 
-/** レスポンスに X-Robots-Tag を付ける（ヘッダーが変更できないレスポンスもあるので作り直す） */
-export function withNoIndex(response: Response): Response {
+/**
+ * 認証付きのレスポンスを、共有キャッシュ（プロキシや CDN）に保存させないよう、Cache-Control を private にする。
+ * RFC 9111 3.5 では、public や s-maxage が付いていると、Authorization 付きのリクエストへのレスポンスでも共有キャッシュに保存できるため、
+ * それらを取り除く。max-age など、ブラウザのキャッシュについての指定は残す
+ */
+export function toPrivateCacheControl(value: string | null): string {
+  const kept = (value ?? "")
+    .split(",")
+    .map((directive) => directive.trim())
+    .filter((directive) => {
+      const name = directive.split("=")[0].trim().toLowerCase();
+      return name !== "" && name !== "public" && name !== "private" && name !== "s-maxage";
+    });
+  return ["private", ...kept].join(", ");
+}
+
+/**
+ * 認証を通ったレスポンスに、X-Robots-Tag と private な Cache-Control を付ける
+ * （ヘッダーが変更できないレスポンスもあるので作り直す）
+ */
+export function withPreviewHeaders(response: Response): Response {
   const copy = new Response(response.body, response);
   copy.headers.set("X-Robots-Tag", NO_INDEX);
+  copy.headers.set("Cache-Control", toPrivateCacheControl(copy.headers.get("Cache-Control")));
   return copy;
 }

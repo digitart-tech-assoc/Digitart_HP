@@ -5,8 +5,9 @@ import {
   NO_INDEX,
   notConfiguredResponse,
   PREVIEW_REALM,
+  toPrivateCacheControl,
   unauthorizedResponse,
-  withNoIndex,
+  withPreviewHeaders,
 } from "./basicAuth";
 
 function basic(credentials: string): string {
@@ -71,15 +72,47 @@ describe("レスポンス", () => {
     expect(response.headers.get("X-Robots-Tag")).toBe(NO_INDEX);
   });
 
-  it("withNoIndex は、ステータスと元のヘッダーを残して noindex を付ける", async () => {
+  it("withPreviewHeaders は、ステータスと本文を残し、noindex と private な Cache-Control を付ける", async () => {
     const original = new Response("body", {
       status: 404,
-      headers: { "Cache-Control": "public, max-age=60" },
+      headers: { "Cache-Control": "public, max-age=60", "Content-Type": "text/plain" },
     });
-    const response = withNoIndex(original);
+    const response = withPreviewHeaders(original);
     expect(response.status).toBe(404);
-    expect(response.headers.get("Cache-Control")).toBe("public, max-age=60");
+    expect(response.headers.get("Content-Type")).toBe("text/plain");
+    expect(response.headers.get("Cache-Control")).toBe("private, max-age=60");
     expect(response.headers.get("X-Robots-Tag")).toBe(NO_INDEX);
     expect(await response.text()).toBe("body");
+  });
+});
+
+describe("toPrivateCacheControl", () => {
+  it("public と s-maxage を取り除き、private を付ける", () => {
+    expect(toPrivateCacheControl("public, max-age=86400, stale-while-revalidate=604800")).toBe(
+      "private, max-age=86400, stale-while-revalidate=604800",
+    );
+    expect(toPrivateCacheControl("s-maxage=31536000, stale-while-revalidate=2592000")).toBe(
+      "private, stale-while-revalidate=2592000",
+    );
+    expect(toPrivateCacheControl("public, max-age=31536000, immutable")).toBe(
+      "private, max-age=31536000, immutable",
+    );
+  });
+
+  it("大文字・余分な空白・重複した private を整える", () => {
+    expect(toPrivateCacheControl(" Public ,S-MAXAGE=10,  private , no-cache")).toBe(
+      "private, no-cache",
+    );
+  });
+
+  it("no-store などはそのまま残す", () => {
+    expect(toPrivateCacheControl("no-store, must-revalidate")).toBe(
+      "private, no-store, must-revalidate",
+    );
+  });
+
+  it("ヘッダーがなければ private だけにする", () => {
+    expect(toPrivateCacheControl(null)).toBe("private");
+    expect(toPrivateCacheControl("")).toBe("private");
   });
 });

@@ -13,7 +13,7 @@ import {
   isAuthorized,
   notConfiguredResponse,
   unauthorizedResponse,
-  withNoIndex,
+  withPreviewHeaders,
 } from "./basicAuth";
 
 type PreviewEnv = {
@@ -35,10 +35,10 @@ const worker = {
     if (request.method === "GET" || request.method === "HEAD") {
       const asset = await env.ASSETS.fetch(request);
       if (asset.status !== 404) {
-        return withNoIndex(asset);
+        return withPreviewHeaders(asset);
       }
     }
-    return withNoIndex(await app.fetch(request, env, ctx));
+    return withPreviewHeaders(await app.fetch(request, env, ctx));
   },
 };
 
