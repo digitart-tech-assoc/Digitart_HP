@@ -2,7 +2,7 @@
 
 # dependencies
 /node_modules
-/.github/rotate/node_modules
+/.github/wrangler/node_modules
 /.pnp
 .pnp.*
 .yarn/*

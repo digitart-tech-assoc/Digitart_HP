@@ -301,6 +301,10 @@ docs/                   ドキュメント
 - 記事本文のHTMLは、PRのレビューの見落としがそのままXSSにならないよう、許可リスト（`components/markdown/sanitizeSchema.ts`）にある要素・属性だけを描画する。`<script>`・`<style>`・`on*` 属性・`style` 属性・`javascript:` のURLなどは描画しない。iframeは許可したURL（現在はSpotifyの埋め込み）のものだけを表示し、新しいサービスを埋め込むときは許可リストに追加する。iframeの `allow` 属性は記事側の値を使わず、`sanitizeSchema.ts` の `IFRAME_ALLOW` を固定で付ける。id・name には既定どおり `user-content-` を付け（DOM clobbering対策）、ページ内リンク（`#...`）の飛び先もそれに合わせる
 - 全ページに `X-Content-Type-Options: nosniff`、`Referrer-Policy: strict-origin-when-cross-origin`、`Content-Security-Policy: frame-ancestors 'none'`、`X-Frame-Options: DENY` を付け、他サイトのiframeに埋め込ませない（値は `lib/securityHeaders.ts`。`next.config.ts` の `headers()` で付ける）
 - 管理画面（`/admin` 配下）は `X-Robots-Tag: noindex, nofollow` とmetadataの `robots` で検索結果に載せない
+- Cloudflare の API トークンは、権限の範囲を「指定された Workers」で必要な Worker だけに絞り、広げない。プレビューのデプロイ用（Environment `preview`）は `digitart-hp-worker-preview` だけ、ローテーション用（Environment `production`）は `digitart-hp-worker` と `digitart-hp-worker-preview`（プレビューのパスワードも変えるため）だけにする。トークンが漏れたときの被害を、その Worker の書き換えまでに抑えるため
+- Cloudflare の API トークンなど GitHub Actions で使う秘密情報は、リポジトリのシークレットではなく、デプロイするブランチを `main` に限った Environment（ローテーション用の `production`、プレビューのデプロイ用の `preview`）のシークレットに置く。リポジトリのシークレットは、同じリポジトリのブランチで動くワークフロー（ブランチで書き換えたものを含む）にも渡るため、write 権限があればレビューを経ずに読み出せてしまう
+- レビュー前のブランチのコード（Dependabot の更新を含む）を、Cloudflare の API トークンと同じジョブで実行しない。ブランチのプレビューは、トークンのない CI でビルドし、`main` の定義で動くワークフローが成果物をデプロイするだけにする。ブランチの内容をesbuildでバンドルする処理も、シークレットのないジョブで行い、トークンのあるジョブは、できたバンドルを `--no-bundle` でアップロードするだけにする（esbuildはimportをたどってファイルを読むため、`/proc/self/environ` などからトークンをバンドルに取り込まれる）。トークンのあるジョブにバンドルの処理を戻さない（「10.3 Cloudflare Workers」）
+- ブランチのプレビュー（`digitart-hp-worker-preview`）は、`main` の `preview/worker.ts` がBasic認証（共有パスワード `PREVIEW_PASSWORD`。ユーザー名は問わない）を確かめてから表示する。プレビューのURLは公開リポジトリのPRに載るため、レビュー前の記事や画像を第三者に見せない。パスワードが未設定なら503にして、守らずに公開しない。静的ファイル（画像・ビルド時に作ったページのキャッシュ）も認証を通すため、`[env.preview.assets]` で `run_worker_first = true` にする。すべてのレスポンスに `X-Robots-Tag: noindex, nofollow` を付ける。認証を通ったレスポンスは、共有キャッシュに保存されないよう `Cache-Control` から `public`・`s-maxage` を外して `private` にする（RFC 9111 3.5）
 - GitHub APIのエラーは利用者向けの投稿失敗として処理し、秘密情報をエラーメッセージに含めない（APIのレスポンス本文や設定の不足はサーバーのログにだけ出す）
 
 ## 9. 環境変数・外部サービス
@@ -313,8 +317,9 @@ docs/                   ドキュメント
 | `GITHUB_OWNER` | 投稿機能利用時 | GitHubリポジトリ所有者 |
 | `GITHUB_REPO` | 投稿機能利用時 | 記事を追加するリポジトリ |
 | `GITHUB_BRANCH` | 任意 | Pull Requestのベースブランチ。未設定時は`main` |
+| `PREVIEW_PASSWORD` | プレビュー用のWorkerだけ | ブランチのプレビューのBasic認証のパスワード（`preview/worker.ts`）。未設定ならプレビューは503になる |
 
-本番では、秘密ではない `GITHUB_OWNER`・`GITHUB_REPO` を `wrangler.toml` の `[vars]` に書き、`ADMIN_PASSWORD`・`ADMIN_SESSION_SECRET`・`GITHUB_TOKEN` は Worker の secret に設定する。デプロイするとダッシュボードで設定した平文の変数は `[vars]` の内容で置き換わるため、平文の変数はダッシュボードではなく `[vars]` で管理する。
+本番では、秘密ではない `GITHUB_OWNER`・`GITHUB_REPO` を `wrangler.toml` の `[vars]` に書き、`ADMIN_PASSWORD`・`ADMIN_SESSION_SECRET`・`GITHUB_TOKEN` は Worker の secret に設定する。プレビュー用のWorkerには、これらの代わりに `PREVIEW_PASSWORD` だけをsecretに設定する。`ADMIN_PASSWORD` と `PREVIEW_PASSWORD` は `rotate-password.yml` が毎週変える。デプロイするとダッシュボードで設定した平文の変数は `[vars]` の内容で置き換わるため、平文の変数はダッシュボードではなく `[vars]` で管理する。
 
 外部サービスのURLは、サイト内の導線と組織情報に利用する。
 
@@ -354,11 +359,17 @@ npm run test:e2e
 - Node.js互換フラグ（`nodejs_compat`）を有効にする。OpenNextはEdge Runtimeに対応していないため、`export const runtime = "edge"` は使わない
 - Workers BuildsのGit連携で、`main` へのマージ時にビルド・デプロイする。デプロイコマンドは `npm run deploy`（`opennextjs-cloudflare build && opennextjs-cloudflare deploy`）
 - 本番のWorkerのWorkers Buildsでは「Enable Preview Builds」を無効にし、`main` 以外のブランチをビルドしない。本番のWorkerに `versions upload` や `wrangler preview` でデプロイされていないバージョンを作ると、`wrangler secret put` がエラー（10215）で失敗し、パスワードのローテーションが止まるため（`wrangler preview` で起きるかは未確認）
-- `main` 以外のブランチは、プレビュー用の別のWorker（`digitart-hp-worker-preview`。`wrangler.toml` の `[env.preview]`）を本番とは別にWorkers Buildsに接続し、デプロイコマンド・Previewコマンドとも `npm run deploy:preview` でデプロイする（[Advanced setups](https://developers.cloudflare.com/workers/ci-cd/builds/advanced-setups/) の環境ごとにWorkerを分ける構成）。プレビュー用のWorkerには本番のsecretを設定しない（管理画面には誰もログインできない）
-- プレビュー用のWorkerは、Cloudflare Accessで保護し、GitHubのorganization（`digitart-tech-assoc`）のメンバーだけが開けるようにする（ログイン方法はGitHub）。Workersが `X-Robots-Tag: noindex` を自動で付けるのはバージョンのPreview URLだけで、別のWorkerとして `workers.dev` にデプロイしたプレビューには付かず（推定）、`public/robots.txt` もすべてのクローラーを許可しているため、保護しないと未レビューのブランチを含むサイトの複製が検索エンジンに登録されるおそれがある。Accessの設定は、プレビュー用のWorkerのWorkers Buildsを接続する前に行う
-- デプロイは必ず `opennextjs-cloudflare deploy` で行う。ビルド時に作ったページのキャッシュをStatic Assetsに入れるのはこのコマンドで、`wrangler deploy` を直接使うと `/`・`/bylaws` が500、記事ページが404になる（実行時に `fs` でファイルを読めないため）
+- 同じリポジトリのブランチからのPR（Dependabotを含む）は、GitHub Actionsでプレビュー用の別のWorker（`digitart-hp-worker-preview`。`wrangler.toml` の `[env.preview]`）にデプロイする。プレビュー用のWorkerには本番のsecretを設定しない（管理画面には誰もログインできない）。fork からのPRはデプロイしない
+  - CI（`.github/workflows/ci.yml`）は、PRのときだけ、`opennextjs-cloudflare build` のあとに `opennextjs-cloudflare populateCache local` でビルド時に作ったページのキャッシュを `.open-next/assets` に入れ、`.open-next/` を成果物（`preview-build`、保存1日）として保存する。このジョブにはCloudflareのAPIトークンを渡さない
+  - `.github/workflows/preview-deploy.yml` は、CIの完了を `workflow_run` で受けて動く（定義は常に `main` のもの）。CIが成功し、PRが開いていて最新のコミットのときだけ、成果物と `main` の `wrangler.toml` ・`preview/` をリポジトリの外のディレクトリに置いてデプロイする。デプロイは2つのジョブに分ける。`bundle` ジョブ（Environmentもシークレットもなし）は、`.github/wrangler` の wrangler で `wrangler deploy --config wrangler.toml --env preview --dry-run --outdir bundle` を実行してバンドル（`worker.js` の1ファイル）だけを作る。`deploy` ジョブ（Environment `preview`）は、そのバンドルを `wrangler deploy bundle/worker.js --no-bundle` でアップロードするだけで、ブランチの内容をesbuildで処理しない。esbuildはバンドルを作るときにimportをたどってファイルを読むため、ブランチのコードに `import x from "/proc/self/environ" with { type: "text" }` と書くと、そのプロセスの環境変数（APIトークンを含む）がバンドルに入ってしまう。そのため、バンドルを作る処理はトークンのないランナーで行う。Worker名・バインディング・入口（`preview/worker.ts`）は `main` の設定で決まるため、ブランチで `wrangler.toml` を書き換えても本番にはデプロイされず、認証も外せない。入口は、wrangler.toml の `alias` で `preview-app` という名前に付け替えた `.open-next/worker.js` を呼ぶ
+  - `opennextjs-cloudflare deploy` は成果物の中の設定ファイル（`.open-next/.build/open-next.config.edge.mjs`）を読み込んで実行するため、トークンのあるジョブでは使わない。また、`--config` を指定せず `next.config.*` と `open-next.config.*` のあるディレクトリで `wrangler deploy` を実行すると、wrangler が `opennextjs-cloudflare deploy` に処理を回すため、`--config` と `OPEN_NEXT_DEPLOY=true` を付ける
+  - デプロイの結果（コミット・時刻・URL）は、PRごとに1つのコメントを書き換えて知らせる。コメントは別の `comment` ジョブ（`pull-requests: write` だけを持つ）が書き、バンドルの作成やデプロイに失敗したときも、その旨を知らせる。トークンのある `deploy` ジョブには、書き込みの権限を持たせない
+  - Cloudflare Workers Buildsは本番の Worker だけに使い、プレビューには使わない。Workers Buildsはビルドのコンテナでアカウント全体のAPIトークンを使ってデプロイするため、レビュー前のブランチのコードからトークンを使えるおそれがある（[Builds の設定](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/)）
+  - `npm run deploy:preview` は、手元から手動でプレビュー用のWorkerにデプロイするときのコマンド（通常は使わない）
+- プレビュー用のWorkerは、Basic認証（「8. セキュリティ要件」）で保護する。Cloudflare Access（Zero Trust）はFreeプランでも支払い情報の登録が必要で、会として支払い手段を持たないため使わない（支払い手段ができれば、Accessに移せる）。Workersが `X-Robots-Tag: noindex` を自動で付けるのはバージョンのPreview URLだけで、別のWorkerとして `workers.dev` にデプロイしたプレビューには付かず（推定）、`public/robots.txt` もすべてのクローラーを許可しているため、保護しないと未レビューのブランチを含むサイトの複製が検索エンジンに登録されるおそれがある
+- デプロイは必ず `opennextjs-cloudflare deploy` で行う。ビルド時に作ったページのキャッシュをStatic Assetsに入れるのはこのコマンドで、`wrangler deploy` を直接使うと `/`・`/bylaws` が500、記事ページが404になる（実行時に `fs` でファイルを読めないため）。例外はブランチのプレビュー（`preview-deploy.yml`）で、CIの `populateCache local` で先にキャッシュを入れてから `wrangler deploy` する
 - ISR（`revalidate`）は使わないため、キャッシュはビルド時に作ったページを読むだけの `staticAssetsIncrementalCache` を使う（KV・R2は不要）
-- `public/` とビルドの成果物（`/_next/static/` など）はWorkerを通さずStatic Assetsから返す
+- `public/` とビルドの成果物（`/_next/static/` など）はWorkerを通さずStatic Assetsから返す。例外はブランチのプレビューで、認証のために `run_worker_first = true` にし、入口の `preview/worker.ts` が認証のあとで `env.ASSETS` から返す
 - `public/images/` の画像は `Cache-Control: public, max-age=86400, stale-while-revalidate=604800` で配信し、ブラウザとエッジにキャッシュさせる（`public/_headers`。静的ファイルはWorkerを通らず、`next.config.ts` の `headers()` が効かないため）。同じファイル名のまま画像を差し替えると、最大1日は古い画像が表示されることがある
 - `/_next/static/` のビルド成果物は、`public/_headers` で `Cache-Control: public, max-age=31536000, immutable` を指定する（ファイル名に内容のハッシュが入るため）。Workers の Static Assets では、指定しないと既定の `max-age=0, must-revalidate` になり、読み込みのたびに再検証が走る
 - デプロイ先の環境変数に管理用秘密情報を設定する（「9. 環境変数・外部サービス」）
@@ -384,8 +395,13 @@ npm run test:e2e
 - 投稿の公開はPull Requestのマージと再ビルドに依存するため、即時公開ではない
 - ページのHTMLはOpenNextのキャッシュから `Cache-Control: s-maxage=31536000, stale-while-revalidate=2592000` で返る。再デプロイ後に古いページが残らないかは、移行時（#247）に確認する
 - Workers Freeプランで運用する。CPU時間の上限は1リクエストあたり10msで、公開ページ（キャッシュから返る）は概ね収まるが、管理画面のリクエスト（ログイン・エディタの表示・投稿）は数十〜数百msかかる。ときどき超える程度なら許容されるが、超え続けると Error 1102 で打ち切られる（[Workers Limits](https://developers.cloudflare.com/workers/platform/limits/#cpu-time)）。ダッシュボードで `exceededCpu`（Exceeded CPU Time Limits）を確認し、投稿が失敗するようならWorkers Paidへの切り替えを検討する
-- ブランチのプレビューは1つのWorker（`digitart-hp-worker-preview`）を共有するため、URLは1つで、最後にpushされたブランチの内容で上書きされる。Pagesのように、PRごとのプレビューURLは作られない。記事のPRが同時に複数あると、別のブランチの内容を見てしまうおそれがあるため、開いたときに確認したい記事が表示されるかを確かめる。また、プレビュー用のWorkerにはsecretがないため、プレビューで管理画面からの投稿は確認できない（`npm run preview` で確認する）
-- 本番をWorkersに切り替えた時点（#248）では、プレビュー用のWorkerとAccessは準備中で、ブランチのプレビューはない。準備が終わるまで、記事の見た目はマージ後に本番で確認する。プレビュー用のWorkerのWorkers Buildsで、`--env preview` のWorker名（`digitart-hp-worker-preview`）とダッシュボードのWorker名の一致の確認が通るかは、準備のときに確かめる（推定）
+- ブランチのプレビューは1つのWorker（`digitart-hp-worker-preview`）を共有するため、URLは1つで、最後にデプロイしたPR（Dependabotの更新を含む）の内容で上書きされる。Pagesのように、PRごとのプレビューURLは作られない。記事のPRが同時に複数あると、別のブランチの内容を見てしまうおそれがあるため、開いたときに確認したい記事が表示されるかを確かめる。また、プレビュー用のWorkerにはsecretがないため、プレビューで管理画面からの投稿は確認できない（`npm run preview` で確認する）
+- プレビュー用のWorkerの `WORKER_SELF_REFERENCE`（OpenNextが自分自身を呼ぶためのサービスバインディング）の呼び出しも、入口の `preview/worker.ts` を通るため、`Authorization` がなく401になる。OpenNextがこれを使うのはISRの再検証（`res.revalidate()`・再検証のキュー）だけで、このサイトはISRを使っていないので、今は影響がない。ISRを入れるときは、入口で自分自身からの呼び出しを通す方法を見直す
+- プレビューのBasic認証のパスワードは全員で共有するため、人ごとには外せない（抜けたメンバーは、次のローテーションまで見られる）。また、`PREVIEW_PASSWORD` はブランチのコードと同じWorkerのenvにあるため、ブランチのコードからは読める（得られるのはプレビューを見る権限だけ）
+- プレビューの `bundle` ジョブは、ブランチの内容をesbuildで処理するため、そのランナーの中のファイルや環境変数をバンドルに取り込まれる余地がある。このジョブにはシークレットを渡さず、`GITHUB_TOKEN` の権限も読み取りだけにしている。バンドルに `worker.js` 以外のモジュール（wasmなど）ができたときは、`--no-bundle` で扱えないのでジョブを失敗させる
+- `preview-deploy.yml` の `concurrency` は、同じグループで待てる実行が1つだけなので、待っている間に別のPRの実行が来ると、待っていた方は取り消される（そのPRのプレビューのコメントは更新されない）。URLは共有で、最後にデプロイしたPRの内容になるため、実害は小さい
+- `workflow_run` で起動したワークフローに、Dependabot のPRの場合もEnvironmentのシークレットが渡るかは、ドキュメントで確認できていない（推定）。渡らない場合、Dependabot のPRのプレビューはデプロイに失敗する
+- `.github/wrangler` の wrangler はルートの wrangler とバージョンをそろえていない（Dependabot が毎月更新する）。ローカルの Workers ランタイムが対応する互換日付が古いため、`.github/wrangler` の wrangler で `wrangler dev` を起動できないことがあるが、デプロイはリモートのランタイムで動くので影響はない
 - 本番のWorkerで `wrangler versions upload`（`opennextjs-cloudflare upload`）を使うと、パスワードのローテーションが失敗するようになる（上の10.3節）。使う場合は、すぐにそのバージョンを `wrangler versions deploy` するか、ローテーションの方法を見直す
 - `lib/adminSession.ts` のコメントは、Edge Runtimeで動かすためにWeb Cryptoを使うと説明しているが、Workersへの移行後は管理画面もNode.js互換の環境で動く（Web CryptoはNode.jsでも使えるので動作に影響はない）
 - ニュース投稿画面は画像をBase64としてServer Actionへ渡すため、画像サイズ・リクエストサイズの上限に注意する
