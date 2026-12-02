@@ -15,10 +15,37 @@ import { ARTICLES_DIR } from "@/lib/contentPaths";
 
 const articlesDirectory = path.join(process.cwd(), ARTICLES_DIR);
 
+function rejectNonYamlFrontmatter(): never {
+  throw new Error("frontmatter は YAML で書いてください（1 行目は `---` だけにする）");
+}
+
+/**
+ * gray-matter は `---js` のように最初の区切りの後ろに書いた言語で frontmatter を解釈し、
+ * js・javascript は eval で実行する。記事だけの PR でビルド中に任意のコードを動かせないよう、
+ * YAML 以外の言語は読み込まずにエラーにする（`---JS` なども gray-matter が javascript に寄せる）。
+ */
+const yamlOnlyOptions = {
+  engines: {
+    js: rejectNonYamlFrontmatter,
+    javascript: rejectNonYamlFrontmatter,
+    json: rejectNonYamlFrontmatter,
+  },
+};
+
 /** 記事ファイルを読み込み、frontmatter を検証して返す */
 function readArticle(slug: string): Article {
   const filePath = path.join(articlesDirectory, `${slug}.md`);
-  const { data, content } = matter(fs.readFileSync(filePath, "utf8"));
+  let parsed: matter.GrayMatterFile<string>;
+  try {
+    parsed = matter(fs.readFileSync(filePath, "utf8"), yamlOnlyOptions);
+  } catch (error) {
+    // YAML の書き間違いも含め、どの記事で失敗したかが分かるようにする
+    const reason = error instanceof Error ? error.message : String(error);
+    throw new Error(`記事の frontmatter を読み込めません: ${ARTICLES_DIR}/${slug}.md\n${reason}`, {
+      cause: error,
+    });
+  }
+  const { data, content } = parsed;
 
   const result = articleFrontmatterSchema.safeParse(data);
   if (!result.success) {
