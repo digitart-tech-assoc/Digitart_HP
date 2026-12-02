@@ -1,8 +1,13 @@
 name: Preview Deploy
 
 # PR のブランチを、プレビュー用の Worker（wrangler.toml の [env.preview]）にデプロイする。
-# ブランチのコードと Cloudflare の API トークンを同じ場所で動かさないため、ビルドは CI（ci.yml。トークンなし）で行い、
-# このワークフローは CI の成果物を受け取って wrangler deploy だけを実行する。
+# ブランチのコードと Cloudflare の API トークンを同じ場所で扱わないため、次の 3 段に分ける。
+# 1. CI（ci.yml）: ブランチのコードをビルドし、成果物（.open-next/）を保存する（トークンなし）
+# 2. bundle ジョブ: 成果物と main の wrangler.toml・preview/ から、Worker のバンドル（1 ファイル）を作る（シークレットなし）
+# 3. deploy ジョブ: バンドルを --no-bundle でアップロードするだけ（トークンあり。ブランチの内容を esbuild で処理しない）
+# esbuild はバンドルを作るときに import をたどってファイルを読むので、ブランチのコードに
+# `import x from "/proc/self/environ" with { type: "text" }` と書くと、そのプロセスの環境変数がバンドルに入る。
+# そのため、バンドルを作る処理は、トークンを持たない別のランナー（bundle ジョブ）で行う。
 # workflow_run のワークフローは、常に main にある定義で動く（ブランチでこのファイルを書き換えても、そのブランチのデプロイには効かない）
 on:
   workflow_run:
@@ -11,14 +16,23 @@ on:
 
 permissions: {}
 
-# 共有の Worker に、複数の PR のデプロイが同時に走らないようにする（実行中のものは打ち切らない）
+# 共有の Worker に、複数の PR のデプロイが同時に走らないようにする（実行中のものは打ち切らない）。
+# 同じグループで待てる実行は 1 つだけなので、待っている間に別の PR の実行が来ると、待っていた方は取り消される
+# （その PR のコメントは更新されない。URL は共有なので、どのみち最後にデプロイした PR の内容になる）
 concurrency:
   group: preview-deploy
   cancel-in-progress: false
 
+env:
+  HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+  PR_NUMBER: ${{ github.event.workflow_run.pull_requests[0].number }}
+  REPO: ${{ github.repository }}
+# wrangler.toml と成果物だけを置く場所は、リポジトリの外の $RUNNER_TEMP/preview にする
+# （runner コンテキストは env では使えないので、run の中では $RUNNER_TEMP、with の中では runner.temp で書く）
+
 jobs:
-  deploy:
-    name: プレビュー用の Worker へのデプロイ
+  bundle:
+    name: プレビュー用の Worker のバンドル
     # 同じリポジトリのブランチからの PR で、CI が成功したときだけ。fork の PR は、成果物を信用できないのでデプロイしない
     if: >-
       github.event.workflow_run.event == 'pull_request' &&
@@ -26,24 +40,19 @@ jobs:
       github.event.workflow_run.head_repository.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    # プレビュー用の API トークンは、main だけが使える Environment に置く（ブランチのワークフローからは読めない）
-    environment: preview
+    # このジョブではブランチの内容（成果物）を esbuild で処理するので、Environment もシークレットも使わない
     permissions:
-      contents: read # main の wrangler.toml と .github/wrangler を取得する
+      contents: read # main の wrangler.toml・preview/・.github/wrangler を取得する
       actions: read # CI の成果物を取得する
-      pull-requests: write # PR にプレビューの URL をコメントする
-    env:
-      GH_TOKEN: ${{ github.token }}
-      REPO: ${{ github.repository }}
-      HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
-      PR_NUMBER: ${{ github.event.workflow_run.pull_requests[0].number }}
-      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-      # wrangler.toml と成果物だけを置いてデプロイする場所（リポジトリの外）
-      WORK_DIR: ${{ runner.temp }}/preview
+      pull-requests: read # PR の状態を確かめる
+    outputs:
+      deploy: ${{ steps.pr.outputs.deploy }}
     steps:
       # PR が閉じられたり、新しいコミットが push されたりしていたら、古い成果物はデプロイしない
       - name: デプロイする PR の確認
         id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           if [ -z "$PR_NUMBER" ]; then
             echo "::notice::CI の実行に対応する PR が見つからないため、デプロイしません"
@@ -56,21 +65,17 @@ jobs:
           fi
           echo "deploy=true" >> "$GITHUB_OUTPUT"
 
-      # main の wrangler.toml・preview/（Basic 認証の入口）・.github/wrangler を使う（ブランチの内容ではない）。
-      # 認証情報を .git/config に残さない（wrangler の bundle で、ランナーの中のファイルを取り込まれないようにする）
+      # main の wrangler.toml・preview/（Basic 認証の入口）・.github/wrangler を使う（ブランチの内容ではない）
       - if: steps.pr.outputs.deploy == 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      # 秘密情報を扱うワークフローなので、他のワークフローと共有するキャッシュは使わない
       - if: steps.pr.outputs.deploy == 'true'
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .node-version
 
-      # サイトの依存は入れず、wrangler だけの lockfile から入れる。
-      # --ignore-scripts: 乗っ取られたパッケージが postinstall で wrangler を書き換え、API トークンと一緒に実行されるのを防ぐ
       - name: wrangler のインストール
         if: steps.pr.outputs.deploy == 'true'
         working-directory: .github/wrangler
@@ -81,19 +86,94 @@ jobs:
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: preview-build
-          path: ${{ env.WORK_DIR }}/.open-next
+          path: ${{ runner.temp }}/preview/.open-next
           run-id: ${{ github.event.workflow_run.id }}
           github-token: ${{ github.token }}
 
-      # 成果物はブランチのコードなので、ここでは実行しない。wrangler は bundle してアップロードするだけ。
+      # --dry-run --outdir で、アップロードせずにバンドルだけを作る（認証情報は要らない）。
       # - opennextjs-cloudflare deploy は成果物の中の設定ファイルを import して実行するので使わない
       #   （キャッシュは CI の populateCache local で Static Assets に入れてある）
       # - --config を指定し、OPEN_NEXT_DEPLOY も付けて、wrangler が opennextjs-cloudflare deploy に処理を回さないようにする
-      # - Worker 名・バインディング・入口は main の wrangler.toml の [env.preview] で決まる（ブランチで name を変えても本番には出ない）。
-      #   入口は main の preview/worker.ts で、Basic 認証を確かめてからブランチの Worker（.open-next/worker.js）に渡す
+      # - 入口は main の preview/worker.ts で、Basic 認証を確かめてからブランチの Worker（.open-next/worker.js）に渡す
+      - name: バンドルの作成
+        if: steps.pr.outputs.deploy == 'true'
+        env:
+          OPEN_NEXT_DEPLOY: "true"
+          WRANGLER_SEND_METRICS: "false"
+        run: |
+          WORK_DIR="$RUNNER_TEMP/preview"
+          cp -r wrangler.toml preview "$WORK_DIR/"
+          WRANGLER="$GITHUB_WORKSPACE/.github/wrangler/node_modules/.bin/wrangler"
+          cd "$WORK_DIR"
+          "$WRANGLER" deploy --config wrangler.toml --env preview --dry-run --outdir bundle
+          # バンドルは worker.js の 1 ファイルになる前提（deploy ジョブはこれだけを --no-bundle でアップロードする）。
+          # 追加のモジュール（wasm など）ができたら、ここで止めて気づけるようにする
+          EXTRA=$(find bundle -type f ! -name worker.js ! -name worker.js.map ! -name README.md)
+          if [ -n "$EXTRA" ]; then
+            echo "::error::バンドルに worker.js 以外のモジュールがあります: $EXTRA"
+            exit 1
+          fi
+
+      - name: バンドルの保存
+        if: steps.pr.outputs.deploy == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: preview-bundle
+          path: ${{ runner.temp }}/preview/bundle/worker.js
+          if-no-files-found: error
+          retention-days: 1
+
+  deploy:
+    name: プレビュー用の Worker へのデプロイ
+    needs: bundle
+    if: needs.bundle.outputs.deploy == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # プレビュー用の API トークンは、main だけが使える Environment に置く（ブランチのワークフローからは読めない）
+    environment: preview
+    permissions:
+      contents: read # main の wrangler.toml と .github/wrangler を取得する
+      actions: read # CI の成果物（静的ファイル）とバンドルを取得する
+      pull-requests: write # PR にプレビューの URL をコメントする
+    env:
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      # wrangler.toml は bundle ジョブから受け取らず、main から取り直す
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # 秘密情報を扱うジョブなので、他のワークフローと共有するキャッシュは使わない
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+
+      # サイトの依存は入れず、wrangler だけの lockfile から入れる。
+      # --ignore-scripts: 乗っ取られたパッケージが postinstall で wrangler を書き換え、API トークンと一緒に実行されるのを防ぐ
+      - name: wrangler のインストール
+        working-directory: .github/wrangler
+        run: npm ci --ignore-scripts
+
+      # 静的ファイル（.open-next/assets）は CI の成果物から取る。ファイルとしてアップロードするだけで、実行も解析もしない
+      - name: CI の成果物の取得
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: preview-build
+          path: ${{ runner.temp }}/preview/.open-next
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+
+      - name: バンドルの取得
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: preview-bundle
+          path: ${{ runner.temp }}/preview/bundle
+
+      # --no-bundle で、bundle ジョブが作った worker.js をそのままアップロードする（esbuild を動かさない）。
+      # Worker 名・バインディング・静的ファイルの設定は main の wrangler.toml の [env.preview] で決まる
+      # （ブランチで name を変えても本番には出ない）
       - name: プレビュー用の Worker へのデプロイ
         id: deploy
-        if: steps.pr.outputs.deploy == 'true'
         shell: bash
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -101,17 +181,19 @@ jobs:
           OPEN_NEXT_DEPLOY: "true"
           WRANGLER_SEND_METRICS: "false"
         run: |
-          cp -r wrangler.toml preview "$WORK_DIR/"
+          WORK_DIR="$RUNNER_TEMP/preview"
+          cp wrangler.toml "$WORK_DIR/"
           WRANGLER="$GITHUB_WORKSPACE/.github/wrangler/node_modules/.bin/wrangler"
           cd "$WORK_DIR"
-          "$WRANGLER" deploy --config wrangler.toml --env preview 2>&1 | tee deploy.log
+          "$WRANGLER" deploy bundle/worker.js --no-bundle --config wrangler.toml --env preview 2>&1 | tee deploy.log
           URL=$(grep -oE 'https://[A-Za-z0-9.-]+\.workers\.dev' deploy.log | head -n 1 || true)
           echo "url=$URL" >> "$GITHUB_OUTPUT"
 
       # PR ごとに 1 つのコメントを作り、デプロイのたびに書き換える
       - name: PR へのコメント
-        if: always() && steps.pr.outputs.deploy == 'true'
+        if: always()
         env:
+          GH_TOKEN: ${{ github.token }}
           OUTCOME: ${{ steps.deploy.outcome }}
           URL: ${{ steps.deploy.outputs.url }}
         run: |
