@@ -9,6 +9,7 @@ import { filterReferencedImages } from "@/features/news/editor/articleFile";
 import { ArticleMetaFields } from "@/features/news/editor/components/ArticleMetaFields";
 import { PublishSuccess } from "@/features/news/editor/components/PublishSuccess";
 import type { ArticleDraft } from "@/features/news/editor/draftStorage";
+import { findUnloadableImageSrcs } from "@/features/news/editor/imagePaths";
 import type { ArticleFields, PublishState } from "@/features/news/editor/types";
 import { useArticleDraft } from "@/features/news/editor/useArticleDraft";
 import { useArticleImages } from "@/features/news/editor/useArticleImages";
@@ -63,6 +64,9 @@ export function ArticleEditor() {
       setImages(draft.images);
     },
   });
+
+  // 相対パスやデータ URL など表示できない画像は、プレビューでも公開後の記事ページでも表示されないため、書いた時点で知らせる
+  const unloadableImageSrcs = findUnloadableImageSrcs(content);
 
   const updateField = <K extends keyof ArticleFields>(key: K, value: ArticleFields[K]) => {
     setFields((prev) => ({ ...prev, [key]: value }));
@@ -129,6 +133,26 @@ export function ArticleEditor() {
         >
           <AlertCircle size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
           <p>{imageError}</p>
+        </div>
+      )}
+
+      {unloadableImageSrcs.length > 0 && (
+        <div
+          role="status"
+          className="flex items-start gap-2 border-b border-amber-100 bg-amber-50 px-4 py-3 text-sm break-words text-amber-800 md:px-6"
+        >
+          <AlertCircle size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
+          <div>
+            <p className="font-bold">
+              表示できない画像が含まれています（相対パスやデータ URL
+              など）。画像はドラッグ＆ドロップ・貼り付け・「画像を挿入」ボタンから挿入してください。
+            </p>
+            <ul className="mt-1 list-inside list-disc font-mono text-xs">
+              {unloadableImageSrcs.map((src) => (
+                <li key={src}>{src}</li>
+              ))}
+            </ul>
+          </div>
         </div>
       )}
 

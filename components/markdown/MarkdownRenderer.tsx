@@ -75,8 +75,9 @@ type MarkdownRendererProps = {
   /**
    * 画像の URL を差し替える。
    * 管理画面のプレビューで、まだアップロードされていない画像を表示するために使う。
+   * undefined を返すと src を付けず、画像を読み込まない（代替テキストだけを表示する）。
    */
-  resolveImageSrc?: (src: string) => string;
+  resolveImageSrc?: (src: string) => string | undefined;
   /**
    * 見た目の種類。
    * - article（既定）: ニュース記事。見出しの装飾やブランドカラーのマーカーを付ける
