@@ -28,10 +28,15 @@ const notoSansJp = Noto_Sans_JP({
   display: "swap",
 });
 
+/**
+ * トップページのタイトル。「青学 サークル」などで探している人に、何の団体か分かるようにする。
+ * 検索結果では全角30字ほどで省略されるため、狙う語（青学・青山学院大学・サークル）を団体名より前に置く
+ */
+const HOME_TITLE = `青学（青山学院大学）の技術系サークル｜${SITE_NAME}`;
+
 export const metadata: Metadata = {
   title: {
-    // トップページのタイトル。「青学 サークル」などで検索されたときに、何の団体か分かるようにする
-    default: `${SITE_NAME} | 青山学院大学の技術系サークル（Webアプリ・ゲーム開発）`,
+    default: HOME_TITLE,
     template: `%s | ${SITE_NAME}`,
   },
   description: SITE_DESCRIPTION,
@@ -53,7 +58,7 @@ export const metadata: Metadata = {
     "Digitart",
   ],
   openGraph: {
-    title: SITE_NAME,
+    title: HOME_TITLE,
     description: SITE_DESCRIPTION,
     url: SITE_URL,
     siteName: SITE_NAME,
@@ -70,7 +75,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: SITE_NAME,
+    title: HOME_TITLE,
     description: SITE_DESCRIPTION,
     images: [`${SITE_URL}/images/digitart_OGP.jpg`],
   },

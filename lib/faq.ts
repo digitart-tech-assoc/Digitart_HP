@@ -1,4 +1,9 @@
-/** よくある質問。幹部紹介のページの Q&A と /llms.txt で使う */
+import { ORGANIZATION_ID } from "./constants";
+
+/**
+ * よくある質問。入会案内のページ（/join）・幹部紹介のページの Q&A と /llms.txt で使う。
+ * FAQPage の構造化データは /join にだけ出す（同じ質問を複数のページでマークアップすると、どのページを引用すればよいかがあいまいになるため）
+ */
 
 export type FaqItem = { q: string; a: string };
 
@@ -9,7 +14,7 @@ export type FaqItem = { q: string; a: string };
 const ABOUT_FAQ: FaqItem[] = [
   {
     q: "Digitartテクノロジー愛好会はどんな団体ですか？",
-    a: "青山学院大学（青学）公認の技術系サークルです。Webアプリ開発とゲーム開発を中心に、AI（生成AI・機械学習）やデザインにも取り組んでいます。2019年に「PiedPiper青山テック愛好会」として設立され、第4期（2022〜2023年）に大学の公認団体となり、2026年に現在の名前に改めました。",
+    a: "青山学院大学（青学）公認の技術系サークルです。Webアプリ開発とゲーム開発を中心に、AI（生成AI・機械学習）やデザインにも取り組んでいます。2019年に「PiedPiper青山テック愛好会」として設立され、2026年に現在の名前に改めました。",
   },
   {
     q: "どんな活動をしていますか？",
@@ -21,23 +26,23 @@ const ABOUT_FAQ: FaqItem[] = [
   },
   {
     q: "どの学部の学生が参加していますか？",
-    a: "理工学部情報テクノロジー学科の学生が最も多く、ほかの学部や青山キャンパスの学生も参加しています。",
+    a: "理工学部情報テクノロジー学科、社会情報学部の学生が多いです。相模原キャンパスの学生を中心に、青山キャンパスの学生も参加しています。",
   },
 ];
 
-/** AI についての質問。AI はWebアプリ・ゲームに次ぐ分野なので、質問は1つにとどめる */
+/** AI についての質問。AI はWebアプリ・ゲームに次ぐ分野なので、質問は「学べるか」「作れるか」の2つにとどめる */
 const AI_FAQ: FaqItem[] = [
   {
-    q: "AIや生成AIを使った作品も作れますか？",
-    a: "作れます。Webアプリやゲームに、ChatGPT や Claude に代表される生成AI（LLM）や機械学習を組み込んだ作品もあります。これまでに、LLM同士を討論させるWebアプリ「AI-VOICEVOX」や、強化学習で対戦相手のAIを作った数当てゲーム「hit & blow」を制作しました。夏季輪講では、AIもテーマの一つとして取り上げています。",
+    q: "AIについて学べますか？",
+    a: "可能です。AI・生成AI・機械学習の基礎を学ぶ輪講が開催されるなど、様々な知識共有の機会があります。AIに関する知識は、大学生活はもちろん、アプリ開発などにも活かせます。",
   },
   {
-    q: "AIについて学べますか？",
-    a: "可能です。AI・生成AI・機械学習の基礎を学ぶ輪講が開催されるなど、様々な知識共有の機会があります。AIに関する知識は、Webアプリやゲーム開発にも活かせます。",
+    q: "AIや生成AIを使った作品も作れますか？",
+    a: "作れます。Webアプリやゲームに、ChatGPT や Claude に代表される生成AI（LLM）や機械学習を組み込んだ作品もあります。「夏季輪講」では、例年AIもテーマの一つとして取り上げています。",
   },
 ];
 
-/** 入会と活動のしかたについての質問。幹部紹介のページにも表示する */
+/** 入会と活動のしかたについての質問。幹部紹介のページにも表示する（構造化データは付けない） */
 export const JOIN_FAQ: FaqItem[] = [
   {
     q: "Digitartの雰囲気ってどんなもの？",
@@ -57,9 +62,23 @@ export const JOIN_FAQ: FaqItem[] = [
   },
 ];
 
-/** /llms.txt に並べる質問（見出しごと） */
+/** /join と /llms.txt に並べる質問（見出しごと） */
 export const FAQ_SECTIONS = [
   { title: "Digitartについて", items: ABOUT_FAQ },
   { title: "入会・活動について", items: JOIN_FAQ },
   { title: "AIについて", items: AI_FAQ },
 ];
+
+/** 質問と答えを FAQPage の構造化データにする。AI や検索エンジンが、質問に対する答えとして引用しやすくする */
+export function buildFaqPageJsonLd(items: FaqItem[]): Record<string, unknown> {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    about: { "@id": ORGANIZATION_ID },
+    mainEntity: items.map((item) => ({
+      "@type": "Question",
+      name: item.q,
+      acceptedAnswer: { "@type": "Answer", text: item.a },
+    })),
+  };
+}

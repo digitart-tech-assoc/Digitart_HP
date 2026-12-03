@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 /** 主要なページが表示でき、ページの見出し（h1）があることを確認する */
 const PAGES = [
-  { path: "/", h1: /好きを\s*カタチにしよう/ },
+  { path: "/", h1: /青山学院大学（青学）\s*公認の技術系サークル/ },
   { path: "/about", h1: /.+/ },
   { path: "/news", h1: "お知らせ" },
   { path: "/join", h1: "Join Us" },

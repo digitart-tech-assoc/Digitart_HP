@@ -217,22 +217,25 @@ export function HomeHeroBase() {
             </div>
           </div>
 
-          {/* Eyebrow — break after "UNIVERSITY" on small screens */}
-          <p className="mb-6 text-[10px] font-bold tracking-[0.22em] text-brand uppercase sm:text-xs md:mb-8 md:text-sm">
-            <span className="block sm:inline">Aoyama Gakuin University</span>
-            <span className="hidden sm:inline"> · </span>
-            <span className="block sm:inline">Creator Community</span>
-          </p>
+          {/*
+            ページの見出し（h1）。検索エンジンがトップページの主題を読み取れるよう、キャッチコピーではなく
+            「青学」「サークル」を含む説明をh1にする。見た目はキャッチコピーの上の小さなラベル
+          */}
+          <h1 className="mb-6 text-xs font-bold tracking-[0.12em] text-brand sm:text-sm md:mb-8 md:text-base">
+            青山学院大学（青学）
+            <br className="sm:hidden" />
+            公認の技術系サークル
+          </h1>
 
           {/* Catchphrase */}
-          <h1
+          <p
             className="mb-8 text-[clamp(2.5rem,5vw,6rem)] leading-[1.1] font-black tracking-tight text-white md:mb-10"
             lang="ja"
           >
             好きを
             <br className="sm:hidden" />
             <span className="text-brand">カタチに</span>しよう
-          </h1>
+          </p>
 
           {/* Description + Buttons */}
           <p className="mb-8 max-w-xl text-sm leading-relaxed font-medium text-white/85 sm:text-base md:mb-10 md:max-w-2xl md:text-lg">

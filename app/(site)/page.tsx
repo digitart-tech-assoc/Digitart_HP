@@ -11,6 +11,15 @@ import { PickupPages } from "@/features/home/components/PickupPages";
 import { PICKUP_ITEMS } from "@/features/home/data";
 import { getAllArticles } from "@/features/news/articles";
 import { NewsList } from "@/features/news/components/NewsList";
+import { SITE_URL } from "@/lib/constants";
+
+import type { Metadata } from "next";
+
+// title などはルートレイアウトの既定値を使う。canonical は、ルートレイアウトに置くと 404 などのページにも引き継がれるため、トップページにだけ付ける
+export const metadata: Metadata = {
+  // サイトマップと同じ表記（末尾にスラッシュ）にする
+  alternates: { canonical: `${SITE_URL}/` },
+};
 
 export default function Home() {
   const allArticles = getAllArticles();

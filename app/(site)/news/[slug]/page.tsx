@@ -1,8 +1,10 @@
 import { notFound } from "next/navigation";
 
 import { MarkdownRenderer } from "@/components/markdown/MarkdownRenderer";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { ButtonLink } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { buildArticleJsonLd } from "@/features/news/articleJsonLd";
 import { getAllArticles, getArticle } from "@/features/news/articles";
 import { getCustomMetadata } from "@/lib/metadata";
 
@@ -40,6 +42,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
 
   return (
     <div className="min-h-screen bg-slate-50 p-4 font-sans text-slate-900 selection:bg-brand-200 md:p-8 lg:p-16">
+      <JsonLd data={buildArticleJsonLd(article)} />
       <div className="mx-auto max-w-3xl space-y-6">
         {/* Article Header */}
         <header className="flex flex-col items-start space-y-6">
