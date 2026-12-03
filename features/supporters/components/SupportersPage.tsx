@@ -2,29 +2,14 @@ import { Quote } from "lucide-react";
 
 import { JoinUsSection } from "@/components/sections/JoinUsSection";
 import { PageHero } from "@/components/sections/PageHero";
-import { JsonLd } from "@/components/seo/JsonLd";
 import { Card } from "@/components/ui/Card";
 import { ImageWithFallback } from "@/components/ui/ImageWithFallback";
 import { MEMBERS } from "@/features/supporters/data";
-import { ORGANIZATION_ID } from "@/lib/constants";
 import { JOIN_FAQ } from "@/lib/faq";
-
-/** Q&A の構造化データ。AI や検索エンジンが、質問に対する答えとして引用しやすくする */
-const faqJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  about: { "@id": ORGANIZATION_ID },
-  mainEntity: JOIN_FAQ.map((item) => ({
-    "@type": "Question",
-    name: item.q,
-    acceptedAnswer: { "@type": "Answer", text: item.a },
-  })),
-};
 
 export function SupportersPage() {
   return (
     <div className="bg-white">
-      <JsonLd data={faqJsonLd} />
       <PageHero title="幹部紹介" subtitle="Digitartを支える人たち" backHref="/about" />
 
       {/* Intro */}
@@ -77,7 +62,7 @@ export function SupportersPage() {
         </div>
       </section>
 
-      {/* Q&A Section */}
+      {/* Q&A Section（FAQPage の構造化データは、同じ質問を載せている /join に出している） */}
       <section className="bg-brand-50/60 px-6 py-20">
         <div className="mx-auto max-w-4xl">
           <div className="mb-16 reveal text-center">

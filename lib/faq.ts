@@ -1,4 +1,9 @@
-/** よくある質問。幹部紹介のページの Q&A と /llms.txt で使う */
+import { ORGANIZATION_ID } from "./constants";
+
+/**
+ * よくある質問。入会案内のページ（/join）・幹部紹介のページの Q&A と /llms.txt で使う。
+ * FAQPage の構造化データは /join にだけ出す（同じ質問を複数のページでマークアップすると、どのページを引用すればよいかがあいまいになるため）
+ */
 
 export type FaqItem = { q: string; a: string };
 
@@ -37,7 +42,7 @@ const AI_FAQ: FaqItem[] = [
   },
 ];
 
-/** 入会と活動のしかたについての質問。幹部紹介のページにも表示する */
+/** 入会と活動のしかたについての質問。幹部紹介のページにも表示する（構造化データは付けない） */
 export const JOIN_FAQ: FaqItem[] = [
   {
     q: "Digitartの雰囲気ってどんなもの？",
@@ -57,9 +62,23 @@ export const JOIN_FAQ: FaqItem[] = [
   },
 ];
 
-/** /llms.txt に並べる質問（見出しごと） */
+/** /join と /llms.txt に並べる質問（見出しごと） */
 export const FAQ_SECTIONS = [
   { title: "Digitartについて", items: ABOUT_FAQ },
   { title: "入会・活動について", items: JOIN_FAQ },
   { title: "AIについて", items: AI_FAQ },
 ];
+
+/** 質問と答えを FAQPage の構造化データにする。AI や検索エンジンが、質問に対する答えとして引用しやすくする */
+export function buildFaqPageJsonLd(items: FaqItem[]): Record<string, unknown> {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    about: { "@id": ORGANIZATION_ID },
+    mainEntity: items.map((item) => ({
+      "@type": "Question",
+      name: item.q,
+      acceptedAnswer: { "@type": "Answer", text: item.a },
+    })),
+  };
+}

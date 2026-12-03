@@ -4,6 +4,7 @@ import { ButtonLink } from "@/components/ui/Button";
 import { ContactLinkCard } from "@/components/ui/ContactLinkCard";
 import { Eyebrow } from "@/components/ui/Eyebrow";
 import { InstagramIcon, MailIcon, XIcon } from "@/components/ui/SocialIcons";
+import { JoinFaq } from "@/features/join/components/JoinFaq";
 import { SOCIAL_LINKS } from "@/lib/constants";
 
 export function JoinPage() {
@@ -147,6 +148,9 @@ export function JoinPage() {
           </div>
         </div>
       </section>
+
+      {/* ── FAQ ──────────────────────────────────────────── */}
+      <JoinFaq />
 
       {/* ── Contact & Activities ─────────────────────────── */}
       <section className="border-t border-slate-100 bg-slate-50 py-16 md:py-28">
