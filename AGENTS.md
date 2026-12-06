@@ -4,7 +4,7 @@
 
 ## Build & Test
 
-コミット前に、次をすべて実行してパスすることを確認する。CI（`.github/workflows/ci.yml`）も同じ順で実行し、lint は警告も失敗扱い。
+コミット前に、次をすべて実行してパスすることを確認する。CI（`.github/workflows/ci.yml`）もジョブを分けてこれらを並列実行し、lint は警告も失敗扱い。
 
 - 整形 `npm run format:check`（直すときは `npm run format`）
 - Lint `npm run lint`

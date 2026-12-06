@@ -16,19 +16,29 @@ permissions:
 
 jobs:
   check:
-    name: Lint・型チェック・テスト・ビルド
+    name: 整形・Lint・型チェック・ユニットテスト
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      # node_modules 自体をキャッシュするため setup-node の npm キャッシュは使わない
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .node-version
-          cache: npm
+
+      # 秘密情報を扱わないワークフローのためキャッシュを利用する。
+      # lockfile と Node.js バージョンが完全一致したときだけ復元し、不一致時はクリーンインストールするため restore-keys は指定しない
+      - name: node_modules のキャッシュ
+        id: node-modules
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: node_modules
+          key: node-modules-${{ runner.os }}-${{ env.ImageOS }}-${{ runner.arch }}-${{ hashFiles('.node-version', 'package-lock.json') }}
 
       - name: 依存パッケージのインストール
-        run: npm ci
+        if: steps.node-modules.outputs.cache-hit != 'true'
+        run: npm ci --no-audit --no-fund
 
       - name: 整形チェック (Prettier)
         run: npm run format:check
@@ -42,15 +52,37 @@ jobs:
       - name: ユニットテスト (Vitest)
         run: npm test
 
+  build:
+    name: ビルド・E2Eテスト
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+
+      - name: node_modules のキャッシュ
+        id: node-modules
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: node_modules
+          key: node-modules-${{ runner.os }}-${{ env.ImageOS }}-${{ runner.arch }}-${{ hashFiles('.node-version', 'package-lock.json') }}
+
+      - name: 依存パッケージのインストール
+        if: steps.node-modules.outputs.cache-hit != 'true'
+        run: npm ci --no-audit --no-fund
+
       # 本番と同じく OpenNext で Worker までビルドする（内部で npm run build も実行される）。
       # 記事の frontmatter はビルド時に zod で検証されるため、記事の書き間違いもここで検出できる
       - name: ビルド (OpenNext)
         run: npx --no-install opennextjs-cloudflare build
 
-      # ビルドしたアプリを起動し、主要ページの表示と管理画面のリダイレクトを確認する。
-      # ブラウザは package-lock.json の Playwright のバージョンで決まったものが入る
+      # E2E はヘッドレス実行のみのため、--only-shell で chromium-headless-shell だけを入れてダウンロード時間を減らす。
+      # バージョンは package-lock.json の Playwright で固定される
       - name: Playwright のブラウザのインストール
-        run: npx --no-install playwright install --with-deps chromium
+        run: npx --no-install playwright install --with-deps --only-shell chromium
 
       - name: E2E のスモークテスト (Playwright)
         run: npm run test:e2e

@@ -1,6 +1,6 @@
 # Digitart.jp 要件定義書・実装仕様書
 
-最終更新: 2026-10-07  
+最終更新: 2026-12-06  
 対象: `Digitart_HP`   
 対象サイト: [Digitart テクノロジー愛好会](https://www.digitart.jp)
 
@@ -357,7 +357,7 @@ npm run build
 npm run test:e2e
 ```
 
-`npm test` はユニットテスト（Vitest）、`npm run test:e2e` はビルドしたアプリを起動して主要ページの表示、管理画面のリダイレクト、記事一覧で他のページの画像を読み込まないことを確認するスモークテスト（Playwright）。PRとmainへのpushでは、GitHub Actionsが上記を順に実行する（ビルドは本番と同じく `opennextjs-cloudflare build` で行い、内部で `npm run build` も実行される）。
+`npm test` はユニットテスト（Vitest）、`npm run test:e2e` はビルドしたアプリを起動して主要ページの表示、管理画面のリダイレクト、記事一覧で他のページの画像を読み込まないことを確認するスモークテスト（Playwright）。PRとmainへのpushでは、GitHub Actionsが静的チェック・ユニットテスト（`check`ジョブ）とビルド・E2E（`build`ジョブ）を並列で実行する（ビルドは本番と同じく `opennextjs-cloudflare build` で行い、内部で `npm run build` も実行される）。
 
 ### 10.3 Cloudflare Workers
 
@@ -367,7 +367,7 @@ npm run test:e2e
 - Workers BuildsのGit連携で、`main` へのマージ時にビルド・デプロイする。デプロイコマンドは `npm run deploy`（`opennextjs-cloudflare build && opennextjs-cloudflare deploy`）
 - 本番のWorkerのWorkers Buildsでは「Enable Preview Builds」を無効にし、`main` 以外のブランチをビルドしない。本番のWorkerに `versions upload` や `wrangler preview` でデプロイされていないバージョンを作ると、`wrangler secret put` がエラー（10215）で失敗し、パスワードのローテーションが止まるため（`wrangler preview` で起きるかは未確認）
 - 同じリポジトリのブランチからのPR（Dependabotを含む）は、GitHub Actionsでプレビュー用の別のWorker（`digitart-hp-worker-preview`。`wrangler.toml` の `[env.preview]`）にデプロイする。プレビュー用のWorkerには本番のsecretを設定しない（管理画面には誰もログインできない）。fork からのPRはデプロイしない
-  - CI（`.github/workflows/ci.yml`）は、PRのときだけ、`opennextjs-cloudflare build` のあとに `opennextjs-cloudflare populateCache local` でビルド時に作ったページのキャッシュを `.open-next/assets` に入れ、`.open-next/` を成果物（`preview-build`、保存1日）として保存する。このジョブにはCloudflareのAPIトークンを渡さない
+  - CI（`.github/workflows/ci.yml`）の `build` ジョブは、PRのときだけ、`opennextjs-cloudflare build` のあとに `opennextjs-cloudflare populateCache local` でビルド時に作ったページのキャッシュを `.open-next/assets` に入れ、`.open-next/` を成果物（`preview-build`、保存1日）として保存する。このジョブにはCloudflareのAPIトークンを渡さない
   - `.github/workflows/preview-deploy.yml` は、CIの完了を `workflow_run` で受けて動く（定義は常に `main` のもの）。CIが成功し、PRが開いていて最新のコミットのときだけ、成果物と `main` の `wrangler.toml` ・`preview/` をリポジトリの外のディレクトリに置いてデプロイする。デプロイは2つのジョブに分ける。`bundle` ジョブ（Environmentもシークレットもなし）は、`.github/wrangler` の wrangler で `wrangler deploy --config wrangler.toml --env preview --dry-run --outdir bundle` を実行してバンドル（`worker.js` の1ファイル）だけを作る。`deploy` ジョブ（Environment `preview`）は、そのバンドルを `wrangler deploy bundle/worker.js --no-bundle` でアップロードするだけで、ブランチの内容をesbuildで処理しない。esbuildはバンドルを作るときにimportをたどってファイルを読むため、ブランチのコードに `import x from "/proc/self/environ" with { type: "text" }` と書くと、そのプロセスの環境変数（APIトークンを含む）がバンドルに入ってしまう。そのため、バンドルを作る処理はトークンのないランナーで行う。Worker名・バインディング・入口（`preview/worker.ts`）は `main` の設定で決まるため、ブランチで `wrangler.toml` を書き換えても本番にはデプロイされず、認証も外せない。入口は、wrangler.toml の `alias` で `preview-app` という名前に付け替えた `.open-next/worker.js` を呼ぶ
   - `opennextjs-cloudflare deploy` は成果物の中の設定ファイル（`.open-next/.build/open-next.config.edge.mjs`）を読み込んで実行するため、トークンのあるジョブでは使わない。また、`--config` を指定せず `next.config.*` と `open-next.config.*` のあるディレクトリで `wrangler deploy` を実行すると、wrangler が `opennextjs-cloudflare deploy` に処理を回すため、`--config` と `OPEN_NEXT_DEPLOY=true` を付ける
   - デプロイの結果（コミット・時刻・URL）は、PRごとに1つのコメントを書き換えて知らせる。コメントは別の `comment` ジョブ（`pull-requests: write` だけを持つ）が書き、バンドルの作成やデプロイに失敗したときも、その旨を知らせる。トークンのある `deploy` ジョブには、書き込みの権限を持たせない

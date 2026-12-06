@@ -114,7 +114,7 @@ app  →  features  →  components / lib
 | `npm run lint` / `npm run lint:fix` | ESLint によるチェック / 自動修正 |
 | `npm run typecheck` | TypeScript の型チェック |
 
-PR と main への push では、GitHub Actions（`.github/workflows/ci.yml`）が `format:check`・`lint`・`typecheck`・`test`・`build`・`test:e2e` を順に実行します。lint は警告も失敗扱いです。同時に Gitleaks で、追加されたコミットにトークンなどの秘密情報が含まれていないかも検査します。Gitleaks は `.github/gitleaks/Dockerfile` に書いた公式イメージ（タグと digest で固定）を `docker build` して実行します。ビルドでは記事の frontmatter も検証されるので、記事の PR もここで確認できます。
+PR と main への push では、GitHub Actions（`.github/workflows/ci.yml`）が「整形・Lint・型チェック・ユニットテスト（`format:check`・`lint`・`typecheck`・`test`）」「ビルド・E2Eテスト（`build`・`test:e2e`）」「秘密情報の検出（Gitleaks）」の 3 ジョブを並列で実行します。lint は警告も失敗扱いです。Gitleaks は `.github/gitleaks/Dockerfile` に書いた公式イメージ（タグと digest で固定）を `docker build` して実行し、追加されたコミットにトークンなどの秘密情報が含まれていないかを検査します。ビルドでは記事の frontmatter も検証されるので、記事の PR もここで確認できます。
 
 PR のときは、CI がビルドの成果物（`.open-next/`）を保存し、`.github/workflows/preview-deploy.yml` がそれをプレビュー用の Worker にデプロイして、PR に URL をコメントします。`preview-deploy.yml` は `workflow_run` で起動するので、定義は常に `main` のものが使われます。ブランチのコードを Cloudflare の API トークンと同じジョブで動かさないよう、`opennextjs-cloudflare deploy` は使わず、`main` の `wrangler.toml` と `.github/wrangler/` の wrangler を使います。バンドルを作る処理（シークレットのない `bundle` ジョブ）と、トークンを使うアップロード（`deploy` ジョブ。`--no-bundle`）は、別のジョブに分けています。プレビュー用の Worker の入口は `preview/worker.ts` で、Basic 認証を確かめてから、ブランチの Worker（`.open-next/worker.js`）か静的ファイルに渡します（詳しくは [requirements.md](requirements.md) の「10.3 Cloudflare Workers」）。
 
