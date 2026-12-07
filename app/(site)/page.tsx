@@ -97,7 +97,7 @@ export default function Home() {
             {/* 一覧を読み終えた人が次に押す操作なので、画面幅によらずリストの直下に置く */}
             <div className="mt-8 flex justify-center md:mt-10">
               <ButtonLink href="/news" variant="outline" size="md">
-                お知らせをすべて見る →
+                すべて見る →
               </ButtonLink>
             </div>
           </div>
