@@ -34,15 +34,9 @@ export function NewsList({
     .filter((a) => activeTab === "all" || a.category === activeTab)
     .slice(0, maxItemsPerTab);
 
-  // 上限より多く記事がある場合は「5+」のように表示する
-  const countFor = (tab: TabType) => {
-    const total =
-      tab === "all" ? articles.length : articles.filter((a) => a.category === tab).length;
-    if (maxItemsPerTab !== undefined && total > maxItemsPerTab) {
-      return `${maxItemsPerTab}+`;
-    }
-    return String(total);
-  };
+  // 表示件数を絞っていても、実際の件数を出す（「5+」では続きの記事の数が伝わらないため）
+  const countFor = (tab: TabType) =>
+    tab === "all" ? articles.length : articles.filter((a) => a.category === tab).length;
 
   return (
     <div>
