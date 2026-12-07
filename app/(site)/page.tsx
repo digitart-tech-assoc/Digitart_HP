@@ -1,5 +1,3 @@
-import Link from "next/link";
-
 import { JoinUsSection } from "@/components/sections/JoinUsSection";
 import { ButtonLink } from "@/components/ui/Button";
 import { Eyebrow } from "@/components/ui/Eyebrow";
@@ -69,36 +67,20 @@ export default function Home() {
                   お知らせ
                 </h2>
               </div>
-              {/* Desktop "View All" */}
-              <div className="hidden sm:block">
-                <ButtonLink href="/news" variant="outline" size="sm">
-                  すべて見る →
-                </ButtonLink>
-              </div>
-            </div>
-
-            <NewsList articles={allArticles} maxItemsPerTab={5} />
-
-            <div className="mt-8 flex items-center justify-center gap-3 md:mt-10">
-              {/* モバイルビューのみ表示する「すべて見る」ボタン */}
-              <div className="sm:hidden">
-                <ButtonLink href="/news" variant="outline" size="sm">
-                  すべて見る →
-                </ButtonLink>
-              </div>
-              {/* PCビュー：タブ同等サイズの「記事を書く」ボタン / スマホビュー：丸い鉛筆アイコンボタン */}
-              <Link
+              {/* メンバー向けの操作なので、記事を読み終えた位置（リストの下）ではなく見出しの横に控えめな見た目で置く */}
+              <ButtonLink
                 href="/admin/news/login"
-                title="記事を書く"
+                variant="neutral"
+                size="sm"
                 aria-label="記事を書く"
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-brand text-brand-strong transition-all duration-300 hover:bg-brand hover:text-white sm:h-auto sm:w-auto sm:px-6 sm:py-2.5 sm:text-base sm:font-bold"
               >
                 <svg
-                  className="h-5 w-5 shrink-0"
+                  className="h-4 w-4 shrink-0 md:h-5 md:w-5"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
                   strokeWidth="2"
+                  aria-hidden="true"
                 >
                   <path
                     strokeLinecap="round"
@@ -106,8 +88,17 @@ export default function Home() {
                     d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"
                   />
                 </svg>
-                <span className="ml-2 hidden sm:inline">記事を書く</span>
-              </Link>
+                <span className="hidden sm:inline">記事を書く</span>
+              </ButtonLink>
+            </div>
+
+            <NewsList articles={allArticles} maxItemsPerTab={5} />
+
+            {/* 一覧を読み終えた人が次に押す操作なので、画面幅によらずリストの直下に置く */}
+            <div className="mt-8 flex justify-center md:mt-10">
+              <ButtonLink href="/news" variant="outline" size="md">
+                すべて見る →
+              </ButtonLink>
             </div>
           </div>
         </section>
