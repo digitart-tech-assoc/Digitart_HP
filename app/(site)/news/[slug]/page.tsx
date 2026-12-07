@@ -41,7 +41,8 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 p-4 font-sans text-slate-900 selection:bg-brand-200 md:p-8 lg:p-16">
+    // ヘッダーが fixed で本文の上に重なるため、上余白はヘッダーの高さ（約 57px）より大きく取る
+    <div className="min-h-screen bg-slate-50 px-4 pt-24 pb-4 font-sans text-slate-900 selection:bg-brand-200 md:px-8 md:pt-28 md:pb-8 lg:px-16 lg:pt-32 lg:pb-16">
       <JsonLd data={buildArticleJsonLd(article)} />
       <div className="mx-auto max-w-3xl space-y-6">
         {/* Article Header */}
