@@ -9,9 +9,11 @@ function format(value: number, suffix: string) {
 }
 
 /**
- * 画面に入ったときに 0 から value までカウントアップする数値。
+ * 画面に入るときに 0 から value までカウントアップする数値。
  * 初期 HTML には最終的な値を出しておき、JS が読み込めない環境や
  * 視差効果を減らす設定のときは、カウントアップせずにその値を表示する。
+ * カウントアップは見た目の演出なので、始まるまでは最終的な値を表示しておく
+ * （読み込み時に 0 にすると、まだスクロールしていないカードが「0件」のまま見えるため）。
  */
 export function AnimatedNumber({ value, suffix = "" }: { value: number; suffix?: string }) {
   const ref = useRef<HTMLSpanElement>(null);
@@ -20,12 +22,12 @@ export function AnimatedNumber({ value, suffix = "" }: { value: number; suffix?:
     const node = ref.current;
     if (!node || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    node.textContent = format(0, suffix);
     let controls: ReturnType<typeof animate> | undefined;
 
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
+          node.textContent = format(0, suffix);
           controls = animate(0, value, {
             duration: 2,
             ease: "easeOut",
@@ -36,7 +38,8 @@ export function AnimatedNumber({ value, suffix = "" }: { value: number; suffix?:
           observer.disconnect();
         }
       },
-      { threshold: 0.5 },
+      // 画面に入る少し手前で始め、最終的な値から 0 に戻る瞬間が見えないようにする
+      { rootMargin: "0px 0px 100px 0px" },
     );
 
     observer.observe(node);
