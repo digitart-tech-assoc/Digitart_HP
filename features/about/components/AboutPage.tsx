@@ -6,10 +6,7 @@ import { ButtonLink } from "@/components/ui/Button";
 import { ImageWithFallback } from "@/components/ui/ImageWithFallback";
 import { AboutHeroIllustration } from "@/features/about/components/AboutHeroIllustration";
 import { SectionLabel } from "@/features/about/components/SectionLabel";
-import { DOMAIN_CARDS, GUIDE_CARDS, HERO_PHOTOS, OVERVIEW_FACTS } from "@/features/about/data";
-
-// 写真は中央だけ高くして、3 枚の下端をそろえる
-const PHOTO_HEIGHT_CLASSES = ["h-44 md:h-[300px]", "h-56 md:h-[380px]", "h-44 md:h-[300px]"];
+import { DOMAIN_CARDS, GUIDE_CARDS, OVERVIEW_FACTS } from "@/features/about/data";
 
 export function AboutPage() {
   return (
@@ -29,7 +26,7 @@ export function AboutPage() {
             </ol>
           </nav>
 
-          <div className="grid items-center gap-12 pt-8 pb-12 md:grid-cols-2 md:pt-14 md:pb-18">
+          <div className="grid items-center gap-12 pt-8 md:grid-cols-2 md:pt-14">
             <div className="flex flex-col gap-7">
               <SectionLabel>About us</SectionLabel>
               <h1 className="animate-rise text-4xl leading-[1.4] font-bold tracking-wide text-slate-900 md:text-5xl lg:text-6xl lg:leading-[1.35]">
@@ -47,17 +44,6 @@ export function AboutPage() {
               </p>
             </div>
             <AboutHeroIllustration />
-          </div>
-
-          <div className="grid items-end gap-5 sm:grid-cols-3">
-            {HERO_PHOTOS.map((photo, i) => (
-              <ImageWithFallback
-                key={photo.src}
-                src={photo.src}
-                alt={photo.alt}
-                className={`w-full rounded-[20px] object-cover md:rounded-3xl ${PHOTO_HEIGHT_CLASSES[i]}`}
-              />
-            ))}
           </div>
         </div>
       </section>

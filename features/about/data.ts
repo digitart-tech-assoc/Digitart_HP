@@ -58,13 +58,6 @@ export const GUIDE_CARDS = [
   },
 ];
 
-/** ページ上部に並べる活動の写真 */
-export const HERO_PHOTOS = [
-  { src: "/images/events/wakaba-create.jpg", alt: "対面活動でパソコンに向かうメンバー" },
-  { src: "/images/events/sagamihara-fes.jpg", alt: "相模原祭の展示会場で集まったメンバー" },
-  { src: "/images/events/summer-camp.jpg", alt: "夏合宿の集合写真" },
-];
-
 /**
  * 団体概要の項目。
  * メンバー数は活動データ（features/stats/data.ts）、定例活動は年間行事（features/events/data.ts）と同じ値にする
