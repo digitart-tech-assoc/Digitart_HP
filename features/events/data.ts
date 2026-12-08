@@ -64,7 +64,8 @@ export const ANNUAL_EVENTS = [
     desc: "大学の学園祭「相模原祭」での展示イベント。メンバーが制作した作品を展示し、来場者に体験してもらいます。過去にはVRゲームやオリジナルゲームなどを出展し、好評を博しました。",
     image: "/images/events/sagamihara-fes.jpg",
     tagColor: "bg-amber-100 text-amber-700",
-    url: null,
+    // 年ごとのページは /sagamihara-fes から最新年へリダイレクトされるので、年が変わってもリンクを直さなくてよい
+    url: "/sagamihara-fes",
   },
   {
     month: "11月",

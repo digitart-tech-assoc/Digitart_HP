@@ -1,4 +1,5 @@
-import { ExternalLink } from "lucide-react";
+import { ArrowRight, ExternalLink } from "lucide-react";
+import Link from "next/link";
 
 import { JoinUsSection } from "@/components/sections/JoinUsSection";
 import { PageHero } from "@/components/sections/PageHero";
@@ -97,7 +98,16 @@ export function EventsPage() {
                           {event.title}
                         </h3>
                         <p className="text-sm text-gray-500 md:line-clamp-2">{event.desc}</p>
-                        {event.url && event.url !== "null" && (
+                        {/* サイト内のページ（学園祭の展示案内など）は同じタブで開き、外部のレポートだけ新しいタブで開く */}
+                        {event.url?.startsWith("/") ? (
+                          <Link
+                            href={event.url}
+                            className="mt-3 inline-flex items-center gap-2 font-semibold text-brand-700 transition-colors hover:text-brand-800"
+                          >
+                            詳しく見る
+                            <ArrowRight className="h-4 w-4" />
+                          </Link>
+                        ) : event.url && event.url !== "null" ? (
                           <a
                             href={event.url}
                             target="_blank"
@@ -107,7 +117,7 @@ export function EventsPage() {
                             過去のレポート
                             <ExternalLink className="h-4 w-4" />
                           </a>
-                        )}
+                        ) : null}
                       </div>
                     </div>
                   </div>
