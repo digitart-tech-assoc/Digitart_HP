@@ -11,7 +11,6 @@ import {
   type PointerEvent,
 } from "react";
 
-import { ButtonLink } from "@/components/ui/Button";
 import { Logo } from "@/components/ui/Logo";
 import { SITE_NAME, NAV_LINKS } from "@/lib/constants";
 
@@ -162,14 +161,15 @@ export default function Header() {
 
             {/*
               入会ページへの導線。どのページからもすぐ押せるよう、PC 幅では常に出す。
-              ボタン（高さ 44px）はハンバーガーボタン（40px）より高い。各ページの上余白はヘッダーの高さに合わせてあるので、
-              負のマージンで高さを打ち消し、ヘッダーの高さを変えない
+              ヘッダーの中では目立たせすぎないよう、共通の primary ボタン（大きさ・光彩・浮き上がる動き）は使わず、
+              メニューボタン（高さ 40px）に収まる大きさにし、ホバーでは背景を濃くするだけにする
             */}
-            <div className="hidden md:block">
-              <ButtonLink href="/join" variant="primary" size="sm" className="-my-0.5">
-                入会する
-              </ButtonLink>
-            </div>
+            <Link
+              href="/join"
+              className="hidden rounded-full bg-brand px-4 py-1.5 text-sm font-bold text-white transition-colors hover:bg-brand-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 md:inline-flex"
+            >
+              入会する
+            </Link>
 
             {/* ハンバーガーボタン（下位ページなどすべてのリンクを開くため、PC 幅でも残す） */}
             <button
