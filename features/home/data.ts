@@ -17,7 +17,7 @@ export const HERO_NOTICE: HeroNotice | null = {
 
 /**
  * トップページの「トピックス」に並べるページ。
- * 期間限定の告知には `until` を付け、終わったあとも残り続けないようにする
+ * 期間限定の告知には `until` を付け、期限後のビルドから表示しないようにする
  */
 export const PICKUP_ITEMS: PickupItem[] = [
   {

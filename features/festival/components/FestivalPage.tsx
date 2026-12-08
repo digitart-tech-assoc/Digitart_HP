@@ -38,7 +38,7 @@ function SectionHeading({ en, ja, lead }: { en: string; ja: string; lead?: strin
 /** 学園祭ポータル（展示場所・作品一覧・SNS・団体紹介） */
 export function FestivalPage({ festival, heroImage }: FestivalPageProps) {
   const { venue } = festival;
-  // ページは静的に生成されるため、ビルドした日で判定する（終了後の最初の再ビルドから切り替わる）
+  // ページは静的に生成されるため、ビルドした日で判定する（終了後の最初の main へのマージによる再ビルドから切り替わる）
   const isOver = isFestivalOver(festival, todayInTokyo());
 
   return (
