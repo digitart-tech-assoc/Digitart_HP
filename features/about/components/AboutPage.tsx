@@ -6,7 +6,7 @@ import { ButtonLink } from "@/components/ui/Button";
 import { ImageWithFallback } from "@/components/ui/ImageWithFallback";
 import { AboutHeroIllustration } from "@/features/about/components/AboutHeroIllustration";
 import { SectionLabel } from "@/features/about/components/SectionLabel";
-import { DOMAIN_CARDS, GUIDE_CARDS, OVERVIEW_FACTS } from "@/features/about/data";
+import { GUIDE_CARDS, OVERVIEW_FACTS } from "@/features/about/data";
 
 export function AboutPage() {
   return (
@@ -79,33 +79,6 @@ export function AboutPage() {
               </div>
             ))}
           </dl>
-        </div>
-      </section>
-
-      {/* What we do */}
-      <section className="px-6 pt-18 md:pt-30">
-        <div className="mx-auto flex max-w-6xl reveal flex-col gap-12">
-          <div className="flex flex-col gap-3.5">
-            <SectionLabel>What we do</SectionLabel>
-            <h2 className="text-[1.75rem] leading-[1.4] font-bold text-slate-900 md:text-[2.5rem]">
-              3つの領域で、つくる。
-            </h2>
-          </div>
-          <div className="grid gap-12 md:grid-cols-3">
-            {DOMAIN_CARDS.map((card) => (
-              <div key={card.title} className="flex flex-col gap-4">
-                <div className="flex size-18 items-center justify-center rounded-full bg-brand-50">
-                  <card.icon
-                    aria-hidden="true"
-                    strokeWidth={1.6}
-                    className="size-8 text-slate-900"
-                  />
-                </div>
-                <h3 className="text-[22px] font-bold text-slate-900">{card.title}</h3>
-                <p className="text-[15px] leading-[1.9] text-slate-600">{card.desc}</p>
-              </div>
-            ))}
-          </div>
         </div>
       </section>
 

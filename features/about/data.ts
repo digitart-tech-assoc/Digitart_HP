@@ -1,13 +1,4 @@
-import {
-  BarChart3,
-  Briefcase,
-  Calendars,
-  CodeXml,
-  Gamepad2,
-  Heart,
-  History,
-  Palette,
-} from "lucide-react";
+import { BarChart3, Briefcase, Calendars, Heart, History } from "lucide-react";
 
 /** About 配下の各ページへの案内カード */
 export const GUIDE_CARDS = [
@@ -67,23 +58,4 @@ export const OVERVIEW_FACTS = [
   { label: "メンバー（2026年5月）", value: "105", unit: "名" },
   { label: "定例活動", value: "週2", unit: "回（月・木）" },
   { label: "活動拠点", lines: ["相模原キャンパス F棟", "オンライン（Discord）"] },
-];
-
-/** 活動分野の紹介 */
-export const DOMAIN_CARDS = [
-  {
-    icon: CodeXml,
-    title: "Webアプリ・AI",
-    desc: "Webアプリ開発に加え、生成AIや機械学習を組み込んだ作品づくりに取り組んでいます。",
-  },
-  {
-    icon: Gamepad2,
-    title: "ゲーム開発",
-    desc: "Unity や Unreal Engine でオリジナルゲームを制作し、学園祭で来場者に遊んでもらっています。",
-  },
-  {
-    icon: Palette,
-    title: "デザイン",
-    desc: "UI/UX、グラフィック、3Dモデリングなど、作品の見た目と使い心地をつくります。",
-  },
 ];
