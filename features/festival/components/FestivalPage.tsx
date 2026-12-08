@@ -40,8 +40,6 @@ export function FestivalPage({ festival, heroImage }: FestivalPageProps) {
   const { venue } = festival;
   // ページは静的に生成されるため、ビルドした日で判定する（終了後の最初の再ビルドから切り替わる）
   const isOver = isFestivalOver(festival, todayInTokyo());
-  // 終了後は構内マップを案内する必要がないため、未用意なら「準備中」の枠ごと出さない
-  const showMap = venue.mapImage !== null || !isOver;
 
   return (
     <div className="bg-white text-slate-900">
@@ -52,7 +50,7 @@ export function FestivalPage({ festival, heroImage }: FestivalPageProps) {
         <div className="mx-auto max-w-5xl px-6 md:px-12">
           <SectionHeading en="Access" ja="開催日時・展示場所" />
 
-          <div className={`grid gap-8 md:gap-10 ${showMap ? "md:grid-cols-2" : ""}`}>
+          <div className="grid gap-8 md:grid-cols-2 md:gap-10">
             <div className="reveal space-y-6">
               {/* 開催日 */}
               <ul className="grid grid-cols-2 gap-3">
@@ -97,34 +95,32 @@ export function FestivalPage({ festival, heroImage }: FestivalPageProps) {
             </div>
 
             {/* 構内マップ */}
-            {showMap && (
-              <div className="reveal">
-                {venue.mapImage ? (
-                  <a
-                    href={venue.mapImage}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={cardClassName({
-                      padding: "none",
-                      interactive: true,
-                      className: "block overflow-hidden",
-                    })}
-                    title="構内マップを拡大して見る"
-                  >
-                    <ImageWithFallback
-                      src={venue.mapImage}
-                      alt={`${venue.campus} 構内マップ（展示場所: ${venue.place}）`}
-                      className="h-full w-full object-contain"
-                    />
-                  </a>
-                ) : (
-                  <div className="flex aspect-[4/3] h-full w-full flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-slate-300 bg-slate-50 text-slate-400">
-                    <MapIcon className="h-10 w-10" />
-                    <p className="text-sm font-bold">構内マップは準備中です</p>
-                  </div>
-                )}
-              </div>
-            )}
+            <div className="reveal">
+              {venue.mapImage ? (
+                <a
+                  href={venue.mapImage}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={cardClassName({
+                    padding: "none",
+                    interactive: true,
+                    className: "block overflow-hidden",
+                  })}
+                  title="構内マップを拡大して見る"
+                >
+                  <ImageWithFallback
+                    src={venue.mapImage}
+                    alt={`${venue.campus} 構内マップ（展示場所: ${venue.place}）`}
+                    className="h-full w-full object-contain"
+                  />
+                </a>
+              ) : (
+                <div className="flex aspect-[4/3] h-full w-full flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-slate-300 bg-slate-50 text-slate-400">
+                  <MapIcon className="h-10 w-10" />
+                  <p className="text-sm font-bold">構内マップは準備中です</p>
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </section>
