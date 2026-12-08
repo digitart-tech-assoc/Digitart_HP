@@ -11,10 +11,19 @@ import {
   type PointerEvent,
 } from "react";
 
+import { ButtonLink } from "@/components/ui/Button";
 import { Logo } from "@/components/ui/Logo";
 import { SITE_NAME, NAV_LINKS } from "@/lib/constants";
 
 const DRAWER_ID = "site-navigation-drawer";
+
+/*
+ * PC 幅でヘッダーに常に出すリンク。ドロワーを開かなくても主要なページが分かるようにする。
+ * Join Us は右端の「入会する」ボタンと行き先が同じなので、ここには並べない。
+ * Home はロゴ、下位ページ（Events など）と Bylaws はドロワーから開く
+ */
+const HEADER_LINK_HREFS = ["/about", "/news", "https://auth.digitart.jp/contact"];
+const HEADER_LINKS = NAV_LINKS.filter((link) => HEADER_LINK_HREFS.includes(link.href));
 
 function subscribeNothing() {
   return () => {};
@@ -112,25 +121,76 @@ export default function Header() {
             {SITE_NAME}
           </Link>
 
-          {/* ハンバーガーボタン */}
-          <button
-            onClick={openDrawer}
-            aria-label="メニューを開く"
-            aria-haspopup="dialog"
-            aria-controls={DRAWER_ID}
-            className={`flex h-10 w-10 flex-col items-center justify-center gap-[5px] rounded-lg transition-colors focus:outline-none focus-visible:ring-2 ${
-              isTransparent
-                ? "hover:bg-white/15 focus-visible:ring-white"
-                : "hover:bg-brand/10 focus-visible:ring-brand"
-            }`}
-          >
-            {[0, 1, 2].map((i) => (
-              <span
-                key={i}
-                className={`block h-[2px] w-5 rounded-full ${isTransparent ? "bg-white" : "bg-slate-700"}`}
-              />
-            ))}
-          </button>
+          <div className="flex items-center gap-2 md:gap-3">
+            {/* PC 幅のナビゲーション（スマホ幅ではロゴと並べる幅がないため、ドロワーだけにする） */}
+            <nav aria-label="主要ページ" className="hidden md:block">
+              <ul className="flex items-center gap-1">
+                {HEADER_LINKS.map((link) => {
+                  const isActive = pathname === link.href || pathname.startsWith(`${link.href}/`);
+                  const className = `rounded-lg px-3 py-2 text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 ${
+                    isTransparent
+                      ? "drop-shadow-md hover:bg-white/15 focus-visible:ring-white"
+                      : isActive
+                        ? "text-brand-deep hover:bg-brand/10 focus-visible:ring-brand"
+                        : "hover:bg-brand/10 hover:text-brand-strong focus-visible:ring-brand"
+                  }`;
+                  return (
+                    <li key={link.href}>
+                      {link.href.startsWith("http") ? (
+                        <a
+                          href={link.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={className}
+                        >
+                          {link.label}
+                        </a>
+                      ) : (
+                        <Link
+                          href={link.href}
+                          aria-current={pathname === link.href ? "page" : undefined}
+                          className={className}
+                        >
+                          {link.label}
+                        </Link>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </nav>
+
+            {/*
+              入会ページへの導線。どのページからもすぐ押せるよう、PC 幅では常に出す。
+              ボタン（高さ 44px）はハンバーガーボタン（40px）より高い。各ページの上余白はヘッダーの高さに合わせてあるので、
+              負のマージンで高さを打ち消し、ヘッダーの高さを変えない
+            */}
+            <div className="hidden md:block">
+              <ButtonLink href="/join" variant="primary" size="sm" className="-my-0.5">
+                入会する
+              </ButtonLink>
+            </div>
+
+            {/* ハンバーガーボタン（下位ページなどすべてのリンクを開くため、PC 幅でも残す） */}
+            <button
+              onClick={openDrawer}
+              aria-label="メニューを開く"
+              aria-haspopup="dialog"
+              aria-controls={DRAWER_ID}
+              className={`flex h-10 w-10 flex-col items-center justify-center gap-[5px] rounded-lg transition-colors focus:outline-none focus-visible:ring-2 ${
+                isTransparent
+                  ? "hover:bg-white/15 focus-visible:ring-white"
+                  : "hover:bg-brand/10 focus-visible:ring-brand"
+              }`}
+            >
+              {[0, 1, 2].map((i) => (
+                <span
+                  key={i}
+                  className={`block h-[2px] w-5 rounded-full ${isTransparent ? "bg-white" : "bg-slate-700"}`}
+                />
+              ))}
+            </button>
+          </div>
         </div>
       </header>
 
