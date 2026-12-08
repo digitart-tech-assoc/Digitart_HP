@@ -1,6 +1,8 @@
 import Link from "next/link";
 
-type PickupItem = {
+import type { DisplayPeriod } from "@/features/home/displayPeriod";
+
+export type PickupItem = DisplayPeriod & {
   href: string;
   en: string;
   ja: string;

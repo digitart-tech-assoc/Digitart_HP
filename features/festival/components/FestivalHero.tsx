@@ -9,10 +9,12 @@ type FestivalHeroProps = {
   festival: Festival;
   /** 背景画像（/images/... の形式） */
   image: string;
+  /** 最終日を過ぎたか。過ぎていれば来場の案内の代わりにお礼を出す */
+  isOver: boolean;
 };
 
 /** 学園祭ポータルの見出し。トップページのヒーローと同じ配色・タイポグラフィに揃えている */
-export function FestivalHero({ festival, image }: FestivalHeroProps) {
+export function FestivalHero({ festival, image, isOver }: FestivalHeroProps) {
   const days = festival.days.map((d) => {
     const { monthDay, weekday } = formatFestivalDate(d.date);
     return `${monthDay}(${weekday})`;
@@ -66,7 +68,10 @@ export function FestivalHero({ festival, image }: FestivalHeroProps) {
         </p>
 
         <p className="mb-10 max-w-xl text-sm leading-relaxed font-medium whitespace-pre-line text-white/85 sm:text-base md:max-w-2xl md:text-lg">
-          {festival.lead}
+          {isOver
+            ? `${festival.title}の展示は終了しました。
+ご来場いただいた皆さま、ありがとうございました。`
+            : festival.lead}
         </p>
 
         <div className="mb-10 flex flex-wrap items-center justify-center gap-3 text-sm font-bold text-white md:text-base">

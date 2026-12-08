@@ -7,7 +7,7 @@ import { useEffect, useEffectEvent, useState, useRef, useSyncExternalStore } fro
 import { ButtonLink } from "@/components/ui/Button";
 import { Logo } from "@/components/ui/Logo";
 import { ScrollIndicator } from "@/features/home/components/ScrollIndicator";
-import { HERO_NOTICE, HERO_SLIDES } from "@/features/home/data";
+import { type HeroNotice, HERO_SLIDES } from "@/features/home/data";
 import { INTRO_SEEN_STORAGE_KEY } from "@/features/home/introSeen";
 import { SITE_NAME } from "@/lib/constants";
 import { usePrefersReducedMotion } from "@/lib/reducedMotion";
@@ -36,7 +36,7 @@ function getIntroDoneSnapshot() {
 }
 
 /** トップページのヒーロー本体（背景スライドショー・キャッチコピー） */
-export function HomeHeroBase() {
+export function HomeHeroBase({ notice }: { notice: HeroNotice | null }) {
   const [current, setCurrent] = useState(0);
   const [prev, setPrev] = useState<number | null>(null);
   const [transitioning, setTransitioning] = useState(false);
@@ -271,18 +271,18 @@ export function HomeHeroBase() {
           </div>
 
           {/* 期間限定のお知らせ（学園祭の出展など） */}
-          {HERO_NOTICE && (
+          {notice && (
             <Link
-              href={HERO_NOTICE.href}
+              href={notice.href}
               className="group mt-8 inline-flex max-w-full items-center gap-3 rounded-full border border-white/25 bg-white/10 py-1.5 pr-4 pl-1.5 text-left text-white backdrop-blur-sm transition-all duration-300 hover:border-white/50 hover:bg-white/20 md:mt-10"
             >
               <span className="shrink-0 rounded-full bg-brand px-2.5 py-1 text-[10px] font-bold tracking-wider text-white md:text-xs">
                 NEWS
               </span>
               <span className="min-w-0">
-                <span className="block text-xs font-bold md:text-sm">{HERO_NOTICE.label}</span>
+                <span className="block text-xs font-bold md:text-sm">{notice.label}</span>
                 <span className="block text-[10px] font-medium text-white/70 md:text-xs">
-                  {HERO_NOTICE.detail}
+                  {notice.detail}
                 </span>
               </span>
               <svg
