@@ -1,5 +1,6 @@
 import { HomeHeroBase } from "@/features/home/components/HomeHeroBase";
 import { HomeHeroIntro } from "@/features/home/components/HomeHeroIntro";
+import { getHeroNotice } from "@/features/home/displayPeriod";
 
 /**
  * トップページのヒーロー。
@@ -14,7 +15,7 @@ export function HomeHero() {
   return (
     <>
       <HomeHeroIntro />
-      <HomeHeroBase />
+      <HomeHeroBase notice={getHeroNotice()} />
     </>
   );
 }

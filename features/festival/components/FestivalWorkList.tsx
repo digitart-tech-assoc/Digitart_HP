@@ -9,8 +9,11 @@ import { FESTIVAL_WORK_CATEGORIES, type FestivalWork } from "@/features/festival
 
 const ALL = "all";
 
-/** 出展作品の一覧。カテゴリが 2 種類以上あるときはタブで絞り込める */
-export function FestivalWorkList({ works }: { works: FestivalWork[] }) {
+/**
+ * 出展作品の一覧。カテゴリが 2 種類以上あるときはタブで絞り込める。
+ * `isOver`（祭の最終日を過ぎた）ときは、会場で遊べることを示す「体験できます」を出さない
+ */
+export function FestivalWorkList({ works, isOver }: { works: FestivalWork[]; isOver: boolean }) {
   const [active, setActive] = useState<string>(ALL);
   const scrollerRef = useRef<HTMLDivElement>(null);
   const [fades, setFades] = useState({ left: false, right: false });
@@ -123,7 +126,7 @@ export function FestivalWorkList({ works }: { works: FestivalWork[] }) {
               <span className="absolute top-3 left-3 rounded-full bg-brand px-3 py-1 text-xs font-bold tracking-wider text-white">
                 {work.category}
               </span>
-              {work.playable && (
+              {work.playable && !isOver && (
                 <span className="absolute top-3 right-3 inline-flex items-center gap-1 rounded-full bg-white/95 px-3 py-1 text-xs font-bold text-brand-strong shadow-sm">
                   <Gamepad2 className="h-3.5 w-3.5" />
                   体験できます

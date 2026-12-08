@@ -9,9 +9,10 @@ import { ImageWithFallback } from "@/components/ui/ImageWithFallback";
 import { InstagramIcon, XIcon } from "@/components/ui/SocialIcons";
 import { FestivalHero } from "@/features/festival/components/FestivalHero";
 import { FestivalWorkList } from "@/features/festival/components/FestivalWorkList";
-import { formatFestivalDate } from "@/features/festival/data";
+import { formatFestivalDate, isFestivalOver } from "@/features/festival/data";
 import type { Festival } from "@/features/festival/schema";
 import { SOCIAL_LINKS } from "@/lib/constants";
+import { todayInTokyo } from "@/lib/date";
 
 type FestivalPageProps = {
   festival: Festival;
@@ -37,10 +38,12 @@ function SectionHeading({ en, ja, lead }: { en: string; ja: string; lead?: strin
 /** 学園祭ポータル（展示場所・作品一覧・SNS・団体紹介） */
 export function FestivalPage({ festival, heroImage }: FestivalPageProps) {
   const { venue } = festival;
+  // ページは静的に生成されるため、ビルドした日で判定する（終了後の最初の main へのマージによる再ビルドから切り替わる）
+  const isOver = isFestivalOver(festival, todayInTokyo());
 
   return (
     <div className="bg-white text-slate-900">
-      <FestivalHero festival={festival} image={heroImage} />
+      <FestivalHero festival={festival} image={heroImage} isOver={isOver} />
 
       {/* ── Access ───────────────────────────────────────── */}
       <section id="access" className="scroll-mt-16 border-b border-slate-100 py-16 md:py-28">
@@ -131,9 +134,13 @@ export function FestivalPage({ festival, heroImage }: FestivalPageProps) {
           <SectionHeading
             en="Works"
             ja="展示作品"
-            lead="メンバーが制作したゲーム・Webアプリ・ハードウェア作品を展示しています。「体験できます」の作品は会場で実際に遊べます。"
+            lead={
+              isOver
+                ? "メンバーが制作したゲーム・Webアプリ・ハードウェア作品を展示しました。"
+                : "メンバーが制作したゲーム・Webアプリ・ハードウェア作品を展示しています。「体験できます」の作品は会場で実際に遊べます。"
+            }
           />
-          <FestivalWorkList works={festival.works} />
+          <FestivalWorkList works={festival.works} isOver={isOver} />
         </div>
       </section>
 
@@ -143,7 +150,11 @@ export function FestivalPage({ festival, heroImage }: FestivalPageProps) {
           <SectionHeading
             en="Follow Us"
             ja="最新情報"
-            lead="展示の最新情報は SNS で発信しています。"
+            lead={
+              isOver
+                ? "活動の最新情報は SNS で発信しています。"
+                : "展示の最新情報は SNS で発信しています。"
+            }
           />
           <div className="grid gap-4 sm:grid-cols-2">
             <ContactLinkCard

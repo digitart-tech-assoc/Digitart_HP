@@ -1,17 +1,25 @@
+import type { PickupItem } from "@/features/home/components/PickupPages";
+import type { DisplayPeriod } from "@/features/home/displayPeriod";
 import { SAGAMIHARA_FES_2026_PATH } from "@/lib/constants";
+
+export type HeroNotice = DisplayPeriod & { href: string; label: string; detail: string };
 
 /**
  * トップページのヒーローに出す期間限定のお知らせ（学園祭の出展など）。
- * 出さないときは null にする
+ * 出さないときは null にする。`until` を過ぎると、次のビルドから表示されなくなる
  */
-export const HERO_NOTICE: { href: string; label: string; detail: string } | null = {
+export const HERO_NOTICE: HeroNotice | null = {
   href: SAGAMIHARA_FES_2026_PATH,
   label: "相模原祭 2026 に出展します",
   detail: "10/10(土)・10/11(日) D210教室",
+  until: "2026-10-11",
 };
 
-/** トップページの「トピックス」に並べるページ */
-export const PICKUP_ITEMS = [
+/**
+ * トップページの「トピックス」に並べるページ。
+ * 期間限定の告知には `until` を付け、期限後のビルドから表示しないようにする
+ */
+export const PICKUP_ITEMS: PickupItem[] = [
   {
     href: SAGAMIHARA_FES_2026_PATH,
     en: "Sagamihara Festival 2026",
@@ -20,6 +28,7 @@ export const PICKUP_ITEMS = [
     image: "/images/events/sagamihara-fes.jpg",
     imagePosition: "bg-center",
     wide: true,
+    until: "2026-10-11",
   },
   {
     href: "/about",

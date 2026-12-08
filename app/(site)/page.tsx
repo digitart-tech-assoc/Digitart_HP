@@ -6,7 +6,7 @@ import { EventCalendar } from "@/features/events/components/EventCalendar";
 import { getUpcomingEvents } from "@/features/events/events";
 import { HomeHero } from "@/features/home/components/HomeHero";
 import { PickupPages } from "@/features/home/components/PickupPages";
-import { PICKUP_ITEMS } from "@/features/home/data";
+import { getPickupItems } from "@/features/home/displayPeriod";
 import { getAllArticles } from "@/features/news/articles";
 import { NewsList } from "@/features/news/components/NewsList";
 import { SITE_URL } from "@/lib/constants";
@@ -53,7 +53,7 @@ export default function Home() {
                 トピックス
               </h2>
             </div>
-            <PickupPages items={PICKUP_ITEMS} />
+            <PickupPages items={getPickupItems()} />
           </div>
         </section>
 
