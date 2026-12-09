@@ -25,7 +25,6 @@ export const FLOW_STEPS = [
     heading: "はじめての制作、そして夏合宿。",
     image: "/images/events/wakaba-create.jpg",
     imageAlt: "わかば創作会の様子",
-    link: { href: "/about/works", label: "わかば創作会の作品を見る" },
   },
   {
     id: "show",
