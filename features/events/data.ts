@@ -30,7 +30,7 @@ export const FLOW_STEPS = [
     id: "show",
     label: "見せる",
     period: "10–12月",
-    heading: "自分の『好き』を学園祭へ",
+    heading: "自分の『好き』を発信",
     image: "/images/events/aoyama-fes.jpg",
     imageAlt: "学園祭出展（青山祭）の様子",
     // 年ごとのページは /sagamihara-fes から最新年へリダイレクトされるので、年が変わってもリンクを直さなくてよい
