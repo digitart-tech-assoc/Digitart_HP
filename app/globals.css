@@ -46,6 +46,12 @@
   --color-brand-950: #1d2c0a;
   /* Instagram のブランドカラー */
   --color-instagram: #e1306c;
+  /*
+   * 活動データ（/about/data）の所属学部のグラフの色。
+   * 青山学院大学公式サイトの学部カラー（理工学部・社会情報学部）に合わせている
+   */
+  --color-faculty-science: #53c792;
+  --color-faculty-social: #b1583d;
 }
 
 body {
@@ -86,6 +92,12 @@ body {
   }
 }
 
+@keyframes reveal-grow {
+  from {
+    scale: 1 0;
+  }
+}
+
 /* スクロールで画面に入るにつれてフェードインする。画面の下端から 10rem 入ったところで表示しきる */
 @utility reveal {
   @media (prefers-reduced-motion: no-preference) {
@@ -105,6 +117,37 @@ body {
       animation-timeline: view();
       animation-range: cover 0% cover 14rem;
     }
+  }
+}
+
+/* 縦の棒グラフの棒を、画面に入るにつれて下から伸ばす（棒には origin-bottom を付ける） */
+@utility reveal-grow {
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      animation: reveal-grow linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 14rem;
+    }
+  }
+}
+
+/*
+ * 活動データの「Digitart の1週間」で、Discord の吹き出しを浮かび上がらせては消す
+ * （features/stats/components/WeekSchedule.tsx）。曜日ごとに animation-delay をずらして使う
+ */
+@keyframes stats-bubble {
+  0% {
+    translate: 0 1rem;
+    opacity: 0;
+  }
+  20%,
+  70% {
+    translate: 0 0;
+    opacity: 1;
+  }
+  100% {
+    translate: 0 -1.5rem;
+    opacity: 0;
   }
 }
 
