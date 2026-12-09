@@ -2,7 +2,6 @@ import Link from "next/link";
 
 import { JoinUsSection } from "@/components/sections/JoinUsSection";
 import { SectionLabel } from "@/components/ui/SectionLabel";
-import { AnimatedNumber } from "@/features/stats/components/AnimatedNumber";
 import {
   ActivityTable,
   FacultyChart,
@@ -90,7 +89,7 @@ export function StatsPage() {
                 >
                   <dt className="order-2 font-bold text-slate-900">{stat.label}</dt>
                   <dd className="order-1 text-5xl leading-[1.1] font-bold tracking-tight whitespace-nowrap text-slate-900 md:text-[3.5rem]">
-                    <AnimatedNumber value={stat.value} />
+                    {stat.value.toLocaleString("ja-JP")}
                     <span className="ml-1 text-xl">{stat.suffix}</span>
                   </dd>
                   <dd className="order-3 text-[13px] text-gray-600">{stat.note}</dd>

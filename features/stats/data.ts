@@ -24,7 +24,7 @@ export const WEEKLY_MEETUP = {
 
 export const WEEKDAYS = ["月", "火", "水", "木", "金", "土", "日"];
 
-/** 1週間の紹介の下に並べる数値。カウントアップして表示する */
+/** 1週間の紹介の下に並べる数値 */
 export const HIGHLIGHT_STATS = [
   { value: MEETUPS, suffix: "回", label: "対面で集まった回数", note: "2025年度（注2）" },
   {

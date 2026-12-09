@@ -98,11 +98,11 @@
 - 5つの案内セクションからEvents、Works、History、Data、Supporterへ遷移できる
 - イラストのアニメーションは、視差効果を減らす設定のときは止める
 - スクロールに合わせてCSSのフェード・スライド演出を行う（JSがなくても、未対応のブラウザでも本文は表示される）
-- 活動データ（`/about/data`）の上部の3つの数値（対面活動の回数・Discord の発言数・通話参加時間）は、0からカウントアップする（再生する条件は下のアニメーションと同じ）。初期HTMLには実際の値を表示し、まだ見えていない数値だけを見えないうちに0にする
+- 活動データ（`/about/data`）の上部の3つの数値（対面活動の回数・Discord の発言数・通話参加時間）は、カウントアップせずにそのまま表示する（カウントアップは、DevTools を開いた状態などでスクロールが固まる原因になっていたため外した）
 - 活動データの上部には About と同じ形式のパンくずリスト（ホーム / Digitart について / 活動データ）を表示し、その下に曜日ごとの過ごし方（月・木は対面、ほかの日は Discord）を並べる。スマホでは1行に1曜日、md 以上では7列にする
 - 活動データの活動量の表のペース（週・月・1日あたり）は、年間の実績を52週・12か月・365日で割って計算する（`features/stats/chart.ts`）。年度途中の値（通話参加時間）はペースを出さない
 - 活動データのグラフ（メンバー数・学部・学年）は、データ（`features/stats/data.ts`）から棒の高さや円弧を計算して描く。所属学部は理工学部（情報テクノロジー学科を含む）・社会情報学部・相模原キャンパスの他学部・青山キャンパスの学部の4区分で表示し、理工学部・社会情報学部の色は大学公式サイトの学部カラーに合わせる（`app/globals.css` の `--color-faculty-*`）
-- 活動データのアニメーション（棒グラフの伸び・Discord の吹き出し・数値のカウントアップ）は、スクロールに連動させず、要素の上端が画面の下から1/4の位置まで入ったときに1回だけ再生する（`features/stats/components/PlayOnView.tsx`・`observeFirstEntry.ts`）。画面の最下部で動いて見逃されることと、スクロールで戻るたびに繰り返されることを避けるため。読み込んだ時点ですでに見えている要素、JSがない環境、視差効果を減らす設定では、アニメーションせず完成した表示のままにする。ほかのページのようなセクション全体のフェードインは付けない（画面の下側が空白のまま遅れて表示され、読み込みが遅いように見えるため）
+- 活動データのアニメーション（棒グラフの伸び・Discord の吹き出し）は、スクロールに連動させず、要素の上端が画面の下から1/4の位置まで入ったときに1回だけ再生する（`features/stats/components/PlayOnView.tsx`・`observeFirstEntry.ts`）。画面の最下部で動いて見逃されることと、スクロールで戻るたびに繰り返されることを避けるため。読み込んだ時点ですでに見えている要素、JSがない環境、視差効果を減らす設定では、アニメーションせず完成した表示のままにする。ほかのページのようなセクション全体のフェードインは付けない（画面の下側が空白のまま遅れて表示され、読み込みが遅いように見えるため）
 
 ### 4.3 イベント
 
@@ -224,7 +224,7 @@ image: "/images/articles/2026-09-23/example.png"
 | Language | TypeScript |
 | Styling | Tailwind CSS 4 / PostCSS |
 | Font | Geist・Geist Mono（欧文）、Noto Sans JP（和文）。`next/font/google` で読み込み、ビルド時に取得してサイトから配信する |
-| Animation | CSS（scroll-driven animations・`@starting-style`）、Motion（数値のカウントアップ） |
+| Animation | CSS（scroll-driven animations・`@starting-style`・transition）。`motion` は依存に残っているが、現在はどこからも使っていない（削除は別途判断する） |
 | Icons | lucide-react |
 | Markdown | gray-matter、react-markdown、remark-gfm、rehype-raw、rehype-sanitize |
 | 数式 | remark-math、rehype-katex |
