@@ -118,8 +118,9 @@ export function FacultyChart() {
         aria-labelledby="faculty-chart-title faculty-chart-desc"
         className="w-full max-w-xl"
       >
-        <title id="faculty-chart-title">所属学部の構成（{FACULTIES.asOf}時点）</title>
-        <desc id="faculty-chart-desc">{summary}。</desc>
+        {/* React 19 は <title> の子に文字列 1 つだけを期待する。複数の子にすると、サーバーとブラウザの描画が食い違う */}
+        <title id="faculty-chart-title">{`所属学部の構成（${FACULTIES.asOf}時点）`}</title>
+        <desc id="faculty-chart-desc">{`${summary}。`}</desc>
         {paths.map((d, i) => (
           <path
             key={FACULTIES.items[i].label}
