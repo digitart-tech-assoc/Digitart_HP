@@ -6,6 +6,11 @@ import { observeFirstEntry } from "@/features/stats/components/observeFirstEntry
 
 const DURATION_MS = 1600;
 
+/**
+ * DOM を書き換える最小間隔（ms）。
+ */
+const MIN_STEP_MS = 50;
+
 function format(value: number, suffix: string) {
   // サーバーと閲覧者の端末でロケールが違っても、同じ表記になるよう固定する
   return value.toLocaleString("ja-JP") + suffix;
@@ -21,7 +26,7 @@ const easeOut = (t: number) => 1 - (1 - t) ** 3;
  * まだ見えていない数値だけを、見えないうちに 0 にしておく（表示中の値が 0 に戻る瞬間を見せないため）。
  *
  * スクロール中の負荷を抑えるため、アニメーションのライブラリは使わず、
- * 表示する整数が変わったフレームだけ、既存のテキストノードの中身を書き換える
+ * MIN_STEP_MS（50ms）以上の間隔かつ表示する整数が変わったフレームだけ、既存のテキストノードの中身を書き換える
  * （textContent で置き換えるとノードの追加・削除になり、ページ全体のスタイルの再計算を招く）。
  * 数字は等幅（tabular-nums）にして、桁の幅の違いで周りが揺れないようにしている
  */
@@ -43,9 +48,13 @@ export function AnimatedNumber({ value, suffix = "" }: { value: number; suffix?:
       onPending: () => show(0),
       onEnter: () => {
         const start = performance.now();
+        let lastUpdated = start;
         const tick = (now: number) => {
-          const progress = Math.min((now - start) / DURATION_MS, 1);
-          show(Math.round(value * easeOut(progress)));
+          const progress = Math.min(Math.max((now - start) / DURATION_MS, 0), 1);
+          if (progress >= 1 || now - lastUpdated >= MIN_STEP_MS) {
+            lastUpdated = now;
+            show(Math.round(value * easeOut(progress)));
+          }
           if (progress < 1) frame = requestAnimationFrame(tick);
         };
         frame = requestAnimationFrame(tick);
