@@ -3,111 +3,92 @@ import Link from "next/link";
 
 import { JoinUsSection } from "@/components/sections/JoinUsSection";
 import { ButtonLink } from "@/components/ui/Button";
-import { Eyebrow } from "@/components/ui/Eyebrow";
 import { ImageWithFallback } from "@/components/ui/ImageWithFallback";
-import { GuideCardCarousel } from "@/features/about/components/GuideCardCarousel";
-import { DOMAIN_CARDS, GUIDE_CARDS } from "@/features/about/data";
-
-// md 以上の画面では最大 5 列で並べる
-const GUIDE_COLS = Math.min(GUIDE_CARDS.length, 5);
-// Tailwind がクラス名を検出できるよう、完全なクラス名で書く
-const MD_GRID_CLASS =
-  {
-    1: "md:grid-cols-1",
-    2: "md:grid-cols-2",
-    3: "md:grid-cols-3",
-    4: "md:grid-cols-4",
-    5: "md:grid-cols-5",
-  }[GUIDE_COLS] || "md:grid-cols-5";
+import { AboutHeroIllustration } from "@/features/about/components/AboutHeroIllustration";
+import { SectionLabel } from "@/features/about/components/SectionLabel";
+import { GUIDE_CARDS, OVERVIEW_FACTS } from "@/features/about/data";
 
 export function AboutPage() {
   return (
-    <div className="bg-white pt-20">
-      {/* ページの見出し。上部はカードから始まるデザインのため、画面には出さずスクリーンリーダーと検索エンジン向けに置く */}
-      <h1 className="sr-only">About</h1>
-      {/* Guide Cards Grid */}
-      <section className="px-6 py-12 md:py-20">
+    <div className="bg-white pt-20 [word-break:auto-phrase]">
+      {/* Hero */}
+      <section className="px-6 pt-6 md:pt-10">
         <div className="mx-auto max-w-6xl">
-          <GuideCardCarousel
-            itemCount={GUIDE_CARDS.length}
-            className={`-mx-6 flex snap-x snap-mandatory gap-4 overflow-x-auto px-6 pb-6 md:mx-0 md:grid md:px-0 md:pb-0 ${MD_GRID_CLASS} [scrollbar-width:none] after:w-1 after:shrink-0 md:justify-items-center md:gap-6 md:after:hidden [&::-webkit-scrollbar]:hidden`}
-          >
-            {[...GUIDE_CARDS, ...GUIDE_CARDS].map((card, i) => (
-              <div
-                key={`${card.num}-${i}`}
-                className={`w-[60vw] shrink-0 snap-center sm:w-[45vw] md:w-full ${i >= GUIDE_CARDS.length ? "md:hidden" : ""}`}
-              >
-                <Link
-                  href={card.to}
-                  className="group relative mx-auto block h-full w-full overflow-hidden rounded-2xl shadow-lg transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl"
-                >
-                  <div className="relative flex aspect-[4/3] items-end md:aspect-square">
-                    <ImageWithFallback
-                      src={card.image}
-                      alt={card.title}
-                      className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
-                    />
-                    <div
-                      className={`absolute inset-0 bg-gradient-to-t ${card.color} opacity-40 transition-opacity duration-500 group-hover:opacity-60`}
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent opacity-80" />
-                    <div className="relative z-10 w-full p-5 text-left md:p-6">
-                      <h3 className="mb-1.5 text-xl font-black text-white md:mb-2 md:text-2xl">
-                        {card.title}
-                      </h3>
-                      <p className="line-clamp-2 text-xs leading-relaxed text-white/90 md:line-clamp-3 md:text-sm">
-                        {card.desc}
-                      </p>
-                    </div>
-                  </div>
+          <nav aria-label="パンくずリスト" className="text-[13px] text-gray-500">
+            <ol className="flex items-center gap-3">
+              <li>
+                <Link href="/" className="hover:text-brand-700">
+                  ホーム
                 </Link>
-              </div>
-            ))}
-          </GuideCardCarousel>
+              </li>
+              <li aria-hidden="true">/</li>
+              <li aria-current="page">Digitart について</li>
+            </ol>
+          </nav>
 
-          <p className="mx-auto mt-12 max-w-3xl reveal text-center text-lg leading-relaxed text-gray-600">
-            私たちの活動やモノづくりへの想い、
-            <br className="md:hidden" />
-            「Digitartは何をやっている団体？」など、
-            <br className="md:hidden" />
-            さまざまな角度から解説します。
-          </p>
+          <div className="grid items-center gap-12 pt-8 md:grid-cols-2 md:pt-14">
+            <div className="flex flex-col gap-7">
+              <SectionLabel>About us</SectionLabel>
+              <h1 className="text-4xl leading-[1.4] font-bold tracking-wide text-slate-900 motion-safe:animate-rise md:text-5xl lg:text-6xl lg:leading-[1.35]">
+                「好き」を、
+                <br />
+                技術で
+                <span className="bg-[linear-gradient(transparent_62%,var(--color-brand-200)_62%)]">
+                  カタチ
+                </span>
+                に。
+              </h1>
+              <p className="max-w-xl text-[15px] leading-[1.9] text-slate-600 md:text-[17px] md:leading-loose">
+                Digitart
+                テクノロジー愛好会は、青山学院大学公認の技術系サークルです。Webアプリ、ゲーム、AI、デザイン。未経験からでも、仲間と一緒に「つくりたい」を実装しています。
+              </p>
+            </div>
+            <AboutHeroIllustration />
+          </div>
         </div>
       </section>
 
-      {/* Domain Overview Section */}
-      <section className="border-t border-slate-100 bg-white px-6 py-24 md:py-32">
-        <div className="mx-auto max-w-6xl">
-          <div className="mb-16 reveal text-center">
-            <Eyebrow className="mb-3">Overview</Eyebrow>
-            <h2 className="mb-8 text-4xl font-black text-slate-900 md:text-5xl">
-              Digitartについて
+      {/* Overview */}
+      <section className="px-6 pt-18 md:pt-30">
+        <div className="mx-auto flex max-w-6xl reveal flex-col gap-8 lg:flex-row lg:gap-16">
+          <div className="flex shrink-0 flex-col gap-3.5 lg:w-60">
+            <SectionLabel>Overview</SectionLabel>
+            <h2 className="text-[1.75rem] leading-[1.4] font-bold text-slate-900 md:text-[2.5rem]">
+              団体概要
             </h2>
-            <p className="mx-auto max-w-3xl text-lg leading-relaxed text-gray-600">
-              Digitartテクノロジー愛好会は、青山学院大学のあらゆるテクノロジー好きが集まるクリエイター集団です。
-              プログラミング、ゲーム開発、デザイン、ハードウェアなど、多様な分野で活動し、
-              技術を通じて新しい価値を創造しています。
-            </p>
           </div>
-
-          <div className="grid gap-4 md:grid-cols-3 md:gap-6">
-            {DOMAIN_CARDS.map((card) => (
-              <div
-                key={card.title}
-                className={`reveal ${card.color} relative overflow-hidden rounded-2xl p-5 md:rounded-3xl md:p-8`}
-              >
-                <div className="flex items-center gap-4 md:flex-col md:items-start md:gap-0">
-                  <card.icon className="h-8 w-8 shrink-0 text-brand-700 md:mb-4 md:h-12 md:w-12" />
-                  <div>
-                    <h3 className="mb-1 text-xl font-bold text-slate-900 md:mb-2 md:text-2xl">
-                      {card.title}
-                    </h3>
-                    <p className="text-sm font-medium text-slate-600 md:text-base">{card.desc}</p>
-                  </div>
-                </div>
+          <dl className="grid flex-1 grid-cols-2 border-t border-slate-900 lg:grid-cols-4">
+            {OVERVIEW_FACTS.map((fact) => (
+              <div key={fact.label} className="border-b border-slate-200 py-6 pr-3 md:py-7 md:pr-6">
+                <dt className="text-sm text-gray-500">{fact.label}</dt>
+                {fact.lines ? (
+                  <dd className="mt-2.5 text-[15px] leading-relaxed font-bold text-slate-900 md:text-lg">
+                    {fact.lines.map((line, i) => (
+                      <span key={line}>
+                        {i > 0 && <br />}
+                        {line}
+                      </span>
+                    ))}
+                  </dd>
+                ) : (
+                  <dd className="mt-2.5 text-3xl font-bold text-slate-900 md:text-4xl">
+                    {fact.value}
+                    <span className="ml-1 text-sm md:text-[17px]">{fact.unit}</span>
+                  </dd>
+                )}
               </div>
             ))}
-          </div>
+          </dl>
+        </div>
+      </section>
+
+      {/* Explore（下の案内セクションの見出し） */}
+      <section className="px-6 pt-18 pb-2 md:pt-36 md:pb-6">
+        <div className="mx-auto flex max-w-6xl reveal flex-col gap-3.5">
+          <SectionLabel>Explore</SectionLabel>
+          <h2 className="text-[1.75rem] leading-[1.4] font-bold text-slate-900 md:text-[2.5rem]">
+            Digitart を知る
+          </h2>
         </div>
       </section>
 

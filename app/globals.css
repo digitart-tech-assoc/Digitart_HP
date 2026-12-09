@@ -109,6 +109,39 @@ body {
 }
 
 /*
+ * About ページのヒーローのイラスト（features/about/components/AboutHeroIllustration.tsx）。
+ * 要素ごとに周期を変えて使うため、@theme の --animate-* ではなく、animate-[about-float_6s_...] のように指定する
+ */
+@keyframes about-float {
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes about-float-reverse {
+  50% {
+    transform: translateY(8px);
+  }
+}
+
+@keyframes about-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes about-bar-grow {
+  0%,
+  10% {
+    transform: scaleY(0.25);
+  }
+  45%,
+  100% {
+    transform: scaleY(1);
+  }
+}
+
+/*
  * トップページのイントロ（features/home/components/HomeHeroIntro.tsx）。
  * 0.8 秒ロゴを見せてから拡大し、2.2 秒から背景ごとフェードアウトして、下のヒーローを見せる。
  * 最後に visibility: hidden にする（HomeHeroBase は、これを見てイントロの終了を判定し、スライドショーを始める）。

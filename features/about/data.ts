@@ -1,13 +1,4 @@
-import {
-  BarChart3,
-  Briefcase,
-  Calendars,
-  Code,
-  Gamepad2,
-  Heart,
-  History,
-  Palette,
-} from "lucide-react";
+import { BarChart3, Briefcase, Calendars, Heart, History } from "lucide-react";
 
 /** About 配下の各ページへの案内カード */
 export const GUIDE_CARDS = [
@@ -19,7 +10,6 @@ export const GUIDE_CARDS = [
     icon: Calendars,
     to: "/about/events",
     image: "/images/about/events-hero.jpg",
-    color: "from-lime-700 to-green-950",
   },
   {
     num: "02",
@@ -29,7 +19,6 @@ export const GUIDE_CARDS = [
     icon: Briefcase,
     to: "/about/works",
     image: "/images/about/works-hero.jpg",
-    color: "from-green-700 to-brand-950",
   },
   {
     num: "03",
@@ -39,7 +28,6 @@ export const GUIDE_CARDS = [
     icon: History,
     to: "/about/history",
     image: "/images/about/history-hero.jpg",
-    color: "from-brand-700 to-teal-950",
   },
   {
     num: "04",
@@ -49,7 +37,6 @@ export const GUIDE_CARDS = [
     icon: BarChart3,
     to: "/about/data",
     image: "/images/about/data-hero.jpg",
-    color: "from-teal-700 to-cyan-950",
   },
   {
     num: "05",
@@ -59,31 +46,16 @@ export const GUIDE_CARDS = [
     icon: Heart,
     to: "/about/supporter",
     image: "/images/about/supporters-hero.jpg",
-    color: "from-lime-700 to-green-950",
   },
 ];
 
-/** 活動分野の紹介カード */
-export const DOMAIN_CARDS = [
-  {
-    num: "No.01",
-    icon: Code,
-    title: "プログラミング",
-    desc: "Webアプリ開発, AI/機械学習",
-    color: "bg-brand-100",
-  },
-  {
-    num: "No.02",
-    icon: Gamepad2,
-    title: "ゲーム開発",
-    desc: "Unity, Unreal Engineを用いた開発",
-    color: "bg-teal-100",
-  },
-  {
-    num: "No.03",
-    icon: Palette,
-    title: "デザイン",
-    desc: "UI/UX, グラフィック, 3Dモデリング",
-    color: "bg-cyan-100",
-  },
+/**
+ * 団体概要の項目。
+ * メンバー数は活動データ（features/stats/data.ts）、定例活動は年間行事（features/events/data.ts）と同じ値にする
+ */
+export const OVERVIEW_FACTS = [
+  { label: "設立", value: "2019", unit: "年" },
+  { label: "メンバー（2026年5月）", value: "105", unit: "名" },
+  { label: "定例活動", value: "週2", unit: "回（月・木）" },
+  { label: "活動拠点", lines: ["相模原キャンパス F棟", "オンライン（Discord）"] },
 ];
