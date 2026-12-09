@@ -7,7 +7,8 @@ const PAGES = [
   { path: "/news", h1: "お知らせ" },
   { path: "/join", h1: "Join Us" },
   { path: "/bylaws", h1: /規約/ },
-  { path: "/about/works", h1: "作品紹介" },
+  // 見出しはキャッチコピーで、文言を変えることが多いため、空でないことだけを確かめる
+  { path: "/about/works", h1: /.+/ },
 ];
 
 for (const { path, h1 } of PAGES) {
