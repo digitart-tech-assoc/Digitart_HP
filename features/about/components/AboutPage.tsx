@@ -4,8 +4,8 @@ import Link from "next/link";
 import { JoinUsSection } from "@/components/sections/JoinUsSection";
 import { ButtonLink } from "@/components/ui/Button";
 import { ImageWithFallback } from "@/components/ui/ImageWithFallback";
+import { SectionLabel } from "@/components/ui/SectionLabel";
 import { AboutHeroIllustration } from "@/features/about/components/AboutHeroIllustration";
-import { SectionLabel } from "@/features/about/components/SectionLabel";
 import { GUIDE_CARDS, OVERVIEW_FACTS } from "@/features/about/data";
 
 export function AboutPage() {
