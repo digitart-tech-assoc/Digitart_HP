@@ -106,9 +106,9 @@ export function StatsPage() {
           <div className="flex flex-col gap-3.5">
             <SectionNumber num="01">メンバー数</SectionNumber>
             <SectionHeading>
-              たった{MEMBER_GROWTH.founded.count}人から、
+              たった{MEMBER_GROWTH.founded.count}人から始まった
               <br />
-              {MEMBER_GROWTH.current.count}人のコミュニティへ。
+              {MEMBER_GROWTH.current.count}人のコミュニティ
             </SectionHeading>
             <SectionLead>
               設立当初は{MEMBER_GROWTH.founded.count}
@@ -161,7 +161,11 @@ export function StatsPage() {
         <div className="mx-auto grid max-w-6xl items-start gap-12 lg:grid-cols-2 lg:gap-20">
           <div className="flex flex-col gap-3.5">
             <SectionNumber num="04">学年</SectionNumber>
-            <SectionHeading>1・2年生が多めで、わりとフラット。</SectionHeading>
+            <SectionHeading>
+              1・2年生が中心。
+              <br />
+              先輩とゆるく繋がれる。
+            </SectionHeading>
             <SectionLead>
               メンバーの過半数が1・2年生です。入ってすぐでも発言しやすく、同世代の仲間と一緒に始めやすい雰囲気です。
             </SectionLead>
