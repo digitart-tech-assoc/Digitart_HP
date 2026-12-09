@@ -64,13 +64,10 @@ export function WorksPage() {
               <div className="flex flex-col gap-5 md:gap-6">
                 <SectionLabel>Works　作品紹介</SectionLabel>
                 <h1 className="text-[2rem] leading-[1.4] font-bold text-slate-900 motion-safe:animate-rise md:text-[3.5rem] md:leading-[1.35] lg:text-[2.75rem] xl:text-[3.25rem]">
-                  まず、
-                  <br />
                   遊んでみてください。
                 </h1>
                 <p className="max-w-xl text-[15px] leading-[1.9] text-slate-600 md:text-[17px] md:leading-[1.95]">
-                  メンバーがつくったゲームとWebアプリ、{WORKS.length}
-                  作品をブラウザでそのまま試せます。インストールも登録もいりません。
+                  メンバーがつくったゲームとWebアプリを、ブラウザで試せます。インストールも登録もいりません。
                 </p>
 
                 {/* スマホ・タブレットでは画面を1枚だけ表示する */}
