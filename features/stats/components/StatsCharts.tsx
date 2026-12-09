@@ -1,4 +1,5 @@
 import { formatPace, semiDonutPaths } from "@/features/stats/chart";
+import { PlayOnView } from "@/features/stats/components/PlayOnView";
 import { ACTIVITY_ROWS, FACULTIES, GRADES, MEMBER_GROWTH } from "@/features/stats/data";
 
 /** 棒グラフの最も長い棒の、グラフの高さに対する割合（%）。上に数値を置く余白を残す */
@@ -14,35 +15,37 @@ export function MemberGrowthChart() {
   ];
 
   return (
-    <div
-      role="img"
-      aria-label={`メンバー数の比較。${founded.label}は${founded.count}名、${current.label}時点は${current.count}名で約${ratio}倍`}
-      className="flex flex-col gap-3"
-    >
-      <div className="relative grid h-72 grid-cols-2 gap-10 border-b-[1.5px] border-slate-900 px-6 md:h-95 md:gap-14 md:px-10">
-        {bars.map((bar) => (
-          <div key={bar.label} className="flex h-full flex-col items-center justify-end gap-2.5">
-            <p
-              className={`font-bold ${bar.isCurrent ? "text-[1.75rem] text-slate-900" : "text-[1.375rem] text-gray-600"}`}
-            >
-              {bar.count}
-              <span className={bar.isCurrent ? "text-base" : "text-sm"}>名</span>
-            </p>
-            <div
-              className={`w-full origin-bottom reveal-grow rounded-t-md ${bar.isCurrent ? "bg-brand-800" : "bg-slate-400"}`}
-              style={{ height: `${(bar.count / current.count) * MAX_BAR_HEIGHT}%` }}
-            />
-          </div>
-        ))}
-        <p className="absolute top-6 left-1/2 -translate-x-1/2 rounded-full bg-slate-900 px-4 py-2 font-bold text-white md:top-10">
-          ×{ratio}
-        </p>
+    <PlayOnView>
+      <div
+        role="img"
+        aria-label={`メンバー数の比較。${founded.label}は${founded.count}名、${current.label}時点は${current.count}名で約${ratio}倍`}
+        className="flex flex-col gap-3"
+      >
+        <div className="relative grid h-72 grid-cols-2 gap-10 border-b-[1.5px] border-slate-900 px-6 md:h-95 md:gap-14 md:px-10">
+          {bars.map((bar) => (
+            <div key={bar.label} className="flex h-full flex-col items-center justify-end gap-2.5">
+              <p
+                className={`font-bold ${bar.isCurrent ? "text-[1.75rem] text-slate-900" : "text-[1.375rem] text-gray-600"}`}
+              >
+                {bar.count}
+                <span className={bar.isCurrent ? "text-base" : "text-sm"}>名</span>
+              </p>
+              <div
+                className={`play-grow w-full origin-bottom rounded-t-md ${bar.isCurrent ? "bg-brand-800" : "bg-slate-400"}`}
+                style={{ height: `${(bar.count / current.count) * MAX_BAR_HEIGHT}%` }}
+              />
+            </div>
+          ))}
+          <p className="absolute top-6 left-1/2 -translate-x-1/2 rounded-full bg-slate-900 px-4 py-2 font-bold text-white md:top-10">
+            ×{ratio}
+          </p>
+        </div>
+        <div className="grid grid-cols-2 gap-10 px-6 text-center text-sm md:gap-14 md:px-10">
+          <p className="text-gray-600">{founded.label}</p>
+          <p className="font-bold text-slate-900">{current.label}</p>
+        </div>
       </div>
-      <div className="grid grid-cols-2 gap-10 px-6 text-center text-sm md:gap-14 md:px-10">
-        <p className="text-gray-600">{founded.label}</p>
-        <p className="font-bold text-slate-900">{current.label}</p>
-      </div>
-    </div>
+    </PlayOnView>
   );
 }
 
@@ -176,39 +179,41 @@ export function GradeChart() {
   const span = `span ${highlighted.length} / span ${highlighted.length}`;
 
   return (
-    <div
-      role="img"
-      aria-label={`学年の分布：${summary}。${highlighted.map((item) => item.label).join("と")}の合計は${highlightedTotal}%`}
-      className="grid grid-cols-5 gap-x-2 gap-y-3 md:gap-x-3"
-    >
-      {/* 先頭から highlight の学年が並んでいる前提で、その列の上に括弧を置く */}
-      <div className="flex flex-col items-center gap-1.5" style={{ gridColumn: span }}>
-        <span className="rounded-full bg-slate-900 px-3.5 py-1.5 text-sm font-bold text-white">
-          合計 {highlightedTotal}%
-        </span>
-        <span className="h-2.5 w-full rounded-t border-[1.5px] border-b-0 border-slate-900" />
-      </div>
-      <div className="col-span-5 grid h-60 grid-cols-5 gap-x-2 border-b-[1.5px] border-slate-900 md:h-75 md:gap-x-3">
+    <PlayOnView>
+      <div
+        role="img"
+        aria-label={`学年の分布：${summary}。${highlighted.map((item) => item.label).join("と")}の合計は${highlightedTotal}%`}
+        className="grid grid-cols-5 gap-x-2 gap-y-3 md:gap-x-3"
+      >
+        {/* 先頭から highlight の学年が並んでいる前提で、その列の上に括弧を置く */}
+        <div className="flex flex-col items-center gap-1.5" style={{ gridColumn: span }}>
+          <span className="rounded-full bg-slate-900 px-3.5 py-1.5 text-sm font-bold text-white">
+            合計 {highlightedTotal}%
+          </span>
+          <span className="h-2.5 w-full rounded-t border-[1.5px] border-b-0 border-slate-900" />
+        </div>
+        <div className="col-span-5 grid h-60 grid-cols-5 gap-x-2 border-b-[1.5px] border-slate-900 md:h-75 md:gap-x-3">
+          {GRADES.items.map((item) => (
+            <div key={item.label} className="flex h-full flex-col items-center justify-end gap-2.5">
+              <span
+                className={`text-lg font-bold md:text-[1.375rem] ${item.highlight ? "text-slate-900" : "text-gray-600"}`}
+              >
+                {item.pct}
+                <span className="text-[13px]">%</span>
+              </span>
+              <div
+                className={`play-grow w-[62%] origin-bottom rounded-t-md ${item.highlight ? "bg-brand-800" : "bg-slate-400"}`}
+                style={{ height: `${(item.pct / max) * MAX_BAR_HEIGHT}%` }}
+              />
+            </div>
+          ))}
+        </div>
         {GRADES.items.map((item) => (
-          <div key={item.label} className="flex h-full flex-col items-center justify-end gap-2.5">
-            <span
-              className={`text-lg font-bold md:text-[1.375rem] ${item.highlight ? "text-slate-900" : "text-gray-600"}`}
-            >
-              {item.pct}
-              <span className="text-[13px]">%</span>
-            </span>
-            <div
-              className={`w-[62%] origin-bottom reveal-grow rounded-t-md ${item.highlight ? "bg-brand-800" : "bg-slate-400"}`}
-              style={{ height: `${(item.pct / max) * MAX_BAR_HEIGHT}%` }}
-            />
-          </div>
+          <p key={item.label} className="text-center text-sm text-gray-600">
+            {item.label}
+          </p>
         ))}
       </div>
-      {GRADES.items.map((item) => (
-        <p key={item.label} className="text-center text-sm text-gray-600">
-          {item.label}
-        </p>
-      ))}
-    </div>
+    </PlayOnView>
   );
 }
