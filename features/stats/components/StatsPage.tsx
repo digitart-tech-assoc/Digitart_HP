@@ -69,13 +69,13 @@ export function StatsPage() {
               <div className="flex flex-col gap-4">
                 <h2 className="text-[15px] font-bold text-gray-600">Digitart の1週間</h2>
                 <p className="text-[1.75rem] leading-[1.45] font-bold text-slate-900 md:text-[2.75rem]">
-                  週2回はリアルで。
+                  週2回の対面と、
                   <br />
-                  あとの時間は、だいたいDiscord。
+                  あとの時間はDiscordで。
                 </p>
               </div>
               <p className="max-w-sm text-[15px] leading-[1.9] text-slate-700">
-                対面で顔を合わせる日も、そうじゃない日も。空きコマの雑談から深夜や休日のゲームまで。日常の延長にコミュニティがあります。
+                活動は週2回の対面がベース。それ以外の時間も、空きコマの雑談から夜や休日のゲームまで、Discordはだいたい誰かが動いています。
               </p>
             </div>
 
@@ -111,9 +111,8 @@ export function StatsPage() {
               {MEMBER_GROWTH.current.count}人のコミュニティへ。
             </SectionHeading>
             <SectionLead>
-              設立時はわずか{MEMBER_GROWTH.founded.count}
-              人だった小さな集まりが、今では{MEMBER_GROWTH.current.count}
-              人のコミュニティに。同じ興味を持つ仲間が、年々増え続けています。
+              設立当初は{MEMBER_GROWTH.founded.count}
+              人だけの小さな集まりでした。少しずつ仲間が増えて、今では100人を超える規模になっています。
             </SectionLead>
           </div>
           <MemberGrowthChart />
@@ -128,10 +127,10 @@ export function StatsPage() {
             <SectionHeading>
               全部追わなくていい。
               <br />
-              好きな場所だけ、つまみ食い。
+              好きな所は人それぞれ。
             </SectionHeading>
             <SectionLead>
-              対面派も、オンライン専も、マイペース派も。活発な場所だからこそ、関わり方は自由。
+              対面もオンラインも活発なので、全部追う必要はありません。対面だけ来る人、Discordの雑談だけ覗く人など、各自のペースで参加しています。
             </SectionLead>
           </div>
           <ActivityTable />
@@ -144,12 +143,10 @@ export function StatsPage() {
           <div className="grid items-end gap-6 lg:grid-cols-2 lg:gap-20">
             <div className="flex flex-col gap-3.5">
               <SectionNumber num="03">所属学部</SectionNumber>
-              <SectionHeading>
-                理系が多め。でも、入り口は「知りたい」「話したい」でいい。
-              </SectionHeading>
+              <SectionHeading>理工・社情が多め。文系のメンバーもいます。</SectionHeading>
             </div>
             <SectionLead>
-              理工・社情が中心ですが、文系も在籍中。作るだけでなく、知る・話すだけの参加も歓迎です。
+              理工学部と社会情報学部が中心ですが、青山キャンパスの文系学生も在籍しています。作品づくりに限らず、話を聞いたり知識を広げたりする参加も大歓迎です。
             </SectionLead>
           </div>
           <FacultyChart />
@@ -164,13 +161,9 @@ export function StatsPage() {
         <div className="mx-auto grid max-w-6xl items-start gap-12 lg:grid-cols-2 lg:gap-20">
           <div className="flex flex-col gap-3.5">
             <SectionNumber num="04">学年</SectionNumber>
-            <SectionHeading>
-              主役は1・2年生。
-              <br />
-              入った瞬間から、ど真ん中。
-            </SectionHeading>
+            <SectionHeading>1・2年生が多めで、わりとフラット。</SectionHeading>
             <SectionLead>
-              メンバーの約6割が1・2年生。入ってすぐでも発言しやすく、同世代の仲間と一緒にゼロから挑戦できる環境です。
+              メンバーの過半数が1・2年生です。入ってすぐでも発言しやすく、同世代の仲間と一緒に始めやすい雰囲気です。
             </SectionLead>
           </div>
           <GradeChart />
