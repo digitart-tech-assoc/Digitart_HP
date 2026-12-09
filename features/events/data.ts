@@ -44,7 +44,6 @@ export const FLOW_STEPS = [
     heading: "成長を実感して、次の1年へ。",
     image: "/images/events/lt.jpg",
     imageAlt: "LT会の様子",
-    link: { href: "/join", label: "入会案内を見る" },
   },
 ] as const;
 

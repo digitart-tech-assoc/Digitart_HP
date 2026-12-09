@@ -222,16 +222,18 @@ export function EventsPage() {
                       </li>
                     ))}
                   </ul>
-                  <Link
-                    href={step.link.href}
-                    className="group inline-flex min-h-11 items-center gap-2 self-start text-[15px] font-bold text-brand-800 hover:text-brand-900"
-                  >
-                    {step.link.label}
-                    <ArrowRight
-                      aria-hidden="true"
-                      className="size-4 transition-transform group-hover:translate-x-1"
-                    />
-                  </Link>
+                  {"link" in step && (
+                    <Link
+                      href={step.link.href}
+                      className="group inline-flex min-h-11 items-center gap-2 self-start text-[15px] font-bold text-brand-800 hover:text-brand-900"
+                    >
+                      {step.link.label}
+                      <ArrowRight
+                        aria-hidden="true"
+                        className="size-4 transition-transform group-hover:translate-x-1"
+                      />
+                    </Link>
+                  )}
                 </div>
               </li>
             ))}
