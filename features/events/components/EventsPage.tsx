@@ -69,8 +69,12 @@ export function EventsPage() {
           <div className="grid items-center gap-10 pt-8 md:pt-14 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:gap-16">
             <div className="flex flex-col gap-6 md:gap-7">
               <SectionLabel>Events　年間行事</SectionLabel>
-              <h1 className="text-[1.875rem] leading-[1.45] font-bold text-slate-900 motion-safe:animate-rise md:text-[2.75rem]">
-                仲間と学び、つくり、見せ合う。できることが広がる。
+              <h1 className="text-[1.625rem] leading-[1.45] font-bold text-slate-900 motion-safe:animate-rise sm:text-[1.875rem] md:text-[2.75rem]">
+                ひとりで悩むより
+                <br />
+                {/* 幅 390px 以上の画面では2行に収まる大きさにする。それより狭い画面では、語の途中ではなく「みんなで」の後で折り返す */}
+                <span className="inline-block">みんなで</span>
+                <span className="inline-block">盛り上がる1年を。</span>
               </h1>
               <p className="text-[15px] leading-[1.9] text-slate-600 md:text-[17px] md:leading-[1.95]">
                 4月に基礎を学び、夏に最初の作品をつくり、秋の学園祭で展示する。Digitart
@@ -137,7 +141,7 @@ export function EventsPage() {
         <div className="mx-auto flex max-w-6xl flex-col gap-7 md:gap-12">
           <div className="flex flex-col gap-2.5 md:gap-3.5">
             <SectionNumber num="01">注目の3行事</SectionNumber>
-            <SectionHeading>1年でいちばん盛り上がる、3つのイベント。</SectionHeading>
+            <SectionHeading>いちばん盛り上がる3つの年間イベント</SectionHeading>
           </div>
           <div className="grid gap-10 md:grid-cols-3 md:gap-8 lg:gap-10">
             {FEATURED_EVENTS.map((event) => (
@@ -163,7 +167,7 @@ export function EventsPage() {
         <div className="mx-auto flex max-w-6xl flex-col gap-6 md:gap-8">
           <div className="flex flex-col gap-2.5 md:gap-3.5">
             <SectionNumber num="02">1年の流れ</SectionNumber>
-            <SectionHeading>学ぶ、つくる、見せる、ふり返る。</SectionHeading>
+            <SectionHeading>学ぶ・つくる・見せる・ふり返る</SectionHeading>
             <SectionLead>
               最初の4つの行事は、新入生のためのものです。未経験からでも、夏には自分の作品ができあがります。
             </SectionLead>
