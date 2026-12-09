@@ -117,22 +117,10 @@ body {
 /*
  * 活動データ（/about/data）のアニメーション。features/stats/components/PlayOnView.tsx が、
  * まだ見えていない要素を data-play="pending" にし、画面に十分入ったら "played" にして 1 回だけ再生する。
- * data-play が付かない（JS がない・視差効果を減らす設定・最初から見えている）ときは、完成した表示のまま
+ * data-play が付かない（JS がない・視差効果を減らす設定・最初から見えている）ときは、完成した表示のまま。
+ * セクション全体を隠してフェードインさせることはしない（画面の下側が空白のまま遅れて表示され、読み込みが遅いように見えるため）
  */
 @media (prefers-reduced-motion: no-preference) {
-  /* 枠自身、または中の要素を下からフェードインする */
-  [data-play="pending"].play-fade,
-  [data-play="pending"] .play-fade {
-    opacity: 0;
-    translate: 0 2rem;
-  }
-  [data-play="played"].play-fade,
-  [data-play="played"] .play-fade {
-    transition:
-      opacity 0.7s ease-out,
-      translate 0.7s ease-out;
-  }
-
   /* 縦の棒グラフの棒を下から伸ばす（棒には origin-bottom を付ける） */
   [data-play="pending"] .play-grow {
     scale: 1 0;

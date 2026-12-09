@@ -3,7 +3,6 @@ import Link from "next/link";
 import { JoinUsSection } from "@/components/sections/JoinUsSection";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { AnimatedNumber } from "@/features/stats/components/AnimatedNumber";
-import { PlayOnView } from "@/features/stats/components/PlayOnView";
 import {
   ActivityTable,
   FacultyChart,
@@ -66,7 +65,7 @@ export function StatsPage() {
           </div>
 
           {/* Digitart の1週間 */}
-          <PlayOnView className="play-fade flex flex-col gap-8 pt-6 pb-10 md:gap-10">
+          <div className="flex flex-col gap-8 pt-6 pb-10 md:gap-10">
             <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
               <div className="flex flex-col gap-4">
                 <h2 className="text-[15px] font-bold text-gray-600">Digitart の1週間</h2>
@@ -98,13 +97,13 @@ export function StatsPage() {
                 </div>
               ))}
             </dl>
-          </PlayOnView>
+          </div>
         </div>
       </section>
 
       {/* 01 メンバー数 */}
       <section className="px-6 py-20 md:py-30">
-        <PlayOnView className="play-fade mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-2 lg:gap-20">
+        <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-2 lg:gap-20">
           <div className="flex flex-col gap-3.5">
             <SectionNumber num="01">メンバー数</SectionNumber>
             <SectionHeading>
@@ -119,12 +118,12 @@ export function StatsPage() {
             </SectionLead>
           </div>
           <MemberGrowthChart />
-        </PlayOnView>
+        </div>
       </section>
 
       {/* 02 活動量 */}
       <section className="bg-slate-50/60 px-6 py-20 md:py-30">
-        <PlayOnView className="play-fade mx-auto grid max-w-6xl items-start gap-12 lg:grid-cols-2 lg:gap-20">
+        <div className="mx-auto grid max-w-6xl items-start gap-12 lg:grid-cols-2 lg:gap-20">
           <div className="flex flex-col gap-3.5">
             <SectionNumber num="02">活動量</SectionNumber>
             <SectionHeading>
@@ -137,12 +136,12 @@ export function StatsPage() {
             </SectionLead>
           </div>
           <ActivityTable />
-        </PlayOnView>
+        </div>
       </section>
 
       {/* 03 所属学部 */}
       <section className="px-6 py-20 md:py-30">
-        <PlayOnView className="play-fade mx-auto flex max-w-6xl flex-col gap-12">
+        <div className="mx-auto flex max-w-6xl flex-col gap-12">
           <div className="grid items-end gap-6 lg:grid-cols-2 lg:gap-20">
             <div className="flex flex-col gap-3.5">
               <SectionNumber num="03">所属学部</SectionNumber>
@@ -158,12 +157,12 @@ export function StatsPage() {
           <p className="text-sm text-gray-600">
             端数処理のため、合計は100%になりません。理工学部・社会情報学部の色は、青山学院大学公式サイト「学部ナビ」の学部カラーに合わせています。
           </p>
-        </PlayOnView>
+        </div>
       </section>
 
       {/* 04 学年 */}
       <section className="bg-slate-50/60 px-6 py-20 md:py-30">
-        <PlayOnView className="play-fade mx-auto grid max-w-6xl items-start gap-12 lg:grid-cols-2 lg:gap-20">
+        <div className="mx-auto grid max-w-6xl items-start gap-12 lg:grid-cols-2 lg:gap-20">
           <div className="flex flex-col gap-3.5">
             <SectionNumber num="04">学年</SectionNumber>
             <SectionHeading>
@@ -176,7 +175,7 @@ export function StatsPage() {
             </SectionLead>
           </div>
           <GradeChart />
-        </PlayOnView>
+        </div>
       </section>
 
       {/* 注記 */}
