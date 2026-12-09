@@ -1,149 +1,325 @@
-import { ArrowRight, ExternalLink } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 
 import { JoinUsSection } from "@/components/sections/JoinUsSection";
-import { PageHero } from "@/components/sections/PageHero";
-import { Card } from "@/components/ui/Card";
+import { ButtonLink } from "@/components/ui/Button";
 import { ImageWithFallback } from "@/components/ui/ImageWithFallback";
-import { ANNUAL_EVENTS, REGULAR_ACTIVITIES } from "@/features/events/data";
-import { countEventsByMonth, monthBgClass, monthTextClass } from "@/features/events/monthCounts";
+import { SectionLabel } from "@/components/ui/SectionLabel";
+import {
+  ANNUAL_EVENTS,
+  FEATURED_EVENTS,
+  FLOW_STEPS,
+  HERO_FACTS,
+  HERO_PHOTOS,
+  REGULAR_ACTIVITIES,
+  SCHEDULE_TERMS,
+} from "@/features/events/data";
 
-/** 月ごとのイベント数（スケジュールの月バーの色分けに使う） */
-const MONTH_COUNTS = countEventsByMonth(ANNUAL_EVENTS);
+/** PC 幅で重ねて表示する3枚の写真の位置・傾き（HERO_PHOTOS と同じ順） */
+const HERO_PHOTO_LAYOUT = [
+  { frame: "top-0 right-0 w-[78%] rotate-2", image: "h-75" },
+  { frame: "bottom-0 left-0 w-[58%] -rotate-3", image: "h-58" },
+  { frame: "right-[4%] bottom-6 w-[38%] rotate-3", image: "h-42" },
+];
 
-/** 年度の並び順（4月始まり） */
-const FISCAL_MONTHS = [4, 5, 6, 7, 8, 9, 10, 11, 12, 1, 2, 3];
+/** 各セクションの見出しの上の「01 ／ 注目の3行事」。番号だけを等幅にする（日本語に font-mono は使わない） */
+function SectionNumber({ num, children }: { num?: string; children: React.ReactNode }) {
+  return (
+    <p className="text-[13px] text-brand-700">
+      {num && <span className="font-mono">{num} ／ </span>}
+      {children}
+    </p>
+  );
+}
+
+function SectionHeading({ children }: { children: React.ReactNode }) {
+  return (
+    <h2 className="text-2xl leading-normal font-bold text-slate-900 md:text-4xl">{children}</h2>
+  );
+}
+
+function SectionLead({ children }: { children: React.ReactNode }) {
+  return <p className="text-sm leading-[1.9] text-slate-600 md:text-[15px]">{children}</p>;
+}
 
 export function EventsPage() {
   return (
-    <div className="bg-white">
-      <PageHero
-        title="年間行事"
-        subtitle="一年を通して実施されるイベントをご紹介"
-        backHref="/about"
-      />
+    <div className="bg-white pt-20 [word-break:auto-phrase]">
+      {/* Hero */}
+      <section className="px-6 pt-6 pb-14 md:pt-10 lg:pb-24">
+        <div className="mx-auto max-w-6xl">
+          <nav aria-label="パンくずリスト" className="text-[13px] text-gray-500">
+            <ol className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <li>
+                <Link href="/" className="hover:text-brand-700">
+                  ホーム
+                </Link>
+              </li>
+              <li aria-hidden="true">/</li>
+              <li>
+                <Link href="/about" className="hover:text-brand-700">
+                  Digitart について
+                </Link>
+              </li>
+              <li aria-hidden="true">/</li>
+              <li aria-current="page">年間行事</li>
+            </ol>
+          </nav>
 
-      {/* Intro */}
-      <section className="px-6 py-20">
-        <div className="mx-auto max-w-4xl text-center">
-          <p className="reveal text-lg leading-relaxed text-gray-600">
-            Digitartでは年間を通じてさまざまなイベントを開催しています。
-            <br />
-            ハッカソンから学園祭出展、LT大会まで、
-            <br className="hidden md:block" />
-            テクノロジーを楽しむ機会が盛りだくさんです。
-          </p>
+          <div className="grid items-center gap-10 pt-8 md:pt-14 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:gap-16">
+            <div className="flex flex-col gap-6 md:gap-7">
+              <SectionLabel>Events　年間行事</SectionLabel>
+              <h1 className="text-[1.875rem] leading-[1.45] font-bold text-slate-900 motion-safe:animate-rise md:text-[2.75rem]">
+                仲間と学び、つくり、見せ合う。できることが広がる。
+              </h1>
+              <p className="text-[15px] leading-[1.9] text-slate-600 md:text-[17px] md:leading-[1.95]">
+                4月に基礎を学び、夏に最初の作品をつくり、秋の学園祭で展示する。Digitart
+                の年間行事は、この流れに沿って組まれています。
+              </p>
+
+              {/* スマホ・タブレットでは写真を1枚だけ表示する */}
+              <div className="rotate-[1.5deg] overflow-hidden rounded-2xl border-[5px] border-white shadow-lg lg:hidden">
+                <ImageWithFallback
+                  src="/images/events/sagamihara-fes.jpg"
+                  alt="学園祭出展（相模原祭）の様子"
+                  className="h-52 w-full object-cover md:h-80"
+                />
+              </div>
+
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                <ButtonLink href="/join" variant="primary" size="md">
+                  入会案内
+                </ButtonLink>
+                <ButtonLink href={FLOW_STEPS[0].link.href} variant="outline-dark" size="md">
+                  新歓の情報を見る
+                </ButtonLink>
+              </div>
+
+              <dl className="mt-2 grid grid-cols-3 gap-3 border-t border-slate-200 pt-4 sm:flex sm:gap-7 sm:border-t-0 sm:pt-0">
+                {HERO_FACTS.map((fact, i) => (
+                  <div
+                    key={fact.label}
+                    className={`flex flex-col gap-0.5 sm:gap-1 ${i < HERO_FACTS.length - 1 ? "sm:border-r sm:border-slate-200 sm:pr-7" : ""}`}
+                  >
+                    <dt className="text-xs text-slate-600 md:text-[13px]">{fact.label}</dt>
+                    <dd className="text-[1.375rem] leading-tight font-bold text-slate-900 md:text-[1.75rem]">
+                      {fact.value}
+                    </dd>
+                    <dd className="text-[11px] leading-normal text-slate-600 md:text-xs">
+                      {fact.note}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+
+            {/* PC 幅では3枚の写真を重ねて表示する */}
+            <div className="relative hidden h-130 lg:block">
+              {HERO_PHOTOS.map((photo, i) => (
+                <div
+                  key={photo.src}
+                  className={`absolute overflow-hidden rounded-2xl border-[5px] border-white shadow-xl transition-transform duration-400 hover:scale-[1.03] hover:rotate-0 ${HERO_PHOTO_LAYOUT[i].frame}`}
+                >
+                  <ImageWithFallback
+                    src={photo.src}
+                    alt={photo.alt}
+                    className={`w-full object-cover ${HERO_PHOTO_LAYOUT[i].image}`}
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* Annual Timeline Visual */}
-      <section className="px-6 py-8">
-        <div className="mx-auto max-w-6xl">
-          <div className="mb-12 flex reveal items-center gap-3">
-            <span className="h-3 w-3 rounded-full bg-brand-400" />
-            <h2 className="text-3xl font-bold text-gray-900 md:text-4xl">スケジュール</h2>
+      {/* 01 注目の3行事 */}
+      <section className="bg-slate-50/60 px-6 py-14 md:py-30">
+        <div className="mx-auto flex max-w-6xl flex-col gap-7 md:gap-12">
+          <div className="flex flex-col gap-2.5 md:gap-3.5">
+            <SectionNumber num="01">注目の3行事</SectionNumber>
+            <SectionHeading>1年でいちばん盛り上がる、3つのイベント。</SectionHeading>
+          </div>
+          <div className="grid gap-10 md:grid-cols-3 md:gap-8 lg:gap-10">
+            {FEATURED_EVENTS.map((event) => (
+              <article key={event.title} className="flex flex-col gap-3 md:gap-4.5">
+                <ImageWithFallback
+                  src={event.image}
+                  alt={`${event.title}の様子`}
+                  className="h-50 w-full rounded-2xl object-cover md:h-75 md:rounded-[20px]"
+                />
+                <p className="text-[13px] font-bold text-brand-700 md:text-sm">{event.lead}</p>
+                <h3 className="text-[1.3125rem] font-bold text-slate-900 md:text-[1.625rem]">
+                  {event.title}
+                </h3>
+                <p className="text-sm leading-[1.85] text-slate-600 md:text-[15px]">{event.desc}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 02 1年の流れ */}
+      <section className="px-6 py-14 md:py-30">
+        <div className="mx-auto flex max-w-6xl flex-col gap-6 md:gap-8">
+          <div className="flex flex-col gap-2.5 md:gap-3.5">
+            <SectionNumber num="02">1年の流れ</SectionNumber>
+            <SectionHeading>学ぶ、つくる、見せる、ふり返る。</SectionHeading>
+            <SectionLead>
+              最初の4つの行事は、新入生のためのものです。未経験からでも、夏には自分の作品ができあがります。
+            </SectionLead>
           </div>
 
-          {/* Month Bar */}
-          <div className="mb-16 hidden reveal items-center gap-1 px-4 md:flex">
-            {FISCAL_MONTHS.map((m) => {
-              const count = MONTH_COUNTS[m];
-              const barClass = monthBgClass(count);
-              const textClass = monthTextClass(count);
-              return (
-                <div key={m} className="flex-1 text-center">
-                  <div className={`mx-0.5 h-2 rounded-full ${barClass}`} />
+          <ol className="border-b border-slate-200">
+            {FLOW_STEPS.map((step, i) => (
+              <li
+                key={step.id}
+                className="grid gap-4 border-t border-slate-200 py-9 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:gap-x-10 md:gap-y-6 md:py-16 lg:grid-cols-[7.5rem_minmax(0,5fr)_minmax(0,6fr)] lg:gap-12"
+              >
+                <div className="flex items-center gap-3.5 md:col-span-2 lg:col-span-1 lg:flex-col lg:items-start lg:gap-2.5">
+                  <span className="font-mono text-xs text-brand-700 max-lg:order-2 md:text-[13px]">
+                    STEP {i + 1}
+                    <span className="block text-[13px] text-slate-600 lg:hidden">
+                      {step.period}
+                    </span>
+                  </span>
                   <span
-                    className={`mt-2 block text-xs ${textClass} ${count > 0 ? "font-semibold" : ""}`}
+                    className={`flex size-14 shrink-0 items-center justify-center rounded-full font-bold text-white lg:size-18 ${i === 0 ? "bg-brand-800" : "bg-slate-900"} ${step.label.length > 3 ? "text-xs lg:text-base" : "text-[15px] lg:text-xl"}`}
                   >
-                    {m}月
+                    {step.label}
+                  </span>
+                  <span className="hidden font-mono text-sm text-slate-600 lg:block">
+                    {step.period}
                   </span>
                 </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
 
-      {/* Event Cards */}
-      <section className="px-6 pb-20">
-        <div className="mx-auto max-w-6xl space-y-8">
-          {ANNUAL_EVENTS.map((event, i) => (
-            <div key={`${event.month}-${i}`} className="group reveal">
-              <Card padding="none" className="overflow-hidden">
-                {/* Collapsed View */}
-                <div className="flex flex-col md:flex-row">
-                  {/* Image */}
-                  <div className="relative flex-shrink-0 overflow-hidden md:w-72 lg:w-80">
-                    <ImageWithFallback
-                      src={event.image}
-                      alt={event.title}
-                      className="h-48 w-full object-cover transition-transform duration-700 group-hover:scale-105 md:h-full"
-                    />
-                    <div className="absolute top-4 left-4 rounded-xl bg-white/95 px-4 py-2 shadow-sm backdrop-blur-sm">
-                      <span className="text-2xl font-bold text-gray-900">{event.month}</span>
-                    </div>
-                  </div>
-
-                  {/* Content */}
-                  <div className="flex flex-1 flex-col justify-center p-6 md:p-8">
-                    <div className="flex items-start justify-between gap-4">
-                      <div className="flex-1">
-                        <span
-                          className={`mb-3 inline-block rounded-full px-3 py-1 text-xs font-semibold ${event.tagColor}`}
-                        >
-                          {event.season}
-                        </span>
-                        <h3 className="mb-3 text-xl font-bold text-gray-900 md:text-2xl">
-                          {event.title}
-                        </h3>
-                        <p className="text-sm text-gray-500 md:line-clamp-2">{event.desc}</p>
-                        {/* サイト内のページ（学園祭の展示案内など）は同じタブで開き、外部のレポートだけ新しいタブで開く */}
-                        {event.url?.startsWith("/") ? (
-                          <Link
-                            href={event.url}
-                            className="mt-3 inline-flex items-center gap-2 font-semibold text-brand-700 transition-colors hover:text-brand-800"
-                          >
-                            詳しく見る
-                            <ArrowRight className="h-4 w-4" />
-                          </Link>
-                        ) : event.url && event.url !== "null" ? (
-                          <a
-                            href={event.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="mt-3 inline-flex items-center gap-2 font-semibold text-brand-700 transition-colors hover:text-brand-800"
-                          >
-                            過去のレポート
-                            <ExternalLink className="h-4 w-4" />
-                          </a>
-                        ) : null}
-                      </div>
-                    </div>
-                  </div>
+                <div className="flex flex-col gap-4 md:gap-6">
+                  <h3 className="text-[1.375rem] leading-normal font-bold text-slate-900 md:text-[2rem] md:leading-[1.45]">
+                    {step.heading}
+                  </h3>
+                  <ImageWithFallback
+                    src={step.image}
+                    alt={step.imageAlt}
+                    className="h-50 w-full rounded-[14px] object-cover md:h-70 md:rounded-2xl"
+                  />
                 </div>
-              </Card>
-            </div>
-          ))}
+
+                <div className="flex flex-col gap-4">
+                  <ul className="border-b border-slate-200">
+                    {ANNUAL_EVENTS.filter((event) => event.step === step.id).map((event) => (
+                      <li
+                        key={event.title}
+                        className="flex flex-col gap-1 border-t border-slate-200 py-3.5 md:grid md:grid-cols-[5.25rem_minmax(0,1fr)] md:gap-4 md:py-4.5"
+                      >
+                        <span className="font-mono text-[13px] text-brand-800 md:text-sm">
+                          {event.month}
+                        </span>
+                        <span className="flex flex-col gap-1 md:gap-1.5">
+                          <span className="font-bold text-slate-900 md:text-lg">{event.title}</span>
+                          <span className="text-[13px] leading-[1.8] text-slate-600 md:text-sm">
+                            {event.desc}
+                          </span>
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                  <Link
+                    href={step.link.href}
+                    className="group inline-flex min-h-11 items-center gap-2 self-start text-[15px] font-bold text-brand-800 hover:text-brand-900"
+                  >
+                    {step.link.label}
+                    <ArrowRight
+                      aria-hidden="true"
+                      className="size-4 transition-transform group-hover:translate-x-1"
+                    />
+                  </Link>
+                </div>
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
 
-      {/* Regular Activities */}
-      <section className="bg-brand-50/60 px-6 py-20">
-        <div className="mx-auto max-w-5xl">
-          <div className="mb-12 reveal text-center">
-            <h2 className="mb-4 text-3xl font-bold text-gray-900 md:text-4xl">定例活動</h2>
-            <p className="text-gray-600">イベント以外にも、日常的に活動しています。</p>
+      {/* 03 時期の一覧 */}
+      <section className="bg-slate-50/60 px-6 py-14 md:py-30">
+        <div className="mx-auto flex max-w-6xl flex-col gap-6 md:gap-8">
+          <div className="flex flex-col gap-2.5 md:gap-3.5">
+            <SectionNumber num="03">時期の一覧</SectionNumber>
+            <SectionHeading>年間スケジュール</SectionHeading>
+            <SectionLead>時期は例年の目安です。</SectionLead>
+          </div>
+          <div className="grid items-start gap-5 md:grid-cols-2 md:gap-6 lg:grid-cols-4">
+            {SCHEDULE_TERMS.map((term) => (
+              <div key={term.id}>
+                <h3
+                  className={`rounded-lg px-3 py-2 text-[13px] font-bold text-slate-900 md:rounded-[10px] md:px-3.5 md:py-2.5 md:text-sm ${term.className}`}
+                >
+                  {term.label}
+                  <span className="ml-2 font-mono text-xs font-normal text-slate-600">
+                    {term.months}
+                  </span>
+                </h3>
+                <ul>
+                  {ANNUAL_EVENTS.filter((event) => event.term === term.id).map((event) => (
+                    <li
+                      key={event.title}
+                      className="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-3 border-b border-slate-200 px-1 py-3 md:flex md:flex-col md:gap-0.5 md:py-3.5"
+                    >
+                      <span className="font-mono text-[13px] text-brand-800">{event.month}</span>
+                      <span className="text-[15px] leading-normal font-bold text-slate-900">
+                        {event.title}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 定例活動 */}
+      <section className="px-6 py-14 md:py-30">
+        <div className="mx-auto flex max-w-6xl flex-col gap-5 md:gap-8">
+          <div className="grid items-center gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
+            <div className="flex flex-col gap-2.5 md:gap-3.5">
+              <SectionNumber>
+                <span className="font-mono">Regular</span>
+              </SectionNumber>
+              <SectionHeading>
+                行事のない日も、
+                <br />
+                週2回の対面とDiscordで。
+              </SectionHeading>
+            </div>
+            <dl className="grid gap-3 md:grid-cols-3 md:gap-4">
+              {REGULAR_ACTIVITIES.map((act) => (
+                <div
+                  key={act.label}
+                  className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-5 py-4.5 md:flex-col md:items-start md:justify-start md:gap-1.5 md:rounded-[20px] md:px-7 md:py-6"
+                >
+                  <dt className="text-[13px] text-slate-600 md:text-sm">{act.label}</dt>
+                  <dd className="text-right font-bold text-slate-900 md:text-left md:text-2xl">
+                    {act.value}
+                    <span className="block text-xs font-normal text-slate-600 md:mt-1.5 md:text-sm">
+                      {act.note}
+                    </span>
+                  </dd>
+                </div>
+              ))}
+            </dl>
           </div>
 
-          <div className="grid gap-6 md:grid-cols-3">
-            {REGULAR_ACTIVITIES.map((act) => (
-              <Card key={act.label} className="reveal text-center">
-                <act.icon className="mx-auto mb-4 h-10 w-10 text-brand-700" />
-                <h4 className="mb-2 text-lg font-bold text-gray-900">{act.label}</h4>
-                <p className="text-sm text-gray-500">{act.detail}</p>
-              </Card>
-            ))}
+          <div className="flex flex-col gap-2.5 rounded-[18px] bg-slate-900 p-6 text-white md:gap-2 md:rounded-[20px] md:px-9 md:py-8">
+            <p className="text-xs font-bold tracking-[0.2em] text-brand-300 md:text-[13px]">
+              AOYAMA CAMPUS
+            </p>
+            <h3 className="text-[1.1875rem] font-bold md:text-[1.375rem]">
+              青山キャンパスの学生へ
+            </h3>
+            <p className="text-sm leading-[1.85] text-slate-300 md:text-[15px]">
+              青山キャンパスでの定例活動を準備しています。それまでは、Discord
+              とオンラインの行事（夏季輪講など）から参加できます。青山祭にも毎年出展しています。
+            </p>
           </div>
         </div>
       </section>
