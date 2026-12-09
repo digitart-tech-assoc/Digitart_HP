@@ -29,7 +29,7 @@ export function AboutPage() {
           <div className="grid items-center gap-12 pt-8 md:grid-cols-2 md:pt-14">
             <div className="flex flex-col gap-7">
               <SectionLabel>About us</SectionLabel>
-              <h1 className="animate-rise text-4xl leading-[1.4] font-bold tracking-wide text-slate-900 md:text-5xl lg:text-6xl lg:leading-[1.35]">
+              <h1 className="text-4xl leading-[1.4] font-bold tracking-wide text-slate-900 motion-safe:animate-rise md:text-5xl lg:text-6xl lg:leading-[1.35]">
                 「好き」を、
                 <br />
                 技術で
