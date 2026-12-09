@@ -115,33 +115,6 @@ body {
 }
 
 /*
- * 活動データ（/about/data）のアニメーション。features/stats/components/PlayOnView.tsx が、
- * まだ見えていない要素を data-play="pending" にし、画面に十分入ったら "played" にして 1 回だけ再生する。
- * data-play が付かない（JS がない・視差効果を減らす設定・最初から見えている）ときは、完成した表示のまま。
- * セクション全体を隠してフェードインさせることはしない（画面の下側が空白のまま遅れて表示され、読み込みが遅いように見えるため）
- */
-@media (prefers-reduced-motion: no-preference) {
-  /* 縦の棒グラフの棒を下から伸ばす（棒には origin-bottom を付ける） */
-  [data-play="pending"] .play-grow {
-    scale: 1 0;
-  }
-  [data-play="played"] .play-grow {
-    transition: scale 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.15s;
-  }
-
-  /* イラストを少し下からふわっと出す。順番に出すときは transition-delay をずらす */
-  [data-play="pending"] .play-pop {
-    opacity: 0;
-    translate: 0 0.75rem;
-  }
-  [data-play="played"] .play-pop {
-    transition:
-      opacity 0.5s ease-out,
-      translate 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
-  }
-}
-
-/*
  * About ページのヒーローのイラスト（features/about/components/AboutHeroIllustration.tsx）。
  * 要素ごとに周期を変えて使うため、@theme の --animate-* ではなく、animate-[about-float_6s_...] のように指定する
  */
