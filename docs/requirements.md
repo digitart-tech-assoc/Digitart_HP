@@ -416,6 +416,8 @@ npm run test:e2e
 - ニュース投稿画面は画像をBase64としてServer Actionへ渡すため、画像サイズ・リクエストサイズの上限に注意する
 - `app/api` に公開APIはないため、外部からのイベント取得や会員情報更新が必要になった場合はAPI設計を別途定義する
 - 統計値は `features/stats/data.ts` の定数であり、更新日時と集計根拠を合わせて更新する必要がある
+- `/about` の団体概要のメンバー数（と基準の年月）・定例活動は、`features/stats/data.ts`・`features/events/data.ts` と同じ値を `features/about/data.ts` にも書いている（機能をまたぐ import ができないため）。どちらかを更新するときはそろえる。複数の機能で使う値を `lib/constants.ts` に移して共有することを検討する
+- 画面に表示するパンくずリストは `/about` にだけあり、表記（「ホーム / Digitart について」）も構造化データ（`NAV_LINKS` から作る「Home / About」）と違う。表記をそろえるか、About 配下のページにも付けるかは今後検討する
 
 ## 13. 変更時チェックリスト
 
