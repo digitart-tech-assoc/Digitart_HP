@@ -282,7 +282,8 @@ export function EventsPage() {
       {/* 定例活動 */}
       <section className="px-6 py-14 md:py-30">
         <div className="mx-auto flex max-w-6xl flex-col gap-5 md:gap-8">
-          <div className="grid items-center gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
+          {/* 見出しの横にカードを並べると、カードが狭くなり「相模原キャンパス F棟」が枠からはみ出すため、見出しの下に並べる */}
+          <div className="flex flex-col gap-5 md:gap-8">
             <div className="flex flex-col gap-2.5 md:gap-3.5">
               <SectionNumber>
                 <span className="font-mono">Regular</span>
@@ -300,7 +301,7 @@ export function EventsPage() {
                   className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-5 py-4.5 md:flex-col md:items-start md:justify-start md:gap-1.5 md:rounded-[20px] md:px-7 md:py-6"
                 >
                   <dt className="text-[13px] text-slate-600 md:text-sm">{act.label}</dt>
-                  <dd className="text-right font-bold text-slate-900 md:text-left md:text-2xl">
+                  <dd className="text-right font-bold text-slate-900 md:text-left md:text-xl lg:text-2xl">
                     {act.value}
                     <span className="block text-xs font-normal text-slate-600 md:mt-1.5 md:text-sm">
                       {act.note}
