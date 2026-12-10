@@ -86,7 +86,7 @@ export const WORKS: Work[] = [
   },
   {
     title: "引き放て！スライムディフェンス！",
-    desc: "スライムが弓とスキルを駆使して、迫りくる敵を迎え撃つタワーディフェンス。",
+    desc: "弓とスキルを使って、スライムが敵を食い止めるタワーディフェンスゲーム。",
     kind: "game",
     url: "https://unityroom.com/games/slimedefence",
     image: "/images/works/slime-defence.png",
