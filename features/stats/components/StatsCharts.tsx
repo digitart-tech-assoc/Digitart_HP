@@ -1,5 +1,5 @@
 import { formatPace, semiDonutPaths } from "@/features/stats/chart";
-import { ACTIVITY_ROWS, FACULTIES, GRADES, MEMBER_GROWTH } from "@/features/stats/data";
+import { ACTIVITY_ROWS, FACULTIES, GRADES, MEMBER_GROWTH, noteRef } from "@/features/stats/data";
 
 /** 棒グラフの最も長い棒の、グラフの高さに対する割合（%）。上に数値を置く余白を残す */
 const MAX_BAR_HEIGHT = 80;
@@ -40,7 +40,10 @@ export function MemberGrowthChart() {
       </div>
       <div className="grid grid-cols-2 gap-10 px-6 text-center text-sm md:gap-14 md:px-10">
         <p className="text-gray-600">{founded.label}</p>
-        <p className="font-bold text-slate-900">{current.label}</p>
+        <p className="font-bold text-slate-900">
+          {current.label}
+          <span className="font-normal text-gray-600">{noteRef("members")}</span>
+        </p>
       </div>
     </div>
   );
