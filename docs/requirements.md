@@ -48,7 +48,7 @@
 | `/about/events` | 年間行事 | 年間行事、定例活動、活動場所、月別イベント状況 |
 | `/about/works` | 作品紹介 | メンバー制作のゲーム・Webアプリ・作品紹介、技術スタック、外部リンク |
 | `/about/history` | 団体のあゆみ | 2019年の設立から現在までの沿革タイムライン |
-| `/about/data` | 活動データ | メンバー数、創立年数、活動回数、イベント数、Discord関連の統計、内訳グラフ |
+| `/about/data` | 活動データ | 1週間の過ごし方と主な数値、メンバー数の推移、活動量（年間の実績とペース）、所属学部・学年の構成グラフ、注記 |
 | `/about/supporter` | 幹部紹介 | 第7期役員のプロフィール、役職、所属、コメント、FAQ |
 | `/news` | お知らせ | ニュース一覧、カテゴリ切替、記事作成画面への導線 |
 | `/news/[slug]` | （記事タイトル） | Markdown記事の本文、日付、著者、コード、数式、画像、関連記事導線 |
@@ -98,7 +98,11 @@
 - 5つの案内セクションからEvents、Works、History、Data、Supporterへ遷移できる
 - イラストのアニメーションは、視差効果を減らす設定のときは止める
 - スクロールに合わせてCSSのフェード・スライド演出を行う（JSがなくても、未対応のブラウザでも本文は表示される）
-- 活動データ（`/about/data`）の数値は、画面に入る直前に0からカウントアップする。初期HTMLとカウントアップが始まるまでは実際の値を表示し、JSがない環境と視差効果を減らす設定ではカウントアップしない
+- 活動データ（`/about/data`）の上部の3つの数値（対面活動の回数・Discord の発言数・通話参加時間）は、カウントアップせずにそのまま表示する（カウントアップは、DevTools を開いた状態などでスクロールが固まる原因になっていたため外した）
+- 活動データの上部には About と同じ形式のパンくずリスト（ホーム / Digitart について / 活動データ）を表示し、その下に曜日ごとの過ごし方（月・木は対面、ほかの日は Discord）を並べる。スマホでは1行に1曜日、md 以上では7列にする
+- 活動データの活動量の表のペース（週・月・1日あたり）は、年間の実績を52週・12か月・365日で割って計算する（`features/stats/chart.ts`）。年度途中の値（通話参加時間）はペースを出さない
+- 活動データのグラフ（メンバー数・学部・学年）は、データ（`features/stats/data.ts`）から棒の高さや円弧を計算して描く。所属学部は理工学部（情報テクノロジー学科を含む）・社会情報学部・相模原キャンパスの他学部・青山キャンパスの学部の4区分で表示し、理工学部・社会情報学部の色は大学公式サイトの学部カラーに合わせる（`app/globals.css` の `--color-faculty-*`）
+- 活動データには、ほかのページのようなスクロールに合わせたアニメーション（セクションのフェードイン・棒グラフの伸び・吹き出し・数値のカウントアップ）を付けない。DevTools を開いた状態などでスクロールが固まる現象があり、原因を切り分けるために外した
 
 ### 4.3 イベント
 
@@ -220,7 +224,7 @@ image: "/images/articles/2026-09-23/example.png"
 | Language | TypeScript |
 | Styling | Tailwind CSS 4 / PostCSS |
 | Font | Geist・Geist Mono（欧文）、Noto Sans JP（和文）。`next/font/google` で読み込み、ビルド時に取得してサイトから配信する |
-| Animation | CSS（scroll-driven animations・`@starting-style`）、Motion（数値のカウントアップ） |
+| Animation | CSS（scroll-driven animations・`@starting-style`・transition）。`motion` は依存に残っているが、現在はどこからも使っていない（削除は別途判断する） |
 | Icons | lucide-react |
 | Markdown | gray-matter、react-markdown、remark-gfm、rehype-raw、rehype-sanitize |
 | 数式 | remark-math、rehype-katex |
@@ -417,9 +421,10 @@ npm run test:e2e
 - `lib/adminSession.ts` のコメントは、Edge Runtimeで動かすためにWeb Cryptoを使うと説明しているが、Workersへの移行後は管理画面もNode.js互換の環境で動く（Web CryptoはNode.jsでも使えるので動作に影響はない）
 - ニュース投稿画面は画像をBase64としてServer Actionへ渡すため、画像サイズ・リクエストサイズの上限に注意する
 - `app/api` に公開APIはないため、外部からのイベント取得や会員情報更新が必要になった場合はAPI設計を別途定義する
-- 統計値は `features/stats/data.ts` の定数であり、更新日時と集計根拠を合わせて更新する必要がある
+- 統計値は `features/stats/data.ts` の定数であり、更新日時と集計根拠（ページ末尾の注記 `STATS_NOTES`）を合わせて更新する必要がある。見出し・リード文の「過半数が1・2年生」「理工・社情が多め」「100人を超える」などの文言は数値から作っていないため、構成比やメンバー数が大きく変わったときは文言も見直す
+- 活動データの注記には、メンバー数・活動回数の集計の定義（例：どこまでをメンバーと数えるか）を書いていない。定義を決めたら注記に追記する
 - `/about` の団体概要のメンバー数（と基準の年月）・定例活動は、`features/stats/data.ts`・`features/events/data.ts` と同じ値を `features/about/data.ts` にも書いている（機能をまたぐ import ができないため）。どちらかを更新するときはそろえる。複数の機能で使う値を `lib/constants.ts` に移して共有することを検討する
-- 画面に表示するパンくずリストは `/about` にだけあり、表記（「ホーム / Digitart について」）も構造化データ（`NAV_LINKS` から作る「Home / About」）と違う。表記をそろえるか、About 配下のページにも付けるかは今後検討する
+- 画面に表示するパンくずリストは `/about` と `/about/data` にだけあり、表記（「ホーム / Digitart について」）も構造化データ（`NAV_LINKS` から作る「Home / About」）と違う。表記をそろえるか、About 配下のページにも付けるかは今後検討する
 
 ## 13. 変更時チェックリスト
 
