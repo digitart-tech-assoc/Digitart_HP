@@ -32,6 +32,7 @@ export const WORKS: Work[] = [
     kind: "game",
     url: "https://unityroom.com/games/chocomint_yorimo_anata",
     image: "/images/works/choco-mint.png",
+    creator: "くしらっちょ・みみすけ・ばんえつ",
     pickup: {
       tag: "気軽に遊ぶ",
       desc: "好きなものを「矛盾なく」発表するゲーム。ブラウザですぐに遊べます。",
@@ -90,6 +91,7 @@ export const WORKS: Work[] = [
     kind: "game",
     url: "https://unityroom.com/games/slimedefence",
     image: "/images/works/slime-defence.png",
+    creator: "針ナシフグフグ・ばんえつ",
   },
   {
     title: "AirCursor",
@@ -114,20 +116,12 @@ export const WORKS: Work[] = [
     festival2026: true,
   },
   {
-    title: "推し活を助ける推し管理アプリ",
-    desc: "推しの情報を登録・管理できるWebアプリ。デザインの切り替えも楽しめます。",
-    kind: "web",
-    url: "https://vtuber-frontend-wfae.onrender.com/",
-    image: "/images/sagamihara-fes/2026/works/oshi-kanri-app.png",
-    creator: "なつ",
-    festival2026: true,
-  },
-  {
     title: "AI-VOICEVOX",
     desc: "生成AI同士を討論させたり、質問したりできるWebアプリ。",
     kind: "web",
     url: "https://ai-voicevox.vercel.app/",
     image: "/images/works/ai-voicevox.png",
+    creator: "こんにゃく",
   },
 ];
 
