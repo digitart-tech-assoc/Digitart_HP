@@ -17,6 +17,7 @@ describe("formatPace", () => {
 describe("describePace", () => {
   it("換算式を桁区切り付きで表す", () => {
     expect(describePace(54, "week", "回")).toBe("54回÷52週");
+    expect(describePace(11, "month", "件")).toBe("11件÷12か月");
     expect(describePace(41200, "day", "件")).toBe("41,200件÷365日");
   });
 });

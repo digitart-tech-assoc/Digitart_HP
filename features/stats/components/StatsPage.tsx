@@ -9,7 +9,14 @@ import {
   MemberGrowthChart,
 } from "@/features/stats/components/StatsCharts";
 import { WeekSchedule } from "@/features/stats/components/WeekSchedule";
-import { HIGHLIGHT_STATS, MEMBER_GROWTH, STATS_NOTES } from "@/features/stats/data";
+import {
+  FACULTIES,
+  GRADES,
+  HIGHLIGHT_STATS,
+  MEMBER_GROWTH,
+  STATS_NOTES,
+  noteRef,
+} from "@/features/stats/data";
 
 /** 各セクションの見出しの上の「01 ／ メンバー数」。番号だけを等幅にする（日本語に font-mono は使わない） */
 function SectionNumber({ num, children }: { num: string; children: React.ReactNode }) {
@@ -69,13 +76,13 @@ export function StatsPage() {
               <div className="flex flex-col gap-4">
                 <h2 className="text-[15px] font-bold text-gray-600">Digitart の1週間</h2>
                 <p className="text-[1.75rem] leading-[1.45] font-bold text-slate-900 md:text-[2.75rem]">
-                  週2回はリアルで。
+                  週2回の対面と、
                   <br />
-                  あとの時間は、だいたいDiscord。
+                  あとの時間はDiscordで。
                 </p>
               </div>
               <p className="max-w-sm text-[15px] leading-[1.9] text-slate-700">
-                対面で顔を合わせる日も、そうじゃない日も。空きコマの雑談から深夜や休日のゲームまで。日常の延長にコミュニティがあります。
+                活動は週2回の対面がベース。それ以外の時間も、空きコマの雑談から夜や休日のゲームまで、Discordはだいたい誰かが動いています。
               </p>
             </div>
 
@@ -106,14 +113,13 @@ export function StatsPage() {
           <div className="flex flex-col gap-3.5">
             <SectionNumber num="01">メンバー数</SectionNumber>
             <SectionHeading>
-              たった{MEMBER_GROWTH.founded.count}人から、
+              たった{MEMBER_GROWTH.founded.count}人から始まった
               <br />
-              {MEMBER_GROWTH.current.count}人のコミュニティへ。
+              {MEMBER_GROWTH.current.count}人のコミュニティ
             </SectionHeading>
             <SectionLead>
-              設立時はわずか{MEMBER_GROWTH.founded.count}
-              人だった小さな集まりが、今では{MEMBER_GROWTH.current.count}
-              人のコミュニティに。同じ興味を持つ仲間が、年々増え続けています。
+              設立当初は{MEMBER_GROWTH.founded.count}
+              人だけの小さな集まりでした。少しずつ仲間が増えて、今では100人を超える規模になっています。
             </SectionLead>
           </div>
           <MemberGrowthChart />
@@ -128,10 +134,10 @@ export function StatsPage() {
             <SectionHeading>
               全部追わなくていい。
               <br />
-              好きな場所だけ、つまみ食い。
+              好きな所は人それぞれ。
             </SectionHeading>
             <SectionLead>
-              対面派も、オンライン専も、マイペース派も。活発な場所だからこそ、関わり方は自由。
+              対面もオンラインも活発なので、全部追う必要はありません。対面だけ来る人、Discordの雑談だけ覗く人など、各自のペースで参加しています。
             </SectionLead>
           </div>
           <ActivityTable />
@@ -144,17 +150,16 @@ export function StatsPage() {
           <div className="grid items-end gap-6 lg:grid-cols-2 lg:gap-20">
             <div className="flex flex-col gap-3.5">
               <SectionNumber num="03">所属学部</SectionNumber>
-              <SectionHeading>
-                理系が多め。でも、入り口は「知りたい」「話したい」でいい。
-              </SectionHeading>
+              <SectionHeading>理工・社情が多め。文系のメンバーもいます。</SectionHeading>
             </div>
             <SectionLead>
-              理工・社情が中心ですが、文系も在籍中。作るだけでなく、知る・話すだけの参加も歓迎です。
+              理工学部と社会情報学部が中心ですが、青山キャンパスの文系学生も在籍しています。作品づくりに限らず、話を聞いたり知識を広げたりする参加も大歓迎です。
             </SectionLead>
           </div>
           <FacultyChart />
           <p className="text-sm text-gray-600">
-            端数処理のため、合計は100%になりません。理工学部・社会情報学部の色は、青山学院大学公式サイト「学部ナビ」の学部カラーに合わせています。
+            {FACULTIES.asOf}時点の構成比{noteRef("composition")}
+            。理工学部・社会情報学部の色は、青山学院大学公式サイト「学部ナビ」の学部カラーに合わせています。
           </p>
         </div>
       </section>
@@ -165,24 +170,29 @@ export function StatsPage() {
           <div className="flex flex-col gap-3.5">
             <SectionNumber num="04">学年</SectionNumber>
             <SectionHeading>
-              主役は1・2年生。
+              1・2年生が中心。
               <br />
-              入った瞬間から、ど真ん中。
+              先輩とゆるく繋がれる。
             </SectionHeading>
             <SectionLead>
-              メンバーの約6割が1・2年生。入ってすぐでも発言しやすく、同世代の仲間と一緒にゼロから挑戦できる環境です。
+              メンバーの過半数が1・2年生です。入ってすぐでも発言しやすく、同世代の仲間と一緒に始めやすい雰囲気です。
             </SectionLead>
           </div>
-          <GradeChart />
+          <div className="flex flex-col gap-4">
+            <GradeChart />
+            <p className="text-right text-[13px] text-gray-600">
+              {GRADES.asOf}時点{noteRef("composition")}
+            </p>
+          </div>
         </div>
       </section>
 
       {/* 注記 */}
       <section className="px-6 pt-16 pb-24 md:pb-30">
         <ol className="mx-auto flex max-w-6xl flex-col gap-1.5 text-[13px] leading-[1.8] text-gray-600">
-          {STATS_NOTES.map((note, i) => (
-            <li key={note}>
-              注{i + 1}　{note}
+          {STATS_NOTES.map((note) => (
+            <li key={note.key}>
+              注{note.number}　{note.text}
             </li>
           ))}
         </ol>

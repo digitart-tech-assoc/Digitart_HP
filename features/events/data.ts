@@ -1,125 +1,188 @@
-import { CalendarDays, Laptop, MapPin } from "lucide-react";
+/** 時期の一覧（年間スケジュール）の区切り。年度の順（4月始まり）に並べる */
+export const SCHEDULE_TERMS = [
+  { id: "first", label: "前期", months: "4–7月", className: "bg-brand-100" },
+  { id: "summer", label: "夏休み", months: "8–9月", className: "bg-amber-100" },
+  { id: "second", label: "後期", months: "10–1月", className: "bg-sky-100" },
+  { id: "spring", label: "春休み", months: "2–3月", className: "bg-slate-100" },
+] as const;
 
-/** 年間行事 */
-export const ANNUAL_EVENTS = [
+/** 「1年の流れ」の4つの段階 */
+export const FLOW_STEPS = [
   {
-    month: "4月",
-    season: "1st Semester",
-    title: "新歓イベント",
-    desc: "新入生を歓迎し、Digitartの活動内容を紹介する最初のイベント。ゲーム大会や交流会を通じて、同級生や先輩メンバーと仲良くなれる機会です。",
-    image: "/images/events/welcome-event.jpg",
-    tagColor: "bg-brand-100 text-brand-700",
-    url: null,
+    id: "learn",
+    label: "学ぶ",
+    period: "4–5月",
+    heading: "まずは楽しむところから",
+    image: "/images/events/welcome-lecture.jpg",
+    imageAlt: "新入生向け講座の様子",
+    // 新歓の予定は年度ごとにお知らせで告知する。新しい年度の告知を出したらリンク先を差し替える
+    link: { href: "/news/2026-03-26-welcomeschedule", label: "4月の新歓イベントの情報を見る" },
   },
   {
-    month: "4-5月",
-    season: "1st Semester",
+    id: "make",
+    label: "つくる",
+    period: "6–9月",
+    heading: "はじめての制作と夏合宿",
+    image: "/images/events/wakaba-create.jpg",
+    imageAlt: "わかば創作会の様子",
+  },
+  {
+    id: "show",
+    label: "見せる",
+    period: "10–12月",
+    heading: "自分の『好き』を発信",
+    image: "/images/events/aoyama-fes.jpg",
+    imageAlt: "学園祭出展（青山祭）の様子",
+    // 年ごとのページは /sagamihara-fes から最新年へリダイレクトされるので、年が変わってもリンクを直さなくてよい
+    link: { href: "/sagamihara-fes", label: "相模原祭の特設ページへ" },
+  },
+  {
+    id: "reflect",
+    label: "ふり返る",
+    period: "1–2月",
+    heading: "成長を通して迎える次の1年",
+    image: "/images/events/lt.jpg",
+    imageAlt: "LT会の様子",
+  },
+] as const;
+
+type ScheduleTermId = (typeof SCHEDULE_TERMS)[number]["id"];
+type FlowStepId = (typeof FLOW_STEPS)[number]["id"];
+
+type AnnualEvent = {
+  /** 例年の時期の目安。範囲は「4–5月」のように en dash でつなぐ */
+  month: string;
+  title: string;
+  desc: string;
+  term: ScheduleTermId;
+  step: FlowStepId;
+};
+
+/**
+ * 年間行事（年度の順）。「1年の流れ」と「時期の一覧」の両方をここから作る
+ */
+export const ANNUAL_EVENTS: AnnualEvent[] = [
+  {
+    month: "4月",
+    title: "新歓イベント",
+    desc: "新入生にDigitartの活動を紹介する、最初のイベント。ゲーム大会や交流会で、同級生や先輩と知り合えます。",
+    term: "first",
+    step: "learn",
+  },
+  {
+    month: "4–5月",
     title: "新入生向け講座",
-    desc: "プログラミングやチーム開発の基礎を学ぶ新入生向けの集中講座。数週間にわたり、実際に手を動かしながら学べる内容で、初心者が安心して参加できるようサポート体制も充実させています。",
-    image: "/images/events/welcome-lecture.jpg",
-    tagColor: "bg-brand-100 text-brand-700",
-    url: null,
+    desc: "プログラミングとチーム開発の基礎を、手を動かしながら数週間かけて学びます。",
+    term: "first",
+    step: "learn",
   },
   {
     month: "6月",
-    season: "1st Semester",
     title: "BBQ",
-    desc: "新入生歓迎と親睦を兼ねたBBQイベント。メンバー同士の交流を深める絶好の機会となっています。食事を楽しみながら、サークル活動や趣味の話で盛り上がります。",
-    image: "/images/events/bbq.jpg",
-    tagColor: "bg-brand-100 text-brand-700",
-    url: null,
+    desc: "食事をしながら、活動や趣味の話で交流を深めます。",
+    term: "first",
+    step: "make",
   },
   {
-    month: "6-7月",
-    season: "1st Semester",
+    month: "6–7月",
     title: "わかば創作会",
-    desc: "学習会で得たスキルを活かして、実際に作品を作ることに挑戦するイベント。チームで協力して作品を制作します。完成した作品は学園祭やオンラインで発表します。",
-    image: "/images/events/wakaba-create.jpg",
-    color: "from-green-300 to-lime-300",
-    tagColor: "bg-brand-100 text-brand-700",
-    url: null,
+    desc: "講座で学んだことを使って、チームで作品をつくります。完成作は学園祭やオンラインで発表します。",
+    term: "first",
+    step: "make",
   },
   {
-    month: "8-9月",
-    season: "Summer Vacation",
+    month: "8–9月",
     title: "夏季輪講",
-    desc: "メンバーが持ち寄りで趣味や専門知識を紹介する輪講イベント。テーマはAI、Web開発、ゲームなど多岐にわたり、オンラインで開催されるため家から気軽に参加できます。",
-    image: "/images/events/summer-lecture.jpg",
-    tagColor: "bg-sky-100 text-sky-700",
-    url: null,
+    desc: "メンバーがAI・Web開発・ゲームなど得意分野を紹介し合います。家から参加できます。",
+    term: "summer",
+    step: "make",
   },
   {
     month: "9月",
-    season: "Summer Vacation",
     title: "夏合宿",
-    desc: "サークル最大のイベントの一つ。数日間の合宿を通じて、メンバー同士の親睦を深めます。過去には伊豆半島で開催し、リフレッシュしながら交流を行いました。",
-    image: "/images/events/summer-camp.jpg",
-    tagColor: "bg-sky-100 text-sky-700",
-    url: null,
+    desc: "サークル最大級の行事。過去には伊豆半島で開催しました。",
+    term: "summer",
+    step: "make",
   },
   {
     month: "10月",
-    season: "2nd Semester",
-    title: "学園祭出展(相模原祭)",
-    desc: "大学の学園祭「相模原祭」での展示イベント。メンバーが制作した作品を展示し、来場者に体験してもらいます。過去にはVRゲームやオリジナルゲームなどを出展し、好評を博しました。",
-    image: "/images/events/sagamihara-fes.jpg",
-    tagColor: "bg-amber-100 text-amber-700",
-    // 年ごとのページは /sagamihara-fes から最新年へリダイレクトされるので、年が変わってもリンクを直さなくてよい
-    url: "/sagamihara-fes",
+    title: "学園祭出展（相模原祭）",
+    desc: "VRゲームなど、メンバーの作品を来場者に体験してもらいます。",
+    term: "second",
+    step: "show",
   },
   {
-    month: "11月",
-    season: "2nd Semester",
-    title: "学園祭出展(青山祭)",
-    desc: "大学の学園祭「青山祭」での展示イベント。相模原祭で展示した作品をさらにブラッシュアップして出展することが多いです。来場者からのフィードバックを得る貴重な機会となっています。",
-    image: "/images/events/aoyama-fes.jpg",
-    tagColor: "bg-amber-100 text-amber-700",
-    url: null,
+    month: "10月末–11月",
+    title: "学園祭出展（青山祭）",
+    desc: "相模原祭の作品を、来場者の声をもとに改良して出展することが多いです。",
+    term: "second",
+    step: "show",
   },
   {
-    month: "11-12月",
-    season: "2nd Semester",
+    month: "11–12月",
     title: "ハッカソン",
-    desc: "テーマを決めて、1ヶ月で作品を作るハッカソンイベント。個人参加もチーム参加も歓迎。過去には「circle」をテーマにしたハッカソンを開催し、斬新なアイデアが多数生まれました。",
-    image: "/images/events/hackathon.jpg",
-    tagColor: "bg-amber-100 text-amber-700",
-    url: null,
+    desc: "テーマを決めて、1か月で作品をつくります。",
+    term: "second",
+    step: "show",
   },
   {
     month: "1月",
-    season: "2nd Semester",
     title: "LT会",
-    desc: "ライトニングトーク形式で、メンバーが自由なテーマで5分間のプレゼンを行う年末恒例イベント。技術ネタからポエム、趣味の話まで何でもOK。",
-    image: "/images/events/lt.jpg",
-    tagColor: "bg-amber-100 text-amber-700",
-    url: null,
+    desc: "技術ネタから趣味の話まで、1人5分のライトニングトーク。毎年1月の恒例行事です。",
+    term: "second",
+    step: "reflect",
   },
   {
     month: "2月",
-    season: "Spring Vacation",
     title: "追い出し会",
-    desc: "年度末の総まとめ。1年間の活動成果を振り返り、卒業するメンバーを送り出す感謝のイベント。",
-    image: "/images/events/graduation.jpg",
-    tagColor: "bg-pink-100 text-pink-700",
-    url: null,
+    desc: "1年間の活動を振り返り、卒業するメンバーを送り出します。",
+    term: "spring",
+    step: "reflect",
   },
 ];
 
-/** 定例活動 */
+/** 「注目の3行事」 */
+export const FEATURED_EVENTS = [
+  {
+    title: "夏合宿",
+    lead: "サークル最大級の行事・9月",
+    desc: "過去には伊豆半島で開催しました。",
+    image: "/images/events/summer-camp.jpg",
+  },
+  {
+    title: "学園祭出展（相模原祭）",
+    lead: "作品を発表する場・10月",
+    desc: "VRゲームやオリジナルゲームなど、メンバーの作品を来場者に体験してもらいます。",
+    image: "/images/events/sagamihara-fes.jpg",
+  },
+  {
+    title: "ハッカソン",
+    lead: "1か月でつくる・11–12月",
+    desc: "テーマを決めて1か月で作品をつくります。過去のテーマは「circle」。",
+    image: "/images/events/hackathon.jpg",
+  },
+];
+
+/**
+ * ページ上部の数値。
+ * メンバー数は活動データ（features/stats/data.ts）、創立年は About（features/about/data.ts）と同じ値にする
+ */
+export const HERO_FACTS = [
+  { label: "メンバー", value: "105名", note: "2026年5月時点" },
+  { label: "年間行事", value: `${ANNUAL_EVENTS.length}件`, note: "例年" },
+  { label: "創立", value: "2019年", note: "5人の勉強会から" },
+];
+
+/** ページ上部の写真（PC 幅で3枚を重ねて表示する） */
+export const HERO_PHOTOS = [
+  { src: "/images/events/welcome-event.jpg", alt: "新歓イベントの様子" },
+  { src: "/images/events/bbq.jpg", alt: "BBQの様子" },
+  { src: "/images/events/graduation.jpg", alt: "追い出し会の様子" },
+];
+
+/** 定例活動。About の団体概要（features/about/data.ts）の定例活動・活動拠点と同じ内容にする */
 export const REGULAR_ACTIVITIES = [
-  {
-    label: "対面活動",
-    detail: "毎週月曜･木曜 18:30-21:00",
-    icon: CalendarDays,
-  },
-  {
-    label: "活動場所",
-    detail: "相模原キャンパスF棟 + オンライン",
-    icon: MapPin,
-  },
-  {
-    label: "オンライン(Discord)",
-    detail: "24時間いつでも活動中！",
-    icon: Laptop,
-  },
+  { label: "対面活動", value: "毎週 月・木", note: "18:30–21:00" },
+  { label: "活動場所", value: "相模原キャンパス F棟", note: "＋ オンライン" },
+  { label: "Discord", value: "24時間", note: "いつでも誰かがいます" },
 ];
