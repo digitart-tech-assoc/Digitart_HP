@@ -146,7 +146,7 @@ export const FEATURED_EVENTS = [
   {
     title: "夏合宿",
     lead: "サークル最大級の行事・9月",
-    desc: "サークル最大級のイベント。過去には伊豆半島で開催しました。",
+    desc: "過去には伊豆半島で開催しました。",
     image: "/images/events/summer-camp.jpg",
   },
   {
@@ -158,7 +158,7 @@ export const FEATURED_EVENTS = [
   {
     title: "ハッカソン",
     lead: "1か月でつくる・11–12月",
-    desc: "テーマを決めて1ヶ月で作品をつくります。過去のテーマは「circle」。",
+    desc: "テーマを決めて1か月で作品をつくります。過去のテーマは「circle」。",
     image: "/images/events/hackathon.jpg",
   },
 ];
@@ -169,7 +169,7 @@ export const FEATURED_EVENTS = [
  */
 export const HERO_FACTS = [
   { label: "メンバー", value: "105名", note: "2026年5月時点" },
-  { label: "年間行事", value: `${ANNUAL_EVENTS.length}件`, note: "2025年度" },
+  { label: "年間行事", value: `${ANNUAL_EVENTS.length}件`, note: "例年" },
   { label: "創立", value: "2019年", note: "5人の勉強会から" },
 ];
 
