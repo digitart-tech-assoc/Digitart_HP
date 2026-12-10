@@ -67,7 +67,7 @@ export function WorksPage() {
                   遊んでみてください。
                 </h1>
                 <p className="max-w-xl text-[15px] leading-[1.9] text-slate-600 md:text-[17px] md:leading-[1.95]">
-                  メンバーがつくったゲームとWebアプリを、ブラウザで試せます。インストールも登録もいりません。
+                  メンバーがつくったゲームとWebアプリを、ブラウザで試せます。
                 </p>
 
                 {/* スマホ・タブレットでは画面を1枚だけ表示する */}
