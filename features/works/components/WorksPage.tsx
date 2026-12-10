@@ -4,7 +4,6 @@ import Link from "next/link";
 import { JoinUsSection } from "@/components/sections/JoinUsSection";
 import { ButtonLink } from "@/components/ui/Button";
 import { ImageWithFallback } from "@/components/ui/ImageWithFallback";
-import { SectionLabel } from "@/components/ui/SectionLabel";
 import { WorkList } from "@/features/works/components/WorkList";
 import { HERO_IMAGES, WORKS } from "@/features/works/data";
 import { workVerb } from "@/features/works/filter";
@@ -17,16 +16,6 @@ const HERO_IMAGE_LAYOUT = [
 ];
 
 const PICKUP_WORKS = WORKS.filter((work) => work.pickup);
-
-/** 各セクションの見出しの上の「01 ／ はじめの3本」。番号だけを等幅にする（日本語に font-mono は使わない） */
-function SectionNumber({ num, children }: { num: string; children: React.ReactNode }) {
-  return (
-    <p className="text-[13px] text-brand-800">
-      <span className="font-mono">{num} ／ </span>
-      {children}
-    </p>
-  );
-}
 
 function SectionHeading({ children }: { children: React.ReactNode }) {
   return (
@@ -62,9 +51,8 @@ export function WorksPage() {
 
             <div className="grid items-center gap-10 pt-8 md:pt-14 lg:grid-cols-2 lg:gap-14">
               <div className="flex flex-col gap-5 md:gap-6">
-                <SectionLabel>Works　作品紹介</SectionLabel>
                 <h1 className="text-[2rem] leading-[1.4] font-bold text-slate-900 motion-safe:animate-rise md:text-[3.5rem] md:leading-[1.35] lg:text-[2.75rem] xl:text-[3.25rem]">
-                  遊んでみてください。
+                  作品紹介
                 </h1>
                 <p className="max-w-xl text-[15px] leading-[1.9] text-slate-600 md:text-[17px] md:leading-[1.95]">
                   メンバーがつくったゲームとWebアプリを、ブラウザで試せます。
@@ -105,13 +93,10 @@ export function WorksPage() {
           </div>
         </section>
 
-        {/* 01 はじめの3本 */}
+        {/* ピックアップ作品 */}
         <section className="bg-slate-50/60 px-6 py-12 md:py-24">
           <div className="mx-auto flex max-w-6xl flex-col gap-5 md:gap-9">
-            <div className="flex flex-col gap-2 md:gap-3.5">
-              <SectionNumber num="01">はじめの3本</SectionNumber>
-              <SectionHeading>迷ったら、この3本から。</SectionHeading>
-            </div>
+            <SectionHeading>ピックアップ作品</SectionHeading>
             <div className="grid gap-5 md:gap-6 lg:grid-cols-3">
               {PICKUP_WORKS.map((work) => {
                 const verb = workVerb(work.kind);
@@ -154,12 +139,11 @@ export function WorksPage() {
           </div>
         </section>
 
-        {/* 02 遊べる作品（上部のボタンからここへ移動する。固定ヘッダーの高さ分だけ下げて止める） */}
+        {/* すべての作品（上部のボタンからここへ移動する。固定ヘッダーの高さ分だけ下げて止める） */}
         <section id="play" className="scroll-mt-20 px-6 py-12 md:pt-24 md:pb-28">
           <div className="mx-auto flex max-w-6xl flex-col gap-5 md:gap-8">
             <div className="flex flex-col gap-2 md:gap-3.5">
-              <SectionNumber num="02">遊べる作品</SectionNumber>
-              <SectionHeading>ブラウザで遊べる、{WORKS.length}作品。</SectionHeading>
+              <SectionHeading>すべての作品</SectionHeading>
               <p className="text-sm leading-[1.8] text-slate-600 md:text-[15px] md:leading-[1.9]">
                 カードを押すと、作品のページが新しいタブで開きます。
               </p>

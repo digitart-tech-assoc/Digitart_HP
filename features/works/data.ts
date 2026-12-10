@@ -17,7 +17,7 @@ export type Work = {
   creator?: string;
   /** 相模原祭2026で展示した作品 */
   festival2026?: boolean;
-  /** 「はじめの3本」に載せる作品の、見出しの上のひとこと（tag）と紹介文 */
+  /** 「ピックアップ作品」に載せる作品の、見出しの上のひとこと（tag）と紹介文 */
   pickup?: { tag: string; desc: string };
 };
 
