@@ -134,7 +134,9 @@ export function WorksPage() {
                     <p className="text-sm leading-[1.85] text-slate-600 md:text-[15px]">
                       {work.pickup?.desc}
                     </p>
-                    <p className="text-sm text-slate-600">制作：{work.creator}</p>
+                    <p className="text-sm text-slate-600">
+                      {work.creator ? `制作：${work.creator}` : "メンバー作品"}
+                    </p>
                     <ButtonLink
                       href={work.url}
                       variant="primary"

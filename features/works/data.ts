@@ -27,16 +27,14 @@ export type Work = {
  */
 export const WORKS: Work[] = [
   {
-    title: "it's bow",
-    desc: "的を射るシンプルな弓矢のゲーム。動く的は2点、合計10点でクリア。",
+    title: "チョコミント よりも あ・な・た♡【非公式】",
+    desc: "好きなものを「矛盾なく」発表するゲーム。",
     kind: "game",
-    url: "https://unityroom.com/games/is_it_bowgame",
-    image: "/images/sagamihara-fes/2026/works/its-bow.png",
-    creator: "SYOKUN",
-    festival2026: true,
+    url: "https://unityroom.com/games/chocomint_yorimo_anata",
+    image: "/images/works/choco-mint.png",
     pickup: {
-      tag: "ルールはひとつだけ",
-      desc: "動く的は2点、合計10点でクリア。弓を引いて、的を射るだけのシンプルなゲームです。",
+      tag: "気軽に遊ぶ",
+      desc: "好きなものを「矛盾なく」発表するゲーム。ブラウザですぐに遊べます。",
     },
   },
   {
@@ -53,6 +51,15 @@ export const WORKS: Work[] = [
     },
   },
   {
+    title: "it's bow",
+    desc: "的を射るシンプルな弓矢のゲーム。動く的は2点、合計10点でクリア。",
+    kind: "game",
+    url: "https://unityroom.com/games/is_it_bowgame",
+    image: "/images/sagamihara-fes/2026/works/its-bow.png",
+    creator: "SYOKUN",
+    festival2026: true,
+  },
+  {
     title: "CONTINUITY PROTOCOL（体験版）",
     desc: "移動基地を守りながら、拠点を広げて生き延びるゲーム。",
     kind: "game",
@@ -60,10 +67,6 @@ export const WORKS: Work[] = [
     image: "/images/sagamihara-fes/2026/works/continuity-protocol.png",
     creator: "SHIPPU",
     festival2026: true,
-    pickup: {
-      tag: "じっくり遊ぶ",
-      desc: "移動基地を守りながら、拠点を広げて生き延びるゲーム。相模原祭2026で展示した体験版です。",
-    },
   },
   {
     title: "よけるんだ！Ninjaくん！",
@@ -89,13 +92,6 @@ export const WORKS: Work[] = [
     image: "/images/works/slime-defence.png",
   },
   {
-    title: "チョコミント よりも あ・な・た♡【非公式】",
-    desc: "好きなものを「矛盾なく」発表するゲーム。",
-    kind: "game",
-    url: "https://unityroom.com/games/chocomint_yorimo_anata",
-    image: "/images/works/choco-mint.png",
-  },
-  {
     title: "AirCursor",
     desc: "Webカメラで手の動きを認識し、触れずにWebを操作できるアプリケーション。",
     kind: "web",
@@ -103,6 +99,10 @@ export const WORKS: Work[] = [
     image: "/images/sagamihara-fes/2026/works/air-cursor.png",
     creator: "りつき",
     festival2026: true,
+    pickup: {
+      tag: "触れずに操作",
+      desc: "Webカメラで手の動きを認識し、画面に触れずにWebを操作できるアプリです。",
+    },
   },
   {
     title: "AGU Drink Finder",
