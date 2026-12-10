@@ -287,34 +287,32 @@ export function EventsPage() {
       <section className="px-6 py-14 md:py-30">
         <div className="mx-auto flex max-w-6xl flex-col gap-5 md:gap-8">
           {/* 見出しの横にカードを並べると、カードが狭くなり「相模原キャンパス F棟」が枠からはみ出すため、見出しの下に並べる */}
-          <div className="flex flex-col gap-5 md:gap-8">
-            <div className="flex flex-col gap-2.5 md:gap-3.5">
-              <SectionNumber>
-                <span className="font-mono">Regular</span>
-              </SectionNumber>
-              <SectionHeading>
-                行事のない日も、
-                <br />
-                週2回の対面とDiscordで。
-              </SectionHeading>
-            </div>
-            <dl className="grid gap-3 md:grid-cols-3 md:gap-4">
-              {REGULAR_ACTIVITIES.map((act) => (
-                <div
-                  key={act.label}
-                  className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-5 py-4.5 md:flex-col md:items-start md:justify-start md:gap-1.5 md:rounded-[20px] md:px-7 md:py-6"
-                >
-                  <dt className="text-[13px] text-slate-600 md:text-sm">{act.label}</dt>
-                  <dd className="text-right font-bold text-slate-900 md:text-left md:text-xl lg:text-2xl">
-                    {act.value}
-                    <span className="block text-xs font-normal text-slate-600 md:mt-1.5 md:text-sm">
-                      {act.note}
-                    </span>
-                  </dd>
-                </div>
-              ))}
-            </dl>
+          <div className="flex flex-col gap-2.5 md:gap-3.5">
+            <SectionNumber>
+              <span className="font-mono">Regular</span>
+            </SectionNumber>
+            <SectionHeading>
+              行事のない日も、
+              <br />
+              週2回の対面とDiscordで。
+            </SectionHeading>
           </div>
+          <dl className="grid gap-3 md:grid-cols-3 md:gap-4">
+            {REGULAR_ACTIVITIES.map((act) => (
+              <div
+                key={act.label}
+                className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-5 py-4.5 md:flex-col md:items-start md:justify-start md:gap-1.5 md:rounded-[20px] md:px-7 md:py-6"
+              >
+                <dt className="text-[13px] text-slate-600 md:text-sm">{act.label}</dt>
+                <dd className="text-right font-bold text-slate-900 md:text-left md:text-xl lg:text-2xl">
+                  {act.value}
+                  <span className="block text-xs font-normal text-slate-600 md:mt-1.5 md:text-sm">
+                    {act.note}
+                  </span>
+                </dd>
+              </div>
+            ))}
+          </dl>
 
           <div className="flex flex-col gap-2.5 rounded-[18px] bg-slate-900 p-6 text-white md:gap-2 md:rounded-[20px] md:px-9 md:py-8">
             <p className="text-xs font-bold tracking-[0.2em] text-brand-300 md:text-[13px]">
