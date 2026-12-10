@@ -9,7 +9,14 @@ import {
   MemberGrowthChart,
 } from "@/features/stats/components/StatsCharts";
 import { WeekSchedule } from "@/features/stats/components/WeekSchedule";
-import { HIGHLIGHT_STATS, MEMBER_GROWTH, STATS_NOTES } from "@/features/stats/data";
+import {
+  FACULTIES,
+  GRADES,
+  HIGHLIGHT_STATS,
+  MEMBER_GROWTH,
+  STATS_NOTES,
+  noteRef,
+} from "@/features/stats/data";
 
 /** 各セクションの見出しの上の「01 ／ メンバー数」。番号だけを等幅にする（日本語に font-mono は使わない） */
 function SectionNumber({ num, children }: { num: string; children: React.ReactNode }) {
@@ -151,7 +158,8 @@ export function StatsPage() {
           </div>
           <FacultyChart />
           <p className="text-sm text-gray-600">
-            端数処理のため、合計は100%になりません。理工学部・社会情報学部の色は、青山学院大学公式サイト「学部ナビ」の学部カラーに合わせています。
+            {FACULTIES.asOf}時点の構成比{noteRef("composition")}
+            。理工学部・社会情報学部の色は、青山学院大学公式サイト「学部ナビ」の学部カラーに合わせています。
           </p>
         </div>
       </section>
@@ -170,16 +178,21 @@ export function StatsPage() {
               メンバーの過半数が1・2年生です。入ってすぐでも発言しやすく、同世代の仲間と一緒に始めやすい雰囲気です。
             </SectionLead>
           </div>
-          <GradeChart />
+          <div className="flex flex-col gap-4">
+            <GradeChart />
+            <p className="text-right text-[13px] text-gray-600">
+              {GRADES.asOf}時点{noteRef("composition")}
+            </p>
+          </div>
         </div>
       </section>
 
       {/* 注記 */}
       <section className="px-6 pt-16 pb-24 md:pb-30">
         <ol className="mx-auto flex max-w-6xl flex-col gap-1.5 text-[13px] leading-[1.8] text-gray-600">
-          {STATS_NOTES.map((note, i) => (
-            <li key={note}>
-              注{i + 1}　{note}
+          {STATS_NOTES.map((note) => (
+            <li key={note.key}>
+              注{note.number}　{note.text}
             </li>
           ))}
         </ol>
