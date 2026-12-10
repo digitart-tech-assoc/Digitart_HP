@@ -77,8 +77,8 @@ app  →  features  →  components / lib
 | `ButtonLink` / `buttonClassName` | `components/ui/Button.tsx` | ボタンの見た目のリンク / `<button>` に付けるクラス。`variant`（primary・outline・outline-dark・outline-light・neutral）と `size`（sm・md・lg）を選ぶ |
 | `Card` / `cardClassName` | `components/ui/Card.tsx` | 白い面のカード（角丸・枠線・影）/ リンクなどに付けるクラス。`padding`（none・sm・md・lg）を選び、カード全体がリンクのときだけ `interactive` を付ける |
 | `Eyebrow` | `components/ui/Eyebrow.tsx` | 見出しの上の小さな英字ラベル |
-| `SectionLabel` | `components/ui/SectionLabel.tsx` | 緑の点つきの控えめなラベル（About・年間行事・団体の歩み・活動データの上部の見出しに使う） |
-| `PageHero` | `components/sections/PageHero.tsx` | About 配下のページ上部の見出しエリア（`/about/events`・`/about/history`・`/about/data` を除く） |
+| `SectionLabel` | `components/ui/SectionLabel.tsx` | 緑の点つきの控えめなラベル（About・年間行事・作品紹介・団体の歩み・活動データの上部の見出しに使う） |
+| `PageHero` | `components/sections/PageHero.tsx` | About 配下のページ上部の見出しエリア（`/about/events`・`/about/works`・`/about/history`・`/about/data` を除く） |
 | `JoinUsSection` | `components/sections/JoinUsSection.tsx` | ページ末尾の入会案内 |
 | `Logo` | `components/ui/Logo.tsx` | サークルのロゴ |
 | `ImageWithFallback` | `components/ui/ImageWithFallback.tsx` | 読み込みに失敗したら代わりの画像を出す画像 |
