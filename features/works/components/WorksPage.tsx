@@ -123,7 +123,7 @@ export function WorksPage() {
                     <ImageWithFallback
                       src={work.image}
                       alt={`${work.title}の画面`}
-                      className="h-50 w-full rounded-[14px] bg-slate-100 object-cover md:h-60"
+                      className="aspect-video w-full rounded-[14px] bg-slate-100 object-cover"
                     />
                     <p className="self-start rounded-full bg-brand-100 px-3 py-1 text-[13px] font-bold text-brand-800">
                       {work.pickup?.tag}

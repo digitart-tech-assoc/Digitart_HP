@@ -51,7 +51,7 @@ export function WorkList() {
                 <ImageWithFallback
                   src={work.image}
                   alt=""
-                  className="h-50 w-full rounded-[14px] bg-slate-100 object-cover transition-opacity group-hover:opacity-90 md:h-55"
+                  className="aspect-video w-full rounded-[14px] bg-slate-100 object-cover transition-opacity group-hover:opacity-90"
                 />
                 <p className="flex justify-between gap-2 text-sm text-slate-600">
                   <span>{WORK_KINDS.find((k) => k.id === work.kind)?.label}</span>
