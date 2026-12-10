@@ -94,6 +94,22 @@ export const WORKS: Work[] = [
     creator: "針ナシフグフグ・ばんえつ",
   },
   {
+    title: "DropAction",
+    desc: "洞窟を下っていく、ドット絵の2Dアクションゲーム。",
+    kind: "game",
+    url: "https://unityroom.com/games/dropkick",
+    image: "/images/works/drop-action.png",
+    creator: "Unity2班",
+  },
+  {
+    title: "DROP（Destroy Resources, Obtain Pleasure）",
+    desc: "大学のサーバーを攻撃し、SNSへの返信で元気を集めて強化するゲーム。",
+    kind: "game",
+    url: "https://destroy-resources-obtain-pleasure.vercel.app/",
+    image: "/images/works/drop.png",
+    creator: "Web2班",
+  },
+  {
     title: "AirCursor",
     desc: "Webカメラで手の動きを認識し、触れずにWebを操作できるアプリケーション。",
     kind: "web",
@@ -114,6 +130,14 @@ export const WORKS: Work[] = [
     image: "/images/sagamihara-fes/2026/works/agu-drink-finder.png",
     creator: "みぎ",
     festival2026: true,
+  },
+  {
+    title: "AirDrop",
+    desc: "相模原キャンパスの中だけで使える、時間限定の「その場に置いていく」SNS。",
+    kind: "web",
+    url: "https://air-drop-frontend.chrom9103.workers.dev/",
+    image: "/images/works/air-drop.png",
+    creator: "Web1班",
   },
   {
     title: "AI-VOICEVOX",
