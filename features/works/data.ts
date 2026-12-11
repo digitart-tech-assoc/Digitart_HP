@@ -17,7 +17,7 @@ export type Work = {
   creator?: string;
   /** 相模原祭2026で展示した作品 */
   festival2026?: boolean;
-  /** 「はじめの3本」に載せる作品の、見出しの上のひとこと（tag）と紹介文 */
+  /** 「ピックアップ作品」に載せる作品の、見出しの上のひとこと（tag）と紹介文 */
   pickup?: { tag: string; desc: string };
 };
 
@@ -32,6 +32,7 @@ export const WORKS: Work[] = [
     kind: "game",
     url: "https://unityroom.com/games/chocomint_yorimo_anata",
     image: "/images/works/choco-mint.png",
+    creator: "くしらっちょ・みみすけ・ばんえつ",
     pickup: {
       tag: "気軽に遊ぶ",
       desc: "好きなものを「矛盾なく」発表するゲーム。ブラウザですぐに遊べます。",
@@ -86,10 +87,27 @@ export const WORKS: Work[] = [
   },
   {
     title: "引き放て！スライムディフェンス！",
-    desc: "スライムが弓とスキルを駆使して、迫りくる敵を迎え撃つタワーディフェンス。",
+    desc: "弓とスキルを使って、スライムが敵を食い止めるタワーディフェンスゲーム。",
     kind: "game",
     url: "https://unityroom.com/games/slimedefence",
     image: "/images/works/slime-defence.png",
+    creator: "針ナシフグフグ・ばんえつ",
+  },
+  {
+    title: "DropAction",
+    desc: "洞窟を下っていく、ドット絵の2Dアクションゲーム。",
+    kind: "game",
+    url: "https://unityroom.com/games/dropkick",
+    image: "/images/works/drop-action.png",
+    creator: "Unity2班",
+  },
+  {
+    title: "DROP（Destroy Resources, Obtain Pleasure）",
+    desc: "大学のサーバーを攻撃し、SNSへの返信で元気を集めて強化するゲーム。",
+    kind: "game",
+    url: "https://destroy-resources-obtain-pleasure.vercel.app/",
+    image: "/images/works/drop.png",
+    creator: "Web2班",
   },
   {
     title: "AirCursor",
@@ -114,13 +132,12 @@ export const WORKS: Work[] = [
     festival2026: true,
   },
   {
-    title: "推し活を助ける推し管理アプリ",
-    desc: "推しの情報を登録・管理できるWebアプリ。デザインの切り替えも楽しめます。",
+    title: "AirDrop",
+    desc: "相模原キャンパスの中だけで使える、時間限定の「その場に置いていく」SNS。",
     kind: "web",
-    url: "https://vtuber-frontend-wfae.onrender.com/",
-    image: "/images/sagamihara-fes/2026/works/oshi-kanri-app.png",
-    creator: "なつ",
-    festival2026: true,
+    url: "https://air-drop-frontend.chrom9103.workers.dev/",
+    image: "/images/works/air-drop.png",
+    creator: "Web1班",
   },
   {
     title: "AI-VOICEVOX",
@@ -128,6 +145,7 @@ export const WORKS: Work[] = [
     kind: "web",
     url: "https://ai-voicevox.vercel.app/",
     image: "/images/works/ai-voicevox.png",
+    creator: "こんにゃく",
   },
 ];
 

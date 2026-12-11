@@ -43,7 +43,7 @@ describe("WORKS", () => {
     expect(new Set(titles).size).toBe(titles.length);
   });
 
-  it("「はじめの3本」に載せる作品がちょうど3つある", () => {
+  it("「ピックアップ作品」に載せる作品がちょうど3つある", () => {
     expect(WORKS.filter((w) => w.pickup)).toHaveLength(3);
   });
 

@@ -3,7 +3,7 @@ import { getCustomMetadata } from "@/lib/metadata";
 
 export const metadata = getCustomMetadata({
   title: "Works",
-  description: "Digitartメンバーが生み出したプロジェクト・作品一覧",
+  description: "Digitartのメンバーがつくった作品一覧。",
   path: "/about/works",
 });
 
