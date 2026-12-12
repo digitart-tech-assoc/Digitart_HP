@@ -52,6 +52,11 @@
    */
   --color-faculty-science: #53c792;
   --color-faculty-social: #b1583d;
+  /*
+   * 青山強化宣言のページ（/aoyama-initiative）のヒーローの背景。
+   * 校舎のイラスト（public/images/aoyama-initiative/campus.svg）の地面と同じ色にして、イラストの端との境目を見せない
+   */
+  --color-aoyama-ground: #e9eef3;
 }
 
 body {

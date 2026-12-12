@@ -9,6 +9,7 @@ const PAGES = [
   { path: "/bylaws", h1: /規約/ },
   // 見出しはキャッチコピーで、文言を変えることが多いため、空でないことだけを確かめる
   { path: "/about/works", h1: /.+/ },
+  { path: "/aoyama-initiative", h1: /最初のメンバー/ },
 ];
 
 for (const { path, h1 } of PAGES) {
