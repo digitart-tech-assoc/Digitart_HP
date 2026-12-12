@@ -215,6 +215,7 @@ image: "/images/articles/2026-09-23/example.png"
 - 規約本文は `content/bylaws.md` に保持する
 - 記事本文は `content/news/` に保持する
 - 記事画像は `public/images/articles/<公開日>/`、ページ画像は `public/images/<ページ名>/` に保持する
+- 画像は長辺2000pxまで・500KB以下を目安にし、元より小さくなる場合はWebPにする（`scripts/optimize-images.mjs` で変換する。管理画面から投稿する画像は投稿時に変換される）。SNSの共有に使う画像（記事のfrontmatterの `image` と `digitart_OGP.jpg`）は、WebPに対応していないサービスがあるため、JPEG・PNGのままにする
 - ロゴは `public/images/digitart_white_normal.svg` を正本とする
 - サイト名、URL、SNS、ナビゲーションは `lib/constants.ts` に集約する
 
@@ -253,6 +254,7 @@ lib/                    ドメイン知識を持たない汎用処理（定数�
 content/                記事Markdown、イベントJSON、規約
 public/images/          画像
 e2e/                    E2E のスモークテスト（Playwright）
+scripts/                画像の変換・サイズの確認に使うスクリプト
 docs/                   ドキュメント
 ```
 
@@ -372,7 +374,7 @@ npm run build
 npm run test:e2e
 ```
 
-`npm test` はユニットテスト（Vitest）、`npm run test:e2e` はビルドしたアプリを起動して主要ページの表示、管理画面のリダイレクト、記事一覧で他のページの画像を読み込まないことを確認するスモークテスト（Playwright）。PRとmainへのpushでは、GitHub Actionsが上記を順に実行する（ビルドは本番と同じく `opennextjs-cloudflare build` で行い、内部で `npm run build` も実行される）。
+`npm test` はユニットテスト（Vitest）、`npm run test:e2e` はビルドしたアプリを起動して主要ページの表示、管理画面のリダイレクト、記事一覧で他のページの画像を読み込まないことを確認するスモークテスト（Playwright）。PRとmainへのpushでは、GitHub Actionsが上記を順に実行する（ビルドは本番と同じく `opennextjs-cloudflare build` で行い、内部で `npm run build` も実行される）。PRでは、追加・変更された `public/` の画像のうち500KBを超えるものを警告として表示する（失敗にはしない）。
 
 ### 10.3 Cloudflare Workers
 
@@ -426,6 +428,7 @@ npm run test:e2e
 - `.github/wrangler` の wrangler はルートの wrangler とバージョンをそろえていない（Dependabot が毎月更新する）。ローカルの Workers ランタイムが対応する互換日付が古いため、`.github/wrangler` の wrangler で `wrangler dev` を起動できないことがあるが、デプロイはリモートのランタイムで動くので影響はない
 - 本番のWorkerで `wrangler versions upload`（`opennextjs-cloudflare upload`）を使うと、パスワードのローテーションが失敗するようになる（上の10.3節）。使う場合は、すぐにそのバージョンを `wrangler versions deploy` するか、ローテーションの方法を見直す
 - `lib/adminSession.ts` のコメントは、Edge Runtimeで動かすためにWeb Cryptoを使うと説明しているが、Workersへの移行後は管理画面もNode.js互換の環境で動く（Web CryptoはNode.jsでも使えるので動作に影響はない）
+- 画面の幅に合わせた大きさの画像の配信（`next/image` とCloudflare Images）は行っておらず、スマートフォンにもPCと同じ画像を配信する。導入するかは、料金と効果を確認して判断する（#143）
 - ニュース投稿画面は画像をBase64としてServer Actionへ渡すため、画像サイズ・リクエストサイズの上限に注意する
 - `app/api` に公開APIはないため、外部からのイベント取得や会員情報更新が必要になった場合はAPI設計を別途定義する
 - 統計値は `features/stats/data.ts` の定数であり、更新日時と集計根拠（ページ末尾の注記 `STATS_NOTES`）を合わせて更新する必要がある。見出し・リード文の「過半数が1・2年生」「理工・社情が多め」「100人を超える」などの文言は数値から作っていないため、構成比やメンバー数が大きく変わったときは文言も見直す

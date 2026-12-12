@@ -25,7 +25,7 @@ export const PICKUP_ITEMS: PickupItem[] = [
     en: "Sagamihara Festival 2026",
     ja: "相模原祭 2026 展示案内",
     desc: "10/10(土)・10/11(日)の相模原祭に出展します。展示場所や作品一覧はこちら。",
-    image: "/images/events/sagamihara-fes.jpg",
+    image: "/images/events/sagamihara-fes.webp",
     imagePosition: "bg-center",
     wide: true,
     until: "2026-10-11",
@@ -35,7 +35,7 @@ export const PICKUP_ITEMS: PickupItem[] = [
     en: "About",
     ja: "活動内容",
     desc: "プログラミング・ゲーム・デザインを横断するDigitartの活動を紹介します。",
-    image: "/images/about/works-hero.jpg",
+    image: "/images/about/works-hero.webp",
     imagePosition: "bg-center",
   },
   {
@@ -43,7 +43,7 @@ export const PICKUP_ITEMS: PickupItem[] = [
     en: "Works",
     ja: "制作物",
     desc: "メンバーが生み出した作品・プロジェクトをご覧いただけます。",
-    image: "/images/about/history-hero.jpg",
+    image: "/images/about/history-hero.webp",
     imagePosition: "bg-center",
   },
   {
@@ -51,7 +51,7 @@ export const PICKUP_ITEMS: PickupItem[] = [
     en: "News",
     ja: "最新情報",
     desc: "サークルの最新情報やコラムをお届けします。",
-    image: "/images/events/sagamihara-fes.jpg",
+    image: "/images/events/sagamihara-fes.webp",
     imagePosition: "bg-center",
   },
   {
@@ -59,16 +59,16 @@ export const PICKUP_ITEMS: PickupItem[] = [
     en: "Join Us",
     ja: "入会案内",
     desc: "Digitartへの入会方法や活動日程を確認できます。",
-    image: "/images/about/supporters-hero.jpg",
+    image: "/images/about/supporters-hero.webp",
     imagePosition: "bg-center",
   },
 ];
 
 /** トップページのヒーローで切り替えて表示する背景画像 */
 export const HERO_SLIDES = [
-  "/images/heros/01.jpg",
-  "/images/heros/02.jpg",
-  "/images/heros/03.jpg",
-  "/images/heros/04.jpg",
-  "/images/heros/05.jpg",
+  "/images/heros/01.webp",
+  "/images/heros/02.webp",
+  "/images/heros/03.webp",
+  "/images/heros/04.webp",
+  "/images/heros/05.webp",
 ];

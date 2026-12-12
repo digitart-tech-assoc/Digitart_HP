@@ -38,6 +38,7 @@ app  →  features  →  components / lib
 ├── public/images/       # 画像。URL で参照する
 ├── e2e/                 # E2E のスモークテスト（ユニットテストは対象のファイルの隣に置く）
 ├── preview/             # ブランチのプレビュー用の Worker の入口（Basic 認証）。Next.js のアプリには含まれない
+├── scripts/             # 手元や CI で実行するスクリプト（画像の変換・サイズの確認）。Next.js のアプリには含まれない
 └── docs/                # ドキュメント
 ```
 
@@ -59,8 +60,8 @@ app  →  features  →  components / lib
 |---|---|
 | 新しいページ | `app/(site)/<パス>/page.tsx`（中身は `features/` 側に書く） |
 | ニュース記事 | `content/news/YYYY-MM-DD-<slug>.md` |
-| 記事内の画像 | `public/images/articles/<公開日>/`（管理画面から投稿すると自動で置かれる） |
-| ページで使う画像 | `public/images/<ページ・機能名>/`（例: `public/images/works/`）。コードからは `/images/works/xxx.png` の文字列で参照する |
+| 記事内の画像 | `public/images/articles/<公開日>/`（管理画面から投稿すると自動で置かれる）。直接追加するときは `scripts/optimize-images.mjs` で変換する（README の「画像を追加するとき」） |
+| ページで使う画像 | `public/images/<ページ・機能名>/`（例: `public/images/works/`）。コードからは `/images/works/xxx.webp` の文字列で参照する |
 | イベント・制作物などのデータ | `content/*.json`（型とスキーマは `features/<機能>/schema.ts`） |
 | 1 つの機能でだけ使う部品 | `features/<機能>/components/` |
 | 2 つ以上の機能で使う部品 | `components/ui/` など |
@@ -115,7 +116,7 @@ app  →  features  →  components / lib
 | `npm run lint` / `npm run lint:fix` | ESLint によるチェック / 自動修正 |
 | `npm run typecheck` | TypeScript の型チェック |
 
-PR と main への push では、GitHub Actions（`.github/workflows/ci.yml`）が `format:check`・`lint`・`typecheck`・`test`・`build`・`test:e2e` を順に実行します。lint は警告も失敗扱いです。同時に Gitleaks で、追加されたコミットにトークンなどの秘密情報が含まれていないかも検査します。Gitleaks は `.github/gitleaks/Dockerfile` に書いた公式イメージ（タグと digest で固定）を `docker build` して実行します。ビルドでは記事の frontmatter も検証されるので、記事の PR もここで確認できます。
+PR と main への push では、GitHub Actions（`.github/workflows/ci.yml`）が `format:check`・`lint`・`typecheck`・`test`・`build`・`test:e2e` を順に実行します。lint は警告も失敗扱いです。同時に Gitleaks で、追加されたコミットにトークンなどの秘密情報が含まれていないかも検査します。PR では、追加・変更された画像のうち 500KB を超えるものも警告します（`scripts/check-image-sizes.mjs`。失敗にはしません）。Gitleaks は `.github/gitleaks/Dockerfile` に書いた公式イメージ（タグと digest で固定）を `docker build` して実行します。ビルドでは記事の frontmatter も検証されるので、記事の PR もここで確認できます。
 
 PR のときは、CI がビルドの成果物（`.open-next/`）を保存し、`.github/workflows/preview-deploy.yml` がそれをプレビュー用の Worker にデプロイして、PR に URL をコメントします。`preview-deploy.yml` は `workflow_run` で起動するので、定義は常に `main` のものが使われます。ブランチのコードを Cloudflare の API トークンと同じジョブで動かさないよう、`opennextjs-cloudflare deploy` は使わず、`main` の `wrangler.toml` と `.github/wrangler/` の wrangler を使います。バンドルを作る処理（シークレットのない `bundle` ジョブ）と、トークンを使うアップロード（`deploy` ジョブ。`--no-bundle`）は、別のジョブに分けています。プレビュー用の Worker の入口は `preview/worker.ts` で、Basic 認証を確かめてから、ブランチの Worker（`.open-next/worker.js`）か静的ファイルに渡します（詳しくは [requirements.md](requirements.md) の「10.3 Cloudflare Workers」）。
 

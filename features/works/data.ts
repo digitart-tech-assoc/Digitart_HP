@@ -31,7 +31,7 @@ export const WORKS: Work[] = [
     desc: "好きなものを「矛盾なく」発表するゲーム。",
     kind: "game",
     url: "https://unityroom.com/games/chocomint_yorimo_anata",
-    image: "/images/works/choco-mint.png",
+    image: "/images/works/choco-mint.webp",
     creator: "くしらっちょ・みみすけ・ばんえつ",
     pickup: {
       tag: "気軽に遊ぶ",
@@ -43,7 +43,7 @@ export const WORKS: Work[] = [
     desc: "数字を当て合うゲーム。対戦相手のAIを強化学習でつくりました。",
     kind: "game",
     url: "https://www.chrom.jp/hit-and-blow",
-    image: "/images/sagamihara-fes/2026/works/hit-and-blow.png",
+    image: "/images/sagamihara-fes/2026/works/hit-and-blow.webp",
     creator: "くろむ",
     festival2026: true,
     pickup: {
@@ -56,7 +56,7 @@ export const WORKS: Work[] = [
     desc: "的を射るシンプルな弓矢のゲーム。動く的は2点、合計10点でクリア。",
     kind: "game",
     url: "https://unityroom.com/games/is_it_bowgame",
-    image: "/images/sagamihara-fes/2026/works/its-bow.png",
+    image: "/images/sagamihara-fes/2026/works/its-bow.webp",
     creator: "SYOKUN",
     festival2026: true,
   },
@@ -65,7 +65,7 @@ export const WORKS: Work[] = [
     desc: "移動基地を守りながら、拠点を広げて生き延びるゲーム。",
     kind: "game",
     url: "https://unityroom.com/games/continuity_protocol_demo",
-    image: "/images/sagamihara-fes/2026/works/continuity-protocol.png",
+    image: "/images/sagamihara-fes/2026/works/continuity-protocol.webp",
     creator: "SHIPPU",
     festival2026: true,
   },
@@ -74,7 +74,7 @@ export const WORKS: Work[] = [
     desc: "Ninjaを操作して、前から飛んでくるモノたちを避けるゲーム。",
     kind: "game",
     url: "https://unityroom.com/games/yokerundaninjakun",
-    image: "/images/sagamihara-fes/2026/works/escape-from-ninjakun.png",
+    image: "/images/sagamihara-fes/2026/works/escape-from-ninjakun.webp",
     creator: "りんちゃん",
     festival2026: true,
   },
@@ -83,14 +83,14 @@ export const WORKS: Work[] = [
     desc: "ゴシックファンタジーをテーマにした音楽ゲーム。",
     kind: "game",
     url: "https://unityroom.com/games/aeterna",
-    image: "/images/works/aterna.png",
+    image: "/images/works/aterna.webp",
   },
   {
     title: "引き放て！スライムディフェンス！",
     desc: "弓とスキルを使って、スライムが敵を食い止めるタワーディフェンスゲーム。",
     kind: "game",
     url: "https://unityroom.com/games/slimedefence",
-    image: "/images/works/slime-defence.png",
+    image: "/images/works/slime-defence.webp",
     creator: "針ナシフグフグ・ばんえつ",
   },
   {
@@ -98,7 +98,7 @@ export const WORKS: Work[] = [
     desc: "洞窟を下っていく、ドット絵の2Dアクションゲーム。",
     kind: "game",
     url: "https://unityroom.com/games/dropkick",
-    image: "/images/works/drop-action.png",
+    image: "/images/works/drop-action.webp",
     creator: "Unity2班",
   },
   {
@@ -106,7 +106,7 @@ export const WORKS: Work[] = [
     desc: "大学のサーバーを攻撃し、SNSへの返信で元気を集めて強化するゲーム。",
     kind: "game",
     url: "https://destroy-resources-obtain-pleasure.vercel.app/",
-    image: "/images/works/drop.png",
+    image: "/images/works/drop.webp",
     creator: "Web2班",
   },
   {
@@ -114,7 +114,7 @@ export const WORKS: Work[] = [
     desc: "Webカメラで手の動きを認識し、触れずにWebを操作できるアプリケーション。",
     kind: "web",
     url: "https://ritsuki-i.github.io/AirCursor/",
-    image: "/images/sagamihara-fes/2026/works/air-cursor.png",
+    image: "/images/sagamihara-fes/2026/works/air-cursor.webp",
     creator: "りつき",
     festival2026: true,
     pickup: {
@@ -127,7 +127,7 @@ export const WORKS: Work[] = [
     desc: "相模原キャンパスで飲み物に困る人をゼロにするWebアプリ。",
     kind: "web",
     url: "https://mae14828.github.io/drink-finder/",
-    image: "/images/sagamihara-fes/2026/works/agu-drink-finder.png",
+    image: "/images/sagamihara-fes/2026/works/agu-drink-finder.webp",
     creator: "みぎ",
     festival2026: true,
   },
@@ -136,7 +136,7 @@ export const WORKS: Work[] = [
     desc: "相模原キャンパスの中だけで使える、時間限定の「その場に置いていく」SNS。",
     kind: "web",
     url: "https://air-drop-frontend.chrom9103.workers.dev/",
-    image: "/images/works/air-drop.png",
+    image: "/images/works/air-drop.webp",
     creator: "Web1班",
   },
   {
@@ -144,14 +144,14 @@ export const WORKS: Work[] = [
     desc: "生成AI同士を討論させたり、質問したりできるWebアプリ。",
     kind: "web",
     url: "https://ai-voicevox.vercel.app/",
-    image: "/images/works/ai-voicevox.png",
+    image: "/images/works/ai-voicevox.webp",
     creator: "こんにゃく",
   },
 ];
 
 /** ページ上部に重ねて表示する作品の画面（装飾なので alt は付けない） */
 export const HERO_IMAGES = [
-  "/images/sagamihara-fes/2026/works/escape-from-ninjakun.png",
-  "/images/sagamihara-fes/2026/works/air-cursor.png",
-  "/images/sagamihara-fes/2026/works/its-bow.png",
+  "/images/sagamihara-fes/2026/works/escape-from-ninjakun.webp",
+  "/images/sagamihara-fes/2026/works/air-cursor.webp",
+  "/images/sagamihara-fes/2026/works/its-bow.webp",
 ];
