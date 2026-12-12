@@ -18,7 +18,7 @@ export const TIMELINE: Period[] = [
     year: 2019,
     title: "設立",
     desc: "有志の学生が「PiedPiper青山テック愛好会」を設立。5名のプログラミング勉強会から始まりました。",
-    image: "/images/history/period-1.jpg",
+    image: "/images/history/period-1.webp",
     imageAlt: "第1期の様子",
   },
   {
@@ -26,7 +26,7 @@ export const TIMELINE: Period[] = [
     year: 2020,
     title: "初の公式HP開設と、オンライン化の挑戦",
     desc: "コロナ禍での活動制限を乗り越え、初の公式HPを立ち上げ(閉鎖済み)。noteでの新入生向け発信など、オンラインの基盤を整えました。",
-    image: "/images/history/period-2.jpg",
+    image: "/images/history/period-2.webp",
     imageAlt: "第2期の勉強会の様子",
   },
   {
@@ -34,7 +34,7 @@ export const TIMELINE: Period[] = [
     year: 2021,
     title: "部員30名へ。自由な開発スタイルの確立",
     desc: "「言語の縛りなし・未経験歓迎」の文化が定着し、外部メディアにも掲載。講座や進捗発表を軸に、30名規模へと成長しました。",
-    image: "/images/history/period-3.jpg",
+    image: "/images/history/period-3.webp",
     imageAlt: "第3期の様子",
   },
   {
@@ -42,7 +42,7 @@ export const TIMELINE: Period[] = [
     year: 2022,
     title: "Discord活用と、外部への広がり",
     desc: "曜日を問わず交流ができるDiscord中心の体制を確立。外部コミュニティへの加盟も進み、活動の幅が一気に広がりました。",
-    image: "/images/history/period-4.jpg",
+    image: "/images/history/period-4.webp",
     imageAlt: "第4期の様子",
   },
   {
@@ -50,7 +50,7 @@ export const TIMELINE: Period[] = [
     year: 2023,
     title: "企業とのコラボを開始",
     desc: "プログラミング学習サービスの企業と連携してハッカソンを開催。開発経験を積む機会が大きく広がりました。",
-    image: "/images/history/period-5.jpg",
+    image: "/images/history/period-5.webp",
     imageAlt: "第5期の様子",
   },
   {
@@ -58,7 +58,7 @@ export const TIMELINE: Period[] = [
     year: 2024,
     title: "行事とプロジェクトが活発に",
     desc: "初めての夏合宿、規模を広げたBBQ、夏休みの講座などを開催。プロジェクト数も過去最多になりました。",
-    image: "/images/history/period-6.jpg",
+    image: "/images/history/period-6.webp",
     imageAlt: "第6期の様子",
   },
   {
@@ -66,7 +66,7 @@ export const TIMELINE: Period[] = [
     year: 2025,
     title: "「Digitart」に改称",
     desc: "「Digitart テクノロジー愛好会」に名前を変え、テクノロジーとクリエイティビティを掛け合わせた活動を続けています。",
-    image: "/images/history/period-7.jpg",
+    image: "/images/history/period-7.webp",
     imageAlt: "Digitart テクノロジー愛好会のロゴ",
     imageFit: "contain",
   },

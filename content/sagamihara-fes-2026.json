@@ -31,7 +31,7 @@
       "category": "Web app",
       "creators": ["りつき"],
       "tech": ["Mediapipe", "React", "JavaScript"],
-      "image": "/images/sagamihara-fes/2026/works/air-cursor.png",
+      "image": "/images/sagamihara-fes/2026/works/air-cursor.webp",
       "url": "https://ritsuki-i.github.io/AirCursor/",
       "playable": true
     },
@@ -41,7 +41,7 @@
       "category": "Game",
       "creators": ["SYOKUN"],
       "tech": ["Unity"],
-      "image": "/images/sagamihara-fes/2026/works/its-bow.png",
+      "image": "/images/sagamihara-fes/2026/works/its-bow.webp",
       "url": "https://unityroom.com/games/is_it_bowgame",
       "playable": true
     },
@@ -51,7 +51,7 @@
       "category": "Web app",
       "creators": ["くろむ"],
       "tech": ["React", "Vite", "PyTorch"],
-      "image": "/images/sagamihara-fes/2026/works/hit-and-blow.png",
+      "image": "/images/sagamihara-fes/2026/works/hit-and-blow.webp",
       "url": "https://www.chrom.jp/hit-and-blow",
       "playable": true
     },
@@ -71,7 +71,7 @@
       "category": "Web app",
       "creators": ["みぎ"],
       "tech": ["HTML", "CSS", "JavaScript"],
-      "image": "/images/sagamihara-fes/2026/works/agu-drink-finder.png",
+      "image": "/images/sagamihara-fes/2026/works/agu-drink-finder.webp",
       "url": "https://mae14828.github.io/drink-finder/",
       "playable": true
     },
@@ -81,7 +81,7 @@
       "category": "Web app",
       "creators": ["なつ"],
       "tech": ["HTML", "CSS", "JavaScript", "PostgreSQL"],
-      "image": "/images/sagamihara-fes/2026/works/oshi-kanri-app.png",
+      "image": "/images/sagamihara-fes/2026/works/oshi-kanri-app.webp",
       "url": "https://vtuber-frontend-wfae.onrender.com/",
       "playable": true
     },
@@ -101,7 +101,7 @@
       "category": "Game",
       "creators": ["SHIPPU"],
       "tech": ["Unity", "C#"],
-      "image": "/images/sagamihara-fes/2026/works/continuity-protocol.png",
+      "image": "/images/sagamihara-fes/2026/works/continuity-protocol.webp",
       "url": "https://unityroom.com/games/continuity_protocol_demo",
       "playable": false
     },
@@ -111,7 +111,7 @@
       "category": "Game",
       "creators": ["りんちゃん"],
       "tech": ["Unity", "C#", "Blender"],
-      "image": "/images/sagamihara-fes/2026/works/escape-from-ninjakun.png",
+      "image": "/images/sagamihara-fes/2026/works/escape-from-ninjakun.webp",
       "url": "https://unityroom.com/games/yokerundaninjakun",
       "playable": true
     }
