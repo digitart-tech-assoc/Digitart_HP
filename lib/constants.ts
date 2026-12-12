@@ -76,6 +76,12 @@ export const NAV_LINKS: NavItem[] = [
  */
 export const SAGAMIHARA_FES_2026_PATH = "/sagamihara-fes/2026";
 
+/** 青山強化宣言のページのパス。ナビゲーションには載せていないため、サイトマップ・パンくずリストはここから参照する */
+export const AOYAMA_INITIATIVE_PATH = "/aoyama-initiative";
+
+/** 青山強化宣言のページのタイトル（ページの title とパンくずリストで使う） */
+export const AOYAMA_INITIATIVE_TITLE = "青山強化宣言";
+
 /** NAV_LINKS のうちサイト内のページを、子ページも含めて平らに並べて返す（外部サイトへのリンクは除く） */
 export function getInternalNavLinks(items: NavItem[] = NAV_LINKS): NavItem[] {
   return items.flatMap((item) => [

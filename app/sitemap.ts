@@ -1,5 +1,10 @@
 import { getAllArticles } from "@/features/news/articles";
-import { getInternalNavLinks, SAGAMIHARA_FES_2026_PATH, SITE_URL } from "@/lib/constants";
+import {
+  AOYAMA_INITIATIVE_PATH,
+  getInternalNavLinks,
+  SAGAMIHARA_FES_2026_PATH,
+  SITE_URL,
+} from "@/lib/constants";
 import { todayInTokyo } from "@/lib/date";
 
 import type { MetadataRoute } from "next";
@@ -38,7 +43,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
   }));
 
   // ナビゲーションに載せていないページ
-  const unlistedPages = [{ url: `${SITE_URL}${SAGAMIHARA_FES_2026_PATH}` }];
+  const unlistedPages = [
+    { url: `${SITE_URL}${SAGAMIHARA_FES_2026_PATH}` },
+    { url: `${SITE_URL}${AOYAMA_INITIATIVE_PATH}` },
+  ];
 
   return [...pages, ...unlistedPages, ...articlePages];
 }
