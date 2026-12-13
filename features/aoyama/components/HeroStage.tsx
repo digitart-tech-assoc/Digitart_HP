@@ -157,11 +157,11 @@ export function HeroStage({ title, illustration, lead, actions }: HeroStageProps
           <div className="absolute top-[-41.67%] left-[-55.56%] w-[160%] lg:top-0 lg:left-1/2 lg:h-[900px] lg:w-[1440px] lg:-translate-x-1/2">
             {illustration}
           </div>
-          {/* 文字を読みやすくするため、PC 幅では見出しの後ろのイラストを薄くする */}
-          <div
-            aria-hidden="true"
-            className="absolute inset-y-0 left-0 hidden w-[760px] bg-[radial-gradient(60%_50%_at_34%_46%,color-mix(in_srgb,var(--color-aoyama-ground)_90%,transparent)_0%,color-mix(in_srgb,var(--color-aoyama-ground)_60%,transparent)_55%,transparent_100%)] lg:block"
-          />
+          {/* 文字を読みやすくするため、PC 幅では見出しの後ろのイラストを薄くする。
+              画面の幅が変わっても文字とずれないよう、見出しと同じ max-w-7xl を基準に置く */}
+          <div aria-hidden="true" className="absolute inset-0 mx-auto hidden max-w-7xl lg:block">
+            <div className="absolute top-[50px] -left-10 h-[590px] w-[560px] bg-aoyama-ground/95 blur-[36px]" />
+          </div>
           {/* PLATEAU のサイトポリシーで、出典と加工したことの記載が求められている */}
           <a
             href={PLATEAU_DATASET_URL}
