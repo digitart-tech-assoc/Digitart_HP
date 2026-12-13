@@ -26,7 +26,7 @@ import {
   TRUST_BADGES,
   WEEKLY_FACTS,
 } from "@/features/aoyama/data";
-import { CAMPUS_SVG, DECLARATION_TITLE_SVG } from "@/features/aoyama/illustrations";
+import { readCampusSvg, readDeclarationTitleSvg } from "@/features/aoyama/illustrations";
 import { HERO_MODE_SCRIPT } from "@/features/aoyama/opening";
 import { todayInTokyo } from "@/lib/date";
 
@@ -169,14 +169,14 @@ function Hero({ copy }: { copy: JoinCopy }) {
       <script dangerouslySetInnerHTML={{ __html: HERO_MODE_SCRIPT }} />
       <HeroStage
         title={
-          <span className="block" dangerouslySetInnerHTML={{ __html: DECLARATION_TITLE_SVG }} />
+          <span className="block" dangerouslySetInnerHTML={{ __html: readDeclarationTitleSvg() }} />
         }
         illustration={
           <div
             role="img"
             aria-label="真っ白な青山の街並みの中で、青山キャンパスの校舎だけが色づくイラスト"
             className="aoyama-kv [&>svg]:block [&>svg]:h-auto [&>svg]:w-full"
-            dangerouslySetInnerHTML={{ __html: CAMPUS_SVG }}
+            dangerouslySetInnerHTML={{ __html: readCampusSvg() }}
           />
         }
         lead={
