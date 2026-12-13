@@ -3,6 +3,9 @@ import { ADMIN_HEADERS, SECURITY_HEADERS } from "./lib/securityHeaders";
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // AI エージェントから next dev を動かすと、AGENTS.md に Next.js の説明が自動で追記され、
+  // 無関係な差分がコミットに混ざるため止める（AGENTS.md は自分たちで管理する）
+  agentRules: false,
   experimental: {
     serverActions: {
       // 記事投稿で画像を base64 で送るため既定（1MB）より大きくする。
