@@ -151,7 +151,7 @@ export function HeroStage({ title, illustration, lead, actions }: HeroStageProps
       <div className="relative flex flex-col lg:block lg:h-[900px]">
         {/* 校舎のイラスト。スマホ幅では、キャンパスのあたりを 3:2 で切り出す */}
         <div className="relative aspect-[3/2] overflow-hidden lg:absolute lg:inset-0 lg:aspect-auto">
-          <div className="absolute top-[-41.67%] left-[-47.78%] w-[160%] lg:top-0 lg:left-1/2 lg:h-[900px] lg:w-[1440px] lg:-translate-x-1/2">
+          <div className="absolute top-[-41.67%] left-[-55.56%] w-[160%] lg:top-0 lg:left-1/2 lg:h-[900px] lg:w-[1440px] lg:-translate-x-1/2">
             {illustration}
           </div>
           {/* 文字を読みやすくするため、PC 幅では見出しの後ろのイラストを薄くする */}

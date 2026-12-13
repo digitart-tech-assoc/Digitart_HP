@@ -98,22 +98,21 @@ html:not([data-aoyama-hero]) .aoyama-hero[data-stage="static"] .aoyama-kv {
   transform-box: fill-box;
   transform-origin: center;
 }
-.aoyama-kv :is(.cb, .campus-building, .tr) {
+.aoyama-kv :is(.cb, .campus-building) {
   transform-box: fill-box;
   transform-origin: 50% 100%;
 }
 
-/* 再生前: 建物・木・車・影を隠す */
+/* 再生前: 建物・影を隠す */
 .aoyama-hero:is([data-stage="0"], [data-stage="1"]) .aoyama-kv,
 html[data-aoyama-hero] .aoyama-hero[data-stage="static"] .aoyama-kv {
-  & :is(.cb, .campus-building, .tr) {
+  & :is(.cb, .campus-building) {
     transform: scaleY(0);
   }
   & .campus-building polygon {
     transition: none;
   }
-  & #iso-shadows,
-  & .car {
+  & #iso-shadows {
     opacity: 0;
   }
 }
@@ -126,10 +125,6 @@ html[data-aoyama-hero] .aoyama-hero[data-stage="static"] .aoyama-kv {
   & .cb {
     animation: aoyama-rise 0.75s cubic-bezier(0.2, 0.8, 0.25, 1) both;
     animation-delay: calc(var(--wave, 0) * 0.07s);
-  }
-  & .tr {
-    animation: aoyama-rise 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) both;
-    animation-delay: calc(2.2s + var(--wave, 0) * 0.05s);
   }
   & .campus-building {
     animation: aoyama-rise-bounce 0.9s cubic-bezier(0.3, 1, 0.4, 1) both;
@@ -154,9 +149,6 @@ html[data-aoyama-hero] .aoyama-hero[data-stage="static"] .aoyama-kv {
   }
   & .gatepulse {
     animation: aoyama-pulse 1.1s ease-out 2.3s both;
-  }
-  & .car {
-    animation: aoyama-fade 0.8s ease 0.7s both;
   }
 }
 

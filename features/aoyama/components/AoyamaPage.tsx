@@ -827,6 +827,9 @@ function FoundingMembers() {
 
 const JOIN_SECTION_ID = "join";
 
+/** ヒーローのイラスト（campus.svg）の元データ */
+const PLATEAU_DATASET_URL = "https://www.geospatial.jp/ckan/dataset/plateau-13113-shibuya-ku-2025";
+
 function FirstStep({ copy }: { copy: JoinCopy }) {
   return (
     <section id={JOIN_SECTION_ID} className="bg-aoyama-ground">
@@ -877,6 +880,19 @@ function FirstStep({ copy }: { copy: JoinCopy }) {
             </li>
           ))}
         </ul>
+        {/* PLATEAU のサイトポリシーで、出典と加工したことの記載が求められている */}
+        <p className="mt-6 text-xs leading-[1.8] text-slate-600">
+          ページ上部の街並みのイラストは、
+          <a
+            href={PLATEAU_DATASET_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline underline-offset-2"
+          >
+            3D都市モデル（Project PLATEAU）渋谷区（2025年度）
+          </a>
+          を加工して作成
+        </p>
       </div>
     </section>
   );
