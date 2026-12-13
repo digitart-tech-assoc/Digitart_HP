@@ -92,6 +92,8 @@ export function HeroStage({ title, illustration, lead, actions }: HeroStageProps
     // 開発時の StrictMode で effect が 2 回実行されても、最初に読んだ印を使う
     modeRef.current ??= root.dataset.aoyamaHero ?? "none";
     const mode = modeRef.current;
+    // StrictMode の 1 回目の後片付けで印が消えると、再生前なのに完成形として描画され、校舎が建つ前に色づいてしまうので、付け直す
+    if (mode !== "none") root.dataset.aoyamaHero = mode;
     const id = window.setTimeout(() => {
       if (mode === "opening") playOpening();
       else if (mode === "kv") setStage(3);
@@ -169,7 +171,7 @@ export function HeroStage({ title, illustration, lead, actions }: HeroStageProps
             rel="noopener noreferrer"
             className="absolute bottom-3 left-3 rounded bg-white/80 px-2 py-1 text-[11px] text-slate-600 hover:underline lg:bottom-9 lg:left-10"
           >
-            Project PLATEAUより作成
+            都市モデル: Project PLATEAUより作成
           </a>
           <button
             type="button"
