@@ -160,7 +160,7 @@ export function HeroStage({ title, illustration, lead, actions }: HeroStageProps
           {/* 文字を読みやすくするため、PC 幅では見出しの後ろのイラストを薄くする。
               画面の幅が変わっても文字とずれないよう、見出しと同じ max-w-7xl を基準に置く */}
           <div aria-hidden="true" className="absolute inset-0 mx-auto hidden max-w-7xl lg:block">
-            <div className="absolute top-[50px] -left-10 h-[590px] w-[560px] bg-aoyama-ground/95 blur-[36px]" />
+            <div className="absolute top-[50px] -left-10 h-[590px] w-[560px] bg-aoyama-ground/75 blur-[56px]" />
           </div>
           {/* PLATEAU のサイトポリシーで、出典と加工したことの記載が求められている */}
           <a
