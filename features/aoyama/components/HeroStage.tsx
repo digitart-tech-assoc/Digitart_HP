@@ -171,7 +171,7 @@ export function HeroStage({ title, illustration, lead, actions }: HeroStageProps
             rel="noopener noreferrer"
             className="absolute bottom-3 left-3 rounded bg-white/80 px-2 py-1 text-[11px] text-slate-600 hover:underline lg:bottom-9 lg:left-10"
           >
-            都市モデル: Project PLATEAUより作成
+            Project PLATEAU より作成
           </a>
           <button
             type="button"
