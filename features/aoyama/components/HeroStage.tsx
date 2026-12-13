@@ -25,6 +25,9 @@ type HeroStageProps = {
 /** PC 幅（Tailwind の lg）。レイアウトとタイトルの拡大率を切り替える */
 const LG_QUERY = "(min-width: 1024px)";
 
+/** 校舎のイラストの元データ（3D都市モデル 渋谷区 2025年度）の配布ページ */
+const PLATEAU_DATASET_URL = "https://www.geospatial.jp/ckan/dataset/plateau-13113-shibuya-ku-2025";
+
 /**
  * ヒーローの演出を進める。描画の切り替えは data-stage と CSS で行い、ここでは段階とタイトルの位置だけを管理する。
  * 最初に再生するかどうかは、ヒーローの直前のスクリプトが付けた <html data-aoyama-hero> で決める（features/aoyama/opening.ts）
@@ -159,6 +162,15 @@ export function HeroStage({ title, illustration, lead, actions }: HeroStageProps
             aria-hidden="true"
             className="absolute inset-y-0 left-0 hidden w-[760px] bg-[radial-gradient(60%_50%_at_34%_46%,color-mix(in_srgb,var(--color-aoyama-ground)_90%,transparent)_0%,color-mix(in_srgb,var(--color-aoyama-ground)_60%,transparent)_55%,transparent_100%)] lg:block"
           />
+          {/* PLATEAU のサイトポリシーで、出典と加工したことの記載が求められている */}
+          <a
+            href={PLATEAU_DATASET_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="absolute bottom-3 left-3 rounded bg-white/80 px-2 py-1 text-[11px] text-slate-600 hover:underline lg:bottom-9 lg:left-10"
+          >
+            Project PLATEAUより作成
+          </a>
           <button
             type="button"
             onClick={replay}

@@ -17,7 +17,7 @@ function readSvg(file: string): string {
 /**
  * 校舎のイラスト。真っ白な青山の街並みの中で、青山キャンパスの大学の校舎だけが色づく。
  * 国土交通省 PLATEAU の3D都市モデル（渋谷区・2025年度）から、建物の輪郭と高さを取り出して作った。
- * 出典の記載が必要なため、差し替えるときは AoyamaPage.tsx の出典も見直す
+ * 出典の記載が必要なため、差し替えるときは HeroStage.tsx の出典も見直す
  */
 export const CAMPUS_SVG = readSvg("campus.svg");
 
