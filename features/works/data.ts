@@ -84,6 +84,7 @@ export const WORKS: Work[] = [
     kind: "game",
     url: "https://unityroom.com/games/aeterna",
     image: "/images/works/aterna.webp",
+    creator: "みみすけ・ばんえつ・針ナシフグフグ・こんにゃく・ぶんてふ",
   },
   {
     title: "引き放て！スライムディフェンス！",
@@ -145,7 +146,7 @@ export const WORKS: Work[] = [
     kind: "web",
     url: "https://ai-voicevox.vercel.app/",
     image: "/images/works/ai-voicevox.webp",
-    creator: "こんにゃく",
+    creator: "みみすけ",
   },
 ];
 
