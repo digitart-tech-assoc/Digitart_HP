@@ -208,20 +208,22 @@ function Hero({ builtOn }: { builtOn: string }) {
         }
         actions={
           <div className="flex flex-col gap-3.5 lg:items-start">
-            <Phased
-              builtOn={builtOn}
-              render={({ cta }) => (
-                <PillLink
-                  id={HERO_CTA_ID}
-                  href={ctaHref(cta, "hero")}
-                  sub={cta.sub}
-                  main={cta.main}
-                  className="w-full lg:w-auto"
-                />
-              )}
-            />
+            <div className="aoyama-lead w-full [transition-delay:1.25s] lg:w-auto">
+              <Phased
+                builtOn={builtOn}
+                render={({ cta }) => (
+                  <PillLink
+                    id={HERO_CTA_ID}
+                    href={ctaHref(cta, "hero")}
+                    sub={cta.sub}
+                    main={cta.main}
+                    className="w-full lg:w-auto"
+                  />
+                )}
+              />
+            </div>
             {/* スマホ幅では、ボタンだけを残してイラストを広く見せる（所属への入り口はすぐ下の「あなたは、どちら？」にある） */}
-            <div className="hidden flex-wrap items-center gap-x-[18px] gap-y-1.5 text-sm font-bold lg:flex">
+            <div className="aoyama-lead hidden flex-wrap items-center gap-x-[18px] gap-y-1.5 text-sm font-bold [transition-delay:1.35s] lg:flex">
               <a
                 href="#for-gakkan"
                 className="inline-flex min-h-10 items-center border-b-[1.5px] border-brand-200 text-brand-800"

@@ -19,7 +19,7 @@ type HeroStageProps = {
   illustration: React.ReactNode;
   /** 見出しと説明文。幕が上がってから表示する */
   lead: React.ReactNode;
-  /** ボタン・リンク。オープニングの間も押せるよう、幕の上に出す */
+  /** ボタン・リンク。幕が上がってから表示する */
   actions: React.ReactNode;
 };
 
@@ -215,7 +215,7 @@ export function HeroStage({ title, illustration, lead, actions }: HeroStageProps
               {title}
             </p>
             {lead}
-            <div className="relative z-20 lg:mt-1">{actions}</div>
+            <div className="lg:mt-1">{actions}</div>
           </div>
         </div>
       </div>

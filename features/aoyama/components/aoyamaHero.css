@@ -315,7 +315,7 @@ html[data-aoyama-hero="opening"] .aoyama-hero[data-stage="static"] .aoyama-openi
   transform: scaleX(1);
 }
 
-/* 見出しと説明文は、幕が上がってから表示する */
+/* 見出し・説明文・ボタンは、幕が上がってから表示する */
 .aoyama-lead {
   transition:
     opacity 0.8s ease,
@@ -325,6 +325,7 @@ html[data-aoyama-hero="opening"] .aoyama-hero[data-stage="static"] .aoyama-openi
 html[data-aoyama-hero="opening"] .aoyama-hero[data-stage="static"] .aoyama-lead {
   opacity: 0;
   transform: translateY(8px);
+  pointer-events: none;
 }
 
 /* 「もう一度再生」などは、再生が終わってから出す */
