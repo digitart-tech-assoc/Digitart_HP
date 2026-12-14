@@ -148,7 +148,7 @@ function InlineSvg({ svg, className = "" }: { svg: string; className?: string })
 }
 
 /** ページの横幅と左右の余白 */
-const CONTAINER = "mx-auto max-w-7xl px-4 lg:px-10";
+const CONTAINER = "mx-auto max-w-7xl px-5 lg:px-10";
 
 /**
  * 入学前（3月まで）と4月からで変わる部分。両方をサーバーで描画しておき、閲覧した日で選ぶ（ByPhase）。
@@ -244,7 +244,7 @@ function Hero({ builtOn }: { builtOn: string }) {
             <a
               href="#for-you"
               aria-label="下へスクロール"
-              className="aoyama-lead flex flex-col items-center gap-1 self-center pt-0.5 text-[10.5px] font-bold tracking-[0.2em] text-slate-500 [transition-delay:1.45s] lg:hidden"
+              className="aoyama-lead flex flex-col items-center gap-1 self-center pt-0.5 text-xs font-bold tracking-[0.2em] text-slate-500 [transition-delay:1.45s] lg:hidden"
             >
               SCROLL
               <span className="relative block h-[18px] w-px overflow-hidden bg-slate-900/15">
@@ -323,7 +323,7 @@ function DoorPanel({ door, builtOn, svg }: { door: Door; builtOn: string; svg: s
             <figcaption className="text-xs text-slate-600">
               {voice.by}
               {voice.provisional && (
-                <span className="ml-1 rounded-full bg-white px-2 py-px text-[10.5px] font-bold text-amber-700">
+                <span className="ml-1 rounded-full bg-white px-2 py-px text-xs font-bold text-amber-700 lg:text-[10.5px]">
                   仮の文面
                 </span>
               )}
@@ -344,7 +344,7 @@ function DoorPanel({ door, builtOn, svg }: { door: Door; builtOn: string; svg: s
             )}
           />
           <p className="flex gap-2 text-[12.5px] leading-[1.6] text-slate-600">
-            <span className="flex-none rounded-md bg-white px-2 py-px text-[11px] font-black text-(--door)">
+            <span className="flex-none rounded-md bg-white px-2 py-px text-xs font-black text-(--door) lg:text-[11px]">
               今できること
             </span>
             <span>{DOOR_NOW}</span>
@@ -369,7 +369,7 @@ function ForYou({ builtOn }: { builtOn: string }) {
       <span id="for-gakkan" className="absolute top-0 scroll-mt-16" />
       <span id="for-bunkei" className="absolute top-0 scroll-mt-16" />
       <div
-        className={`${CONTAINER} flex flex-col gap-[22px] pt-14 pb-16 lg:gap-9 lg:pt-26 lg:pb-28`}
+        className={`${CONTAINER} flex flex-col gap-[22px] pt-16 pb-16 lg:gap-9 lg:pt-26 lg:pb-28`}
       >
         <SectionHeader
           title="あなたは、どちら？"
@@ -411,7 +411,9 @@ function EveryWeek() {
             <div key={period} className="grid grid-cols-[44px_minmax(0,1fr)] items-center gap-3">
               <span className="text-right text-[13px] font-bold text-slate-500">{period}</span>
               {i < PERIODS.length - 1 ? (
-                <span className="h-4 rounded-lg bg-slate-200" />
+                <span className="flex h-7 items-center rounded-lg bg-slate-200 pl-3 text-xs font-bold text-slate-600">
+                  講義
+                </span>
               ) : (
                 <span className="flex h-11 items-center rounded-xl border-2 border-slate-300 bg-white px-3.5 text-sm font-bold text-slate-600">
                   5限の講義
@@ -536,7 +538,7 @@ function TrackRecord() {
   const statSvgs = readStatSvgs();
   return (
     <section id="track" className="bg-aoyama-ground">
-      <div className={`${CONTAINER} flex flex-col gap-8 pt-16 pb-16 lg:gap-12 lg:pt-30 lg:pb-0`}>
+      <div className={`${CONTAINER} flex flex-col gap-7 pt-16 lg:gap-12 lg:pt-30`}>
         <SectionHeader
           title={
             <>
@@ -552,14 +554,12 @@ function TrackRecord() {
             {TRACK_RECORD.map((stat) => (
               <div
                 key={stat.label}
-                className="flex reveal flex-col gap-1.5 rounded-[22px] bg-white px-5 py-5 lg:px-[26px] lg:py-6"
+                className="flex reveal flex-col gap-1.5 rounded-[22px] bg-white p-[18px] lg:px-[26px] lg:py-6"
               >
-                <InlineSvg svg={statSvgs[stat.icon]} className="order-0 mb-1.5 w-14 lg:w-[76px]" />
-                <dt className="order-2 text-sm font-bold text-slate-900 lg:text-[15px]">
-                  {stat.label}
-                </dt>
+                <InlineSvg svg={statSvgs[stat.icon]} className="order-0 mb-1.5 w-[76px]" />
+                <dt className="order-2 text-[15px] font-bold text-slate-900">{stat.label}</dt>
                 <dd className="order-1 flex items-baseline gap-1 text-brand-800">
-                  <span className="text-[44px] leading-none font-semibold lg:text-[60px]">
+                  <span className="text-[42px] leading-none font-semibold lg:text-[60px]">
                     {stat.value}
                   </span>
                   <span className="text-base font-bold lg:text-[17px]">{stat.unit}</span>
@@ -568,18 +568,19 @@ function TrackRecord() {
               </div>
             ))}
           </dl>
-          <p className="rounded-[18px] bg-white px-5 py-4 text-[15px] font-black text-slate-900 lg:px-[26px] lg:py-[18px] lg:text-base">
+          <p className="rounded-[18px] bg-white px-[18px] py-4 text-sm font-black text-slate-900 lg:px-[26px] lg:py-[18px] lg:text-base">
             {ALUMNI_NOTE}
           </p>
         </div>
-        <div className="flex flex-col gap-5 rounded-[28px] bg-brand-50 p-4 lg:rounded-[36px] lg:p-9">
+        {/* スマホ幅では背景の箱に入れず、セクションの地にそのまま並べる */}
+        <div className="flex flex-col gap-4 lg:gap-5 lg:rounded-[36px] lg:bg-brand-50 lg:p-9">
           <div className="flex flex-col gap-1.5">
-            <h3 className="text-[22px] leading-normal font-black text-slate-900 lg:text-[26px]">
+            <h3 className="text-xl leading-normal font-black text-slate-900 lg:text-[26px]">
               メンバーがつくった作品
             </h3>
             <p className="text-sm text-slate-600">ブラウザで、そのまま遊べます。</p>
           </div>
-          <div className="grid gap-[18px] lg:grid-cols-2">
+          <div className="grid gap-3 lg:grid-cols-2 lg:gap-[18px]">
             {FEATURED_WORKS.map((work) => (
               <a
                 key={work.url}
@@ -600,7 +601,7 @@ function TrackRecord() {
                   <span className="text-xs font-semibold text-brand-800">
                     {work.kind} ／ {work.creator}
                   </span>
-                  <span className="text-xl leading-[1.45] font-black text-slate-900 lg:text-[22px]">
+                  <span className="text-lg leading-[1.45] font-black text-slate-900 lg:text-[22px]">
                     {work.title}
                   </span>
                   <span className="text-sm leading-[1.8] text-slate-600">{work.desc}</span>
@@ -688,7 +689,9 @@ function FoundingMembers() {
                   >
                     {String(i + 1).padStart(2, "0")}
                   </span>
-                  <span className="text-base font-bold text-slate-900">{promise}</span>
+                  <span className="text-[15px] font-bold text-slate-900 lg:text-base">
+                    {promise}
+                  </span>
                 </li>
               ))}
             </ol>
@@ -696,7 +699,7 @@ function FoundingMembers() {
               href={FOUNDING_APPLY_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="group inline-flex min-h-15 items-center justify-between gap-[18px] self-start rounded-full border-[1.5px] border-brand-800 py-2 pr-2 pl-6 text-slate-900 transition-colors duration-300 hover:bg-brand-50"
+              className="group inline-flex min-h-15 w-full items-center justify-between gap-[18px] rounded-full border-[1.5px] border-brand-800 py-2 pr-2 pl-6 text-slate-900 transition-colors duration-300 hover:bg-brand-50 lg:w-auto lg:self-start"
             >
               <span className="flex flex-col leading-[1.35]">
                 <span className="text-base font-black">まずは話を聞いてみる</span>
@@ -731,13 +734,13 @@ function FirstStep({ builtOn }: { builtOn: string }) {
             <h2 className="text-[28px] leading-[1.45] font-black tracking-[0.02em] lg:text-[44px]">
               <Phased builtOn={builtOn} render={({ joinTitle }) => joinTitle} />
             </h2>
-            <p className="text-[15px] leading-loose text-brand-100 lg:text-[15.5px]">
+            <p className="text-[14.5px] leading-loose text-brand-100 lg:text-[15.5px]">
               合格したら、仮入会フォームから Discord
               に参加できます。4月に大学のメールで在学を確認して、そのまま入会できます。体験会の日程は、決まりしだい
               Discord でお知らせします。
             </p>
             <p className="text-[13px] text-brand-200">入会費1,000円のみ・年会費なし・掛け持ちOK</p>
-            <InlineSvg svg={readJoinSvg()} className="mt-2 w-full max-w-80" />
+            <InlineSvg svg={readJoinSvg()} className="mt-2 w-full max-w-[260px] lg:max-w-80" />
           </div>
           <div className="flex flex-col gap-2.5">
             <p className="text-sm font-black">

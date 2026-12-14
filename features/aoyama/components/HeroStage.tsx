@@ -188,7 +188,7 @@ export function HeroStage({ title, illustration, lead, actions }: HeroStageProps
             href={PLATEAU_DATASET_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="absolute top-3 left-3 rounded bg-white/80 px-2 py-1 text-[11px] text-slate-600 hover:underline lg:top-auto lg:bottom-9 lg:left-10"
+            className="absolute top-3 left-3 rounded bg-white/80 px-2 py-1 text-xs text-slate-600 hover:underline lg:top-auto lg:bottom-9 lg:left-10 lg:text-[11px]"
           >
             Project PLATEAU より作成
           </a>
@@ -203,7 +203,7 @@ export function HeroStage({ title, illustration, lead, actions }: HeroStageProps
         </div>
 
         {/* 見出し・説明文・ボタン。スマホ幅ではイラストの下側に、PC 幅ではイラストの左上に重ねる */}
-        <div className="relative px-5 pb-[26px] lg:absolute lg:inset-x-0 lg:top-[100px] lg:mx-auto lg:max-w-7xl lg:px-10 lg:pt-0 lg:pb-0">
+        <div className="relative px-5 pb-6 lg:absolute lg:inset-x-0 lg:top-[100px] lg:mx-auto lg:max-w-7xl lg:px-10 lg:pt-0 lg:pb-0">
           <div className="flex flex-col gap-3.5 lg:max-w-[560px] lg:gap-[18px]">
             <p
               ref={titleRef}

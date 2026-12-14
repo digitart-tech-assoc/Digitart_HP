@@ -112,14 +112,14 @@ export function DoorCards({ panels }: DoorCardsProps) {
                   </span>
                   <span
                     aria-hidden="true"
-                    className="absolute right-2.5 bottom-2 text-[10px] font-bold tracking-[0.12em] opacity-70 lg:hidden"
+                    className="absolute right-2.5 bottom-2 text-xs font-bold tracking-[0.12em] opacity-70 lg:hidden"
                   >
                     TAP
                   </span>
                 </span>
                 {/* 裏（開いたとき） */}
                 <span className="absolute inset-0 flex rotate-y-180 flex-col justify-center gap-1 rounded-[20px] border-[2.5px] border-(--door) bg-white px-3 text-left backface-hidden lg:items-center lg:gap-3 lg:rounded-[28px] lg:border-3 lg:p-6 lg:text-center">
-                  <span className="text-[11px] font-black text-(--door) lg:rounded-full lg:bg-(--door-soft) lg:px-2.5 lg:py-1 lg:text-xs">
+                  <span className="text-xs font-black text-(--door) lg:rounded-full lg:bg-(--door-soft) lg:px-2.5 lg:py-1">
                     あなたへの約束
                   </span>
                   <span className="text-[13px] leading-[1.45] font-black text-slate-900 lg:text-2xl lg:leading-normal">

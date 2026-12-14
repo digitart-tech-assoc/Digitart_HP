@@ -21,19 +21,67 @@ type SenpaiDeckProps = {
 };
 
 /**
- * 先輩のカード。1枚選ぶと、その先輩のひとことと紹介が開く。
- * カードの並びと動きは aoyamaIllustrations.css の .aoyama-deck に書いている
+ * 先輩の紹介。1人選ぶと、その先輩のひとことと紹介が開く。もう一度押すと閉じる。
+ * スマホ幅では1行ずつの名簿、PC 幅ではカードで選ぶ。カードの並びと動きは aoyamaIllustrations.css の .aoyama-deck に書いている
  */
 export function SenpaiDeck({ avatar, askHref }: SenpaiDeckProps) {
   const [selected, setSelected] = useState<number | null>(null);
   const senpai = selected === null ? undefined : SENPAI[selected];
+  const toggle = (i: number) => setSelected(selected === i ? null : i);
 
   return (
     // PC 幅では、カードの列が縮むのに合わせて紹介の欄が広がる。欄の中身は最初から最終的な幅（全体 − カードの列 500px − 間 28px）に
     // しておき、はみ出す分は隠す。広がる途中で文字が折り返し直して、行がずれて見えないようにするため
     <div className="@container flex flex-col gap-3.5 lg:flex-row lg:items-center lg:gap-7">
+      {/* スマホ幅: 縦に並べた名簿。カードを横に3枚並べるより、名前と役割を読みやすくする */}
+      <ul className="flex flex-col gap-2 lg:hidden">
+        {SENPAI.map((s, i) => {
+          const isOpen = selected === i;
+          return (
+            <li key={s.name}>
+              <button
+                type="button"
+                aria-expanded={isOpen}
+                aria-controls="senpai-sheet"
+                onClick={() => toggle(i)}
+                className={`flex min-h-20 w-full cursor-pointer items-center gap-4 rounded-2xl bg-white py-3 pr-4 pl-3 text-left transition-[opacity,filter,box-shadow] duration-300 focus-visible:ring-2 focus-visible:ring-brand-700 focus-visible:ring-offset-2 focus-visible:outline-none motion-reduce:transition-none ${TONES[s.tone]} ${
+                  isOpen
+                    ? "shadow-[inset_0_0_0_2px_var(--color-brand-800),0_14px_30px_-18px_rgb(15_23_42/0.5)]"
+                    : senpai
+                      ? "opacity-55 grayscale-40"
+                      : ""
+                }`}
+              >
+                <span className="flex-none rounded-full bg-(--senpai) p-1">
+                  <span className="flex size-14 items-center justify-center rounded-full bg-(--senpai-soft)">
+                    <span aria-hidden="true" className="block w-[33px]">
+                      {avatar}
+                    </span>
+                  </span>
+                </span>
+                <span className="flex min-w-0 flex-1 flex-col gap-1">
+                  <span className="text-base font-black text-slate-900">{s.name}</span>
+                  <span className="text-sm leading-normal font-bold text-(--senpai-text)">
+                    {s.role}
+                  </span>
+                </span>
+                <span
+                  aria-hidden="true"
+                  className={`flex-none text-xl text-(--senpai-text) transition-transform duration-300 motion-reduce:transition-none ${
+                    isOpen ? "rotate-90" : ""
+                  }`}
+                >
+                  ›
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+
+      {/* PC 幅: カードを扇のように広げて、1枚選ぶ */}
       <div
-        className={`flex flex-col gap-1.5 lg:flex-none lg:transition-[width] lg:duration-700 ${
+        className={`hidden flex-col gap-1.5 lg:flex lg:flex-none lg:transition-[width] lg:duration-700 ${
           senpai ? "lg:w-[500px]" : "lg:w-full"
         }`}
       >
@@ -45,25 +93,25 @@ export function SenpaiDeck({ avatar, askHref }: SenpaiDeckProps) {
               data-pos={i}
               aria-expanded={selected === i}
               aria-controls="senpai-sheet"
-              onClick={() => setSelected(selected === i ? null : i)}
-              className={`aoyama-deck-card flex w-[102px] flex-none cursor-pointer flex-col overflow-hidden rounded-2xl bg-white text-left shadow-[0_16px_30px_-18px_rgb(15_23_42/0.55)] focus-visible:ring-2 focus-visible:ring-brand-700 focus-visible:ring-offset-2 focus-visible:outline-none lg:h-[316px] lg:w-[230px] lg:rounded-3xl ${TONES[s.tone]}`}
+              onClick={() => toggle(i)}
+              className={`aoyama-deck-card flex h-[316px] w-[230px] flex-none cursor-pointer flex-col overflow-hidden rounded-3xl bg-white text-left shadow-[0_16px_30px_-18px_rgb(15_23_42/0.55)] focus-visible:ring-2 focus-visible:ring-brand-700 focus-visible:ring-offset-2 focus-visible:outline-none ${TONES[s.tone]}`}
             >
-              <span className="relative flex justify-center bg-(--senpai) bg-[radial-gradient(circle_at_18%_22%,rgb(255_255_255/0.13)_0_16%,transparent_17%),radial-gradient(circle_at_84%_82%,rgb(255_255_255/0.1)_0_24%,transparent_25%)] pt-[18px] pb-2.5 lg:h-[56%] lg:flex-none lg:items-center lg:p-0">
-                <span className="flex size-[54px] items-center justify-center rounded-full bg-(--senpai-soft) lg:size-28">
-                  <span aria-hidden="true" className="block w-[33px] lg:w-[69px]">
+              <span className="relative flex h-[56%] flex-none items-center justify-center bg-(--senpai) bg-[radial-gradient(circle_at_18%_22%,rgb(255_255_255/0.13)_0_16%,transparent_17%),radial-gradient(circle_at_84%_82%,rgb(255_255_255/0.1)_0_24%,transparent_25%)]">
+                <span className="flex size-28 items-center justify-center rounded-full bg-(--senpai-soft)">
+                  <span aria-hidden="true" className="block w-[69px]">
                     {avatar}
                   </span>
                 </span>
-                <span className="absolute top-1.5 left-2 text-[10px] font-bold text-white/80 lg:top-2.5 lg:left-3 lg:text-[13px]">
+                <span className="absolute top-2.5 left-3 text-[13px] font-bold text-white/80">
                   No.{String(i + 1).padStart(2, "0")}
                 </span>
               </span>
-              <span className="flex flex-col gap-[3px] px-[9px] pt-2 pb-2.5 lg:flex-1 lg:justify-center lg:gap-1 lg:px-[18px] lg:py-3.5">
-                <span className="text-sm font-black text-slate-900 lg:text-xl">{s.name}</span>
-                <span className="text-[10.5px] leading-[1.45] font-bold text-(--senpai-text) lg:text-[12.5px]">
+              <span className="flex flex-1 flex-col justify-center gap-1 px-[18px] py-3.5">
+                <span className="text-xl font-black text-slate-900">{s.name}</span>
+                <span className="text-[12.5px] leading-[1.45] font-bold text-(--senpai-text)">
                   {s.role}
                 </span>
-                <span className="hidden text-xs text-slate-600 lg:block">得意：{s.skill}</span>
+                <span className="text-xs text-slate-600">得意：{s.skill}</span>
               </span>
             </button>
           ))}
