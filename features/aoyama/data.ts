@@ -22,8 +22,8 @@ export type PhaseCopy = {
   cta: TwoLines & { path: "/join" | "/about/events" };
   /** 最後の入会案内のセクションの見出し */
   joinTitle: string;
-  /** 所属ごとの「最初の一歩」 */
-  firstStep: Record<Door, TwoLines>;
+  /** 所属ごとの案内の、仮入会のボタンの上の小さな補足 */
+  doorJoinSub: string;
 };
 
 /** 4月からは体験会に来てほしいので、ヒーローのボタンの行き先を年間行事（体験会の日程）に変える */
@@ -31,16 +31,7 @@ export const PHASE_COPY: Record<Phase, PhaseCopy> = {
   before: {
     cta: { sub: "仮入会・合格後からOK", main: "入学前から Discord に参加する", path: "/join" },
     joinTitle: "入学前から、Discord に参加する。",
-    firstStep: {
-      gakkan: {
-        main: "2〜3月：合格者向けのオンライン Python 入門・質問会（予定）",
-        sub: "合格したら、入学前から参加できます",
-      },
-      bunkei: {
-        main: "いま：Discord で先輩に質問できます",
-        sub: "4月：1回でひとつ持ち帰れる体験会（予定）",
-      },
-    },
+    doorJoinSub: "所属は入力済み・合格後からOK",
   },
   after: {
     cta: {
@@ -49,16 +40,7 @@ export const PHASE_COPY: Record<Phase, PhaseCopy> = {
       path: "/about/events",
     },
     joinTitle: "Discord に参加して、体験会へ。",
-    firstStep: {
-      gakkan: {
-        main: "4月：体験会と、青山の定例がスタート",
-        sub: "日程は Discord でお知らせします",
-      },
-      bunkei: {
-        main: "4月：1回でひとつ持ち帰れる体験会（予定）",
-        sub: "日程は Discord でお知らせします",
-      },
-    },
+    doorJoinSub: "所属は入力済み・日程は Discord で",
   },
 };
 
@@ -115,47 +97,75 @@ export function joinHref(from: string, aff?: Door | "other"): string {
 export const FOUNDING_APPLY_URL = "https://auth.digitart.jp/contact";
 
 /** 所属ごとの入り口に書く Q&A。founding が true の答えの下に、立ち上げメンバーの募集への案内を付ける */
-type DoorQa = { q: string; a: string; founding?: boolean };
+type DoorQa = {
+  q: string;
+  a: string;
+  /** 答えの後に続ける、入学前（3月まで）か4月からかで変わる一文 */
+  aByPhase?: Record<Phase, string>;
+  /** 答えの下に「先輩の紹介を見る」を付ける */
+  senpaiLink?: boolean;
+};
 
 export const DOOR_FAQ: Record<Door, DoorQa[]> = {
   gakkan: [
     {
-      q: "学環には、上級生がいないけど？",
-      a: "統計や機械学習を経験した相模原の先輩に、Discord でいつでも相談できます。",
+      q: "上級生がいないけど、相談できる人はいる？",
+      a: "統計や機械学習の質問には、相模原の先輩がDiscordで答えます。",
+      aByPhase: {
+        before: "4月からは、青山の定例でも先輩と直接話せます。",
+        after: "青山の定例でも、先輩と直接話せます。",
+      },
+      senpaiLink: true,
+    },
+    {
+      q: "数学やプログラミングが、まだ不安。",
+      a: "高校までの数学で始められます。プログラミングは新入生講座で、ゼロから一緒に書いていきます。",
     },
     {
       q: "授業の勉強とつながる？",
-      a: "講義で扱った手法を、実データやアプリで試す応用会を開きます（2027年5月〜・予定）。",
+      a: "講義で扱った手法を、実データやアプリで試す応用会を開く予定です。自分の手で確かめながら、理解を深められます。",
     },
     {
       q: "1期生として、何ができる？",
-      a: "先輩のいない課程で、学び方や集まり方を自分たちでつくれます。",
-      founding: true,
+      a: "先輩のいない課程で、学び方や集まり方を自分たちで決められます。青山支部の立ち上げに加わることもできます。",
     },
   ],
   bunkei: [
     {
       q: "理系じゃないけど、大丈夫？",
-      a: "大丈夫です。いろいろな学部のメンバーがいて、新入生の多くが未経験から始めています。",
+      a: "大丈夫です。新入生の多くがプログラミング未経験から始めていて、いろいろな学部のメンバーがいます。",
+      senpaiLink: true,
     },
     {
       q: "コードを書かない役割もある？",
-      a: "あります。チームには、企画やデザインの担当もいます。",
+      a: "あります。チームには、企画やデザイン、発表の担当もいます。コードは新入生講座でゼロから覚えられます。",
+    },
+    {
+      q: "何がつくれるようになる？",
+      a: "生成AIを使ったアプリや、自分のWebページなど。体験会では、1回でひとつ完成させて持ち帰れます（予定）。",
     },
     {
       q: "入って、何が得られる？",
-      a: "仲間とひとつのものをつくりきった経験は、面接で話せる具体的なエピソードになります。",
-      founding: true,
+      a: "仲間とひとつのものを最後までつくりきった経験です。自分の役割と工夫を具体的に話せるので、面接でも語れるエピソードになります。",
     },
   ],
 };
 
-/** 文系学部の人の入り口に載せる、先輩のひとこと（SENPAI のくろむの一言を短くしたもの） */
-export const BUNKEI_SENPAI_VOICE = {
-  quote:
-    "純粋な理系ではない学部から、技術の世界に入りました。学部や経験を問わず、ゼロから作品をつくれる場所です。",
-  by: "くろむ（文理融合の学部・Webアプリ開発）",
-} as const;
+/**
+ * 所属ごとの案内に載せる、先輩のひとこと。
+ * どちらも本人に確認する前の仮の文面なので、ページに「仮の文面」と表示する。決まったら差し替え、provisional を外す
+ */
+export const DOOR_VOICES: Record<Door, { quote: string; by: string; provisional: boolean }> = {
+  gakkan: { quote: "（未定）", by: "相模原の先輩", provisional: true },
+  bunkei: {
+    quote: "学部は関係なく、最初の1作から一緒につくれます。",
+    by: "くろむ（文理融合の学部）",
+    provisional: true,
+  },
+};
+
+/** 所属ごとの案内の「今できること」 */
+export const DOOR_NOW = "いま：Discord で先輩に質問できます";
 
 /** 青山の定例の概要。相模原の活動日は lib/faq.ts・features/events/data.ts と同じ値を書いているので、あちらを直したらここも直す */
 export const WEEKLY_FACTS = [

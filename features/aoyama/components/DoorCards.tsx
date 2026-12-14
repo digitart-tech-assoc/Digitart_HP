@@ -7,25 +7,23 @@ import { type Door, DOORS, parseDoor } from "@/features/aoyama/data";
 type DoorCardsProps = {
   /** 所属ごとのパネルの中身 */
   panels: Record<Door, React.ReactNode>;
-  /** カードを開いたときに見えるイラスト */
-  art: Record<Door, React.ReactNode>;
 };
 
 const CARDS: Record<
   Door,
-  { title: string; question: string; promise: React.ReactNode; tagline: string; tone: string }
+  { title: string; question: string; promise: React.ReactNode; label: string; tone: string }
 > = {
   gakkan: {
     title: "学環の1期生へ",
     question: "上級生がいなくても、大丈夫？",
     promise: (
       <>
-        授業で学ぶ統計・Pythonを、
+        上級生がいなくても、
         <br />
-        仲間と“動くもの”にする。
+        先輩がいる。
       </>
     ),
-    tagline: "上級生がいなくても、先輩がいる。",
+    label: "学環の人へ",
     tone: "[--door:var(--color-brand-800)] [--door-soft:var(--color-brand-100)]",
   },
   bunkei: {
@@ -33,17 +31,17 @@ const CARDS: Record<
     question: "理系じゃなくても、大丈夫？",
     promise: (
       <>
-        未経験から、
+        未経験から作品づくりまで、
         <br />
-        AIで何かをつくってみたい人へ。
+        支えます。
       </>
     ),
-    tagline: "未経験から作品づくりまで、支えます。",
+    label: "文系学部の人へ",
     tone: "[--door:var(--color-aoyama-bunkei)] [--door-soft:var(--color-aoyama-bunkei-soft)]",
   },
 };
 
-// ハイドレーションが終わったか。終わるまでは（JS が動かないときも）両方のパネルを見せる
+// ハイドレーションが終わったか。終わるまでは（JS が動かないときも）両方のパネルを縦に並べて見せる
 const subscribe = () => () => {};
 function useHydrated() {
   return useSyncExternalStore(
@@ -54,10 +52,10 @@ function useHydrated() {
 }
 
 /**
- * 「あなたは、どちら？」の所属のカード。押すとカードが裏返り、その所属の案内が開く。
+ * 「あなたは、どちら？」の所属のカード。押すとカードが裏返り、その所属の案内が開く。もう一度押すと閉じる。
  * ヒーローの「学環の人へ」などのリンク（#for-<所属>）と、外部からのリンク（?door=<所属>）で、最初に開く所属を選べる
  */
-export function DoorCards({ panels, art }: DoorCardsProps) {
+export function DoorCards({ panels }: DoorCardsProps) {
   const [door, setDoor] = useState<Door | null>(null);
   const hydrated = useHydrated();
 
@@ -71,9 +69,14 @@ export function DoorCards({ panels, art }: DoorCardsProps) {
     return () => window.removeEventListener("hashchange", sync);
   }, []);
 
+  // 片方を開いている間は、2つのパネルを同じ場所に重ね、開いていないほうは見えないまま高さだけを残す。
+  // カードを切り替えても、下に続く内容の位置が動かないようにするため
+  const stacked = hydrated && door !== null;
+
   return (
-    <div className="flex flex-col gap-[22px]">
-      <div className="flex flex-col gap-3 lg:flex-row lg:gap-5">
+    <div className="flex flex-col gap-3.5 lg:gap-5">
+      <p className="text-[12.5px] font-bold text-slate-600">あてはまる方を、タップしてください</p>
+      <div className="flex gap-2 lg:gap-3.5">
         {DOORS.map((d) => {
           const card = CARDS[d];
           const open = door === d;
@@ -85,42 +88,42 @@ export function DoorCards({ panels, art }: DoorCardsProps) {
               aria-expanded={hydrated ? open : true}
               aria-controls={`panel-${d}`}
               onClick={() => setDoor(open ? null : d)}
-              className={`group h-[150px] w-full cursor-pointer rounded-[22px] transition-[opacity,filter] duration-400 perspective-[1200px] focus-visible:ring-2 focus-visible:ring-brand-700 focus-visible:ring-offset-4 focus-visible:outline-none lg:h-60 lg:flex-1 lg:rounded-[28px] ${card.tone} ${
-                dimmed ? "opacity-45 grayscale-60" : ""
+              className={`group h-[104px] min-w-0 flex-1 cursor-pointer rounded-[20px] transition-[opacity,filter] duration-350 perspective-[1200px] focus-visible:ring-2 focus-visible:ring-brand-700 focus-visible:ring-offset-4 focus-visible:outline-none lg:h-60 lg:rounded-[28px] ${card.tone} ${
+                dimmed ? "opacity-50 grayscale-50 hover:opacity-80" : ""
               }`}
             >
               <span
                 className={`relative block size-full transition-transform duration-800 ease-[cubic-bezier(.3,1.3,.5,1)] transform-3d motion-reduce:transition-none ${
-                  open ? "rotate-y-180" : "group-hover:-rotate-y-12"
+                  open ? "rotate-y-180" : "group-hover:-rotate-y-10"
                 }`}
               >
                 {/* 表（閉じているとき）。どちらも選んでいない間は、押せることが伝わるよう小さく揺らす */}
                 <span
-                  className={`absolute inset-0 flex flex-col items-center justify-center gap-1.5 rounded-[22px] bg-(--door) bg-[radial-gradient(circle_at_20%_20%,rgb(255_255_255/0.12)_0_18%,transparent_19%),radial-gradient(circle_at_80%_85%,rgb(255_255_255/0.1)_0_22%,transparent_23%)] text-white shadow-[0_18px_40px_-18px_rgb(15_23_42/0.5)] backface-hidden lg:gap-3 lg:rounded-[28px] ${
+                  className={`absolute inset-0 flex flex-col justify-center gap-[3px] rounded-[20px] bg-(--door) bg-[radial-gradient(circle_at_20%_20%,rgb(255_255_255/0.12)_0_18%,transparent_19%),radial-gradient(circle_at_80%_85%,rgb(255_255_255/0.1)_0_22%,transparent_23%)] px-3.5 text-left text-white shadow-[0_18px_40px_-18px_rgb(15_23_42/0.5)] backface-hidden lg:items-center lg:gap-3 lg:rounded-[28px] lg:text-center ${
                     door === null ? "aoyama-wiggle" : ""
                   } ${d === "bunkei" ? "[animation-delay:1.5s]" : ""}`}
                 >
-                  <span className="text-[13px] font-bold tracking-[0.14em] opacity-80">
+                  <span className="hidden text-[13px] font-bold tracking-[0.14em] opacity-80 lg:block">
                     TAP TO OPEN
                   </span>
-                  <span className="text-xl font-black lg:text-2xl">{card.title}</span>
-                  <span className="text-[14.5px] font-bold opacity-90 lg:text-[17px]">
+                  <span className="text-[15px] font-black lg:text-2xl">{card.title}</span>
+                  <span className="text-xs leading-[1.45] font-bold opacity-90 lg:text-[17px]">
                     {card.question}
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className="absolute right-2.5 bottom-2 text-[10px] font-bold tracking-[0.12em] opacity-70 lg:hidden"
+                  >
+                    TAP
                   </span>
                 </span>
                 {/* 裏（開いたとき） */}
-                <span className="absolute inset-0 flex rotate-y-180 items-center gap-3 rounded-[22px] border-3 border-(--door) bg-white px-4 py-3.5 text-left backface-hidden lg:gap-[18px] lg:rounded-[28px] lg:p-6">
-                  <span className="w-[84px] flex-none lg:w-[150px]">{art[d]}</span>
-                  <span className="flex flex-col gap-2">
-                    <span className="self-start rounded-full bg-(--door-soft) px-2.5 py-1 text-xs font-black text-(--door)">
-                      あなたのカード
-                    </span>
-                    <span className="text-[15.5px] leading-normal font-black text-slate-900 lg:text-[19px]">
-                      {card.promise}
-                    </span>
-                    <span className="hidden text-[13.5px] font-black text-(--door) lg:block">
-                      {card.tagline}
-                    </span>
+                <span className="absolute inset-0 flex rotate-y-180 flex-col justify-center gap-1 rounded-[20px] border-[2.5px] border-(--door) bg-white px-3 text-left backface-hidden lg:items-center lg:gap-3 lg:rounded-[28px] lg:border-3 lg:p-6 lg:text-center">
+                  <span className="text-[11px] font-black text-(--door) lg:rounded-full lg:bg-(--door-soft) lg:px-2.5 lg:py-1 lg:text-xs">
+                    あなたへの約束
+                  </span>
+                  <span className="text-[13px] leading-[1.45] font-black text-slate-900 lg:text-2xl lg:leading-normal">
+                    {card.promise}
                   </span>
                 </span>
               </span>
@@ -129,28 +132,26 @@ export function DoorCards({ panels, art }: DoorCardsProps) {
         })}
       </div>
 
-      {DOORS.map((d) => (
-        <div
-          key={d}
-          id={`panel-${d}`}
-          role="region"
-          aria-label={d === "gakkan" ? "学環の人へ" : "文系学部の人へ"}
-          hidden={hydrated && door !== d}
-          className="aoyama-sheet-in"
-        >
-          {panels[d]}
-        </div>
-      ))}
-
-      {door !== null && (
-        <button
-          type="button"
-          onClick={() => setDoor(null)}
-          className="inline-flex min-h-11 items-center gap-2 self-start rounded-full border-[1.5px] border-slate-300 bg-white px-4 text-[13px] font-bold text-slate-600"
-        >
-          ↺ 選び直す・もう一方も見る
-        </button>
-      )}
+      <div className={stacked ? "grid" : "flex flex-col gap-5"}>
+        {DOORS.map((d) => {
+          const ghost = stacked && door !== d;
+          return (
+            <div
+              key={d}
+              id={`panel-${d}`}
+              role="region"
+              aria-label={CARDS[d].label}
+              hidden={hydrated && door === null}
+              inert={ghost}
+              className={`${stacked ? "[grid-area:1/1]" : ""} ${
+                ghost ? "invisible" : "aoyama-panel-in"
+              } ${CARDS[d].tone}`}
+            >
+              {panels[d]}
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 }

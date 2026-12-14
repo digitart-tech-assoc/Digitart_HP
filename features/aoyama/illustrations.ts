@@ -49,10 +49,10 @@ export const readDeclarationTitleSvg = () => readSvg("declaration-title.svg");
  * 動きは features/aoyama/components/aoyamaIllustrations.css に書いている
  */
 
-/** 所属のカードを開いたときに見える小さな積み木と、所属ごとの案内に添えるイラスト（学環: 伸びていく棒グラフと折れ線、文系学部: 画面の横に積み上がるブロック） */
+/** 所属ごとの案内に添えるイラスト（学環: 伸びていく棒グラフと折れ線、文系学部: 画面の横に積み上がるブロック） */
 export const readDoorSvgs = () => ({
-  card: { gakkan: readSvg("door-gakkan-card.svg"), bunkei: readSvg("door-bunkei-card.svg") },
-  panel: { gakkan: readSvg("door-gakkan.svg"), bunkei: readSvg("door-bunkei.svg") },
+  gakkan: readSvg("door-gakkan.svg"),
+  bunkei: readSvg("door-bunkei.svg"),
 });
 
 /** 1年目の流れの上に置く、芽から旗の立つ柱まで、少しずつ伸びていくブロック */

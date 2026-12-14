@@ -13,10 +13,11 @@ import { SenpaiDeck } from "@/features/aoyama/components/SenpaiDeck";
 import { StickyJoinCta } from "@/features/aoyama/components/StickyJoinCta";
 import {
   ALUMNI_NOTE,
-  BUNKEI_SENPAI_VOICE,
   ctaHref,
   type Door,
   DOOR_FAQ,
+  DOOR_NOW,
+  DOOR_VOICES,
   FEATURED_WORKS,
   FOUNDING_APPLY_URL,
   FOUNDING_PROMISES,
@@ -257,140 +258,102 @@ function Hero({ builtOn }: { builtOn: string }) {
 
 /* ── For you（所属ごとの入り口） ─────────────────────── */
 
-/** 所属ごとの色。学環は brand の緑、文系学部は aoyama-bunkei */
-const DOOR_TONES: Record<Door, string> = {
-  gakkan:
-    "[--door:var(--color-brand-800)] [--door-soft:var(--color-brand-100)] [--door-muted:var(--color-brand-300)]",
-  bunkei:
-    "[--door:var(--color-aoyama-bunkei)] [--door-soft:var(--color-aoyama-bunkei-soft)] [--door-muted:var(--color-aoyama-bunkei-muted)]",
+const DOOR_JOIN_LABELS: Record<Door, string> = {
+  gakkan: "学環の人として仮入会する",
+  bunkei: "文系学部の人として仮入会する",
 };
 
-const DOOR_PANELS: Record<
-  Door,
-  { promise: string; consult: string; joinLabel: string; feature: React.ReactNode }
-> = {
-  gakkan: {
-    promise: "上級生がいなくても、先輩がいる。",
-    consult: "講座担当のくろむ・みぎ",
-    joinLabel: "学環の人として仮入会する",
-    feature: (
-      <>
-        <p className="text-[12.5px] font-black text-(--door)">未経験から始める入口：新入生講座</p>
-        <p className="text-[14.5px] leading-[1.9] text-slate-900">
-          相模原では、まず新入生講座で基礎を学び、そのあと「わかば創作会」でチームの作品を1つつくります。いきなり作品や記事を求めることはありません。
-        </p>
-        <p className="text-[13px] leading-[1.8] font-bold text-(--door)">
-          青山版の新入生講座は、統計・Python の授業とつながる内容で開く予定です（2027年5月〜）。
-        </p>
-      </>
-    ),
-  },
-  bunkei: {
-    promise: "未経験から作品づくりまで、支えます。",
-    consult: "くろむ（文理融合の学部）",
-    joinLabel: "文系学部の人として仮入会する",
-    feature: (
-      <>
-        <p className="text-[12.5px] font-black text-(--door)">
-          文系に近い学部から始めた先輩のひとこと
-        </p>
-        <p className="text-[15px] leading-[1.9] font-bold text-slate-900">
-          「{BUNKEI_SENPAI_VOICE.quote}」
-        </p>
-        <p className="text-[13px] font-bold text-(--door)">{BUNKEI_SENPAI_VOICE.by}</p>
-      </>
-    ),
-  },
-};
-
-function DoorPanel({ door, builtOn }: { door: Door; builtOn: string }) {
-  const panel = DOOR_PANELS[door];
+/** 所属ごとの案内。色（--door など）は DoorCards が所属ごとに付ける */
+function DoorPanel({ door, builtOn, svg }: { door: Door; builtOn: string; svg: string }) {
+  const voice = DOOR_VOICES[door];
   return (
-    <div
-      className={`flex flex-col gap-5 rounded-[26px] bg-(--door-soft) px-4 py-[22px] lg:gap-6 lg:rounded-[36px] lg:p-10 ${DOOR_TONES[door]}`}
-    >
-      <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-start lg:gap-12">
-        <div className="flex flex-col gap-4">
-          <p className="text-[13px] font-black text-(--door)">あなたへの約束</p>
-          <p className="text-xl font-black text-slate-900 lg:text-2xl">{panel.promise}</p>
-          <dl className="mt-1.5 flex flex-col gap-2.5">
-            {DOOR_FAQ[door].map((item) => (
-              <div
-                key={item.q}
-                className="overflow-hidden rounded-[20px] bg-white lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"
-              >
-                <dt className="flex items-center gap-3 border-b-2 border-dashed border-slate-100 px-[18px] py-4 text-base leading-normal font-black text-slate-900 lg:border-r-2 lg:border-b-0 lg:px-[22px] lg:py-5 lg:text-[16.5px]">
-                  <span aria-hidden="true" className="text-2xl font-bold text-(--door-muted)">
-                    Q
-                  </span>
-                  {item.q}
-                </dt>
-                <dd className="flex flex-col justify-center gap-1 px-[18px] py-4 lg:px-[22px] lg:py-5">
-                  <p className="flex items-center gap-3 text-[14.5px] leading-[1.8] text-slate-600">
-                    <span aria-hidden="true" className="text-2xl font-bold text-(--door)">
-                      A
-                    </span>
-                    {item.a}
-                  </p>
-                  {item.founding && (
-                    <a
-                      href={`#${FOUNDING_SECTION_ID}`}
-                      className="ml-[38px] inline-flex min-h-11 items-center self-start text-[13.5px] font-bold text-brand-800 underline decoration-brand-300 underline-offset-[5px]"
-                    >
-                      運営にも関わってみたい人へ →
-                    </a>
-                  )}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-        <div className="flex flex-col gap-4">
-          <InlineSvg
-            svg={readDoorSvgs().panel[door]}
-            className="w-full max-w-[340px] self-center"
-          />
-          <div className="flex flex-col gap-2 rounded-[20px] bg-white px-6 py-[22px]">
-            {panel.feature}
+    <div className="flex flex-col gap-4 rounded-[22px] bg-(--door-soft) px-3.5 py-4 lg:grid lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] lg:items-start lg:gap-7 lg:rounded-[26px] lg:p-6">
+      <dl className="flex flex-col gap-2">
+        {DOOR_FAQ[door].map((item) => (
+          <div
+            key={item.q}
+            className="flex flex-col gap-1 rounded-[14px] bg-white px-3.5 py-[11px] lg:px-[18px] lg:py-3.5"
+          >
+            <dt className="text-sm font-black text-slate-900 lg:text-[15px]">
+              <span aria-hidden="true" className="mr-2 text-(--door)">
+                Q
+              </span>
+              {item.q}
+            </dt>
+            <dd className="text-[13px] leading-[1.75] text-slate-600 lg:text-sm">
+              {item.a}
+              {item.aByPhase && (
+                <ByPhase
+                  builtOn={builtOn}
+                  before={item.aByPhase.before}
+                  after={item.aByPhase.after}
+                />
+              )}
+              {item.senpaiLink && (
+                <>
+                  <br />
+                  <a
+                    href="#senpai"
+                    className="mt-0.5 inline-block font-bold text-(--door) underline underline-offset-[3px]"
+                  >
+                    先輩の紹介を見る →
+                  </a>
+                </>
+              )}
+            </dd>
           </div>
-        </div>
-      </div>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <div className="flex flex-col gap-2 rounded-[20px] bg-white px-6 py-[22px]">
-          <p className="text-[12.5px] font-black text-(--door)">相談できる先輩</p>
-          <p className="text-[15px] leading-[1.7] font-black text-slate-900">{panel.consult}</p>
-          <a href="#senpai" className="self-start text-[13px] font-bold text-(--door)">
-            先輩の紹介を見る →
-          </a>
-        </div>
-        <div className="flex flex-col gap-2 rounded-[20px] bg-white px-6 py-[22px]">
-          <p className="text-[12.5px] font-black text-(--door)">最初の一歩</p>
+        ))}
+      </dl>
+      <div className="flex flex-col gap-4">
+        {/* イラストは PC 幅だけ。スマホ幅では案内を短くするため出さない */}
+        <InlineSvg svg={svg} className="hidden w-full max-w-[230px] self-center lg:block" />
+        <figure className="flex items-start gap-2.5 rounded-[14px] bg-white/55 px-3.5 py-3 lg:px-4 lg:py-3.5">
+          <span
+            aria-hidden="true"
+            className="flex-none text-[30px] leading-[0.9] font-bold text-(--door)"
+          >
+            “
+          </span>
+          <span className="flex flex-col gap-1">
+            <blockquote className="text-sm leading-[1.6] font-bold text-slate-900 lg:text-[15px]">
+              {voice.quote}
+            </blockquote>
+            <figcaption className="text-xs text-slate-600">
+              {voice.by}
+              {voice.provisional && (
+                <span className="ml-1 rounded-full bg-white px-2 py-px text-[10.5px] font-bold text-amber-700">
+                  仮の文面
+                </span>
+              )}
+            </figcaption>
+          </span>
+        </figure>
+        <div className="flex flex-col gap-2.5">
           <Phased
             builtOn={builtOn}
-            render={({ firstStep }) => (
-              <>
-                <p className="text-[15px] leading-[1.7] font-black text-slate-900">
-                  {firstStep[door].main}
-                </p>
-                <p className="text-[13px] leading-[1.7] text-slate-600">{firstStep[door].sub}</p>
-              </>
+            render={({ doorJoinSub }) => (
+              <PillLink
+                href={joinHref("door", door)}
+                sub={doorJoinSub}
+                main={DOOR_JOIN_LABELS[door]}
+                tone="door"
+                className="w-full lg:w-auto lg:self-start"
+              />
             )}
           />
+          <p className="flex gap-2 text-[12.5px] leading-[1.6] text-slate-600">
+            <span className="flex-none rounded-md bg-white px-2 py-px text-[11px] font-black text-(--door)">
+              今できること
+            </span>
+            <span>{DOOR_NOW}</span>
+          </p>
+          <a
+            href={`#${FOUNDING_SECTION_ID}`}
+            className="self-start text-[13px] font-bold text-(--door) underline underline-offset-[3px]"
+          >
+            運営にも関わってみたい人へ →
+          </a>
         </div>
-      </div>
-      <div className="flex flex-col items-start gap-1.5">
-        <PillLink
-          href={joinHref("door", door)}
-          sub="所属は入力済み・入学前（合格後）からOK"
-          main={panel.joinLabel}
-          tone="door"
-        />
-        <a
-          href="#roadmap"
-          className="inline-flex min-h-11 items-center text-[13.5px] font-bold text-(--door)"
-        >
-          1年の流れを見る（Roadmap）→
-        </a>
       </div>
     </div>
   );
@@ -412,13 +375,9 @@ function ForYou({ builtOn }: { builtOn: string }) {
           lead="理工系だけのサークルではありません。統計データサイエンス学環の人にも、文系学部の人にも、それぞれの入り口があります。"
         />
         <DoorCards
-          art={{
-            gakkan: <InlineSvg svg={doorSvgs.card.gakkan} />,
-            bunkei: <InlineSvg svg={doorSvgs.card.bunkei} />,
-          }}
           panels={{
-            gakkan: <DoorPanel door="gakkan" builtOn={builtOn} />,
-            bunkei: <DoorPanel door="bunkei" builtOn={builtOn} />,
+            gakkan: <DoorPanel door="gakkan" builtOn={builtOn} svg={doorSvgs.gakkan} />,
+            bunkei: <DoorPanel door="bunkei" builtOn={builtOn} svg={doorSvgs.bunkei} />,
           }}
         />
       </div>
