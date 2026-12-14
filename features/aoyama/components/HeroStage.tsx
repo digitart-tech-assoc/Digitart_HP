@@ -127,7 +127,7 @@ export function HeroStage({ title, illustration, lead, actions }: HeroStageProps
       ref={heroRef}
       data-stage={stage}
       aria-label="青山強化宣言"
-      className="aoyama-hero relative h-[min(100svh,812px)] min-h-160 overflow-hidden bg-aoyama-ground pt-16 lg:h-auto lg:min-h-0"
+      className="aoyama-hero relative h-[min(100svh,812px)] min-h-160 overflow-hidden bg-white pt-16 lg:h-auto lg:min-h-0 lg:bg-aoyama-ground"
     >
       {/* オープニングの幕。どこを押しても飛ばせる */}
       <div className="aoyama-opening absolute inset-0 z-10 bg-aoyama-ground" onClick={finish}>
@@ -152,11 +152,17 @@ export function HeroStage({ title, illustration, lead, actions }: HeroStageProps
       </div>
 
       <div className="relative flex h-full flex-col justify-end lg:block lg:h-[900px]">
-        {/* 校舎のイラスト。スマホ幅ではヒーローの背景として上 70% の高さに置き、キャンパス（イラストの横 57% の位置）を
-            画面の中央に合わせる。PC 幅では幅 2560px のものを中央に置く。どちらも画面からはみ出す分は隠す */}
+        {/* 校舎のイラスト。スマホ幅では画面幅の 135%（タブレット幅は 120%）で置いて全体が見渡せる引きの縮尺にし、
+            キャンパス（イラストの横 57% の位置）を画面の中央に合わせる。PC 幅では幅 2560px のものを中央に置く。
+            どちらも画面からはみ出す分は隠す */}
         <div className="absolute inset-0 overflow-hidden">
-          <div className="absolute top-0 left-1/2 h-[70%] -translate-x-[57%] lg:h-[900px] lg:w-[2560px] lg:-translate-x-1/2">
+          <div className="absolute top-0 left-1/2 w-[135%] -translate-x-[57%] md:w-[120%] lg:h-[900px] lg:w-[2560px] lg:-translate-x-1/2">
             {illustration}
+            {/* スマホ幅ではイラストの下端が途切れて見えないよう、下の白背景になじませる */}
+            <div
+              aria-hidden="true"
+              className="absolute inset-x-0 bottom-0 h-[35%] bg-linear-to-b from-transparent to-white lg:hidden"
+            />
             {/* 2560px より広い画面で、イラストの左右の端が途切れて見えないよう、背景の色になじませる */}
             <div
               aria-hidden="true"
@@ -170,7 +176,7 @@ export function HeroStage({ title, illustration, lead, actions }: HeroStageProps
           {/* スマホ幅では、下に重ねる文字を読みやすくするため、イラストの下側を白くぼかす */}
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-[linear-gradient(180deg,transparent_40%,rgb(255_255_255/0.9)_60%,#fff_72%)] lg:hidden"
+            className="absolute inset-0 bg-[linear-gradient(180deg,transparent_36%,rgb(255_255_255/0.9)_54%,#fff_66%)] lg:hidden"
           />
           {/* 文字を読みやすくするため、PC 幅では見出しの後ろのイラストを薄くする。
               画面の幅が変わっても文字とずれないよう、見出しと同じ max-w-7xl を基準に置く */}

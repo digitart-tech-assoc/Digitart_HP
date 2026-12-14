@@ -54,22 +54,18 @@ export function CampusIllustration({ sources }: { sources: CampusSources }) {
         media={`not all and ${LG_QUERY}`}
         crossOrigin="anonymous"
       />
-      {/* スマホ幅ではヒーローの高さに合わせ、幅は縦横比から決める（はみ出す分は HeroStage が隠す） */}
+      {/* 幅は親（HeroStage）に合わせ、高さは縦横比から決める（はみ出す分は HeroStage が隠す） */}
       <div
         role="img"
         aria-label="真っ白な青山の街並みの中で、青山キャンパスの校舎だけが色づくイラスト"
-        className="aoyama-kv h-full lg:h-auto [&>svg]:block [&>svg]:h-full [&>svg]:w-auto [&>svg]:max-w-none lg:[&>svg]:h-auto lg:[&>svg]:w-full"
+        className="aoyama-kv [&>svg]:block [&>svg]:h-auto [&>svg]:w-full"
         dangerouslySetInnerHTML={{ __html: svg }}
       />
       {/* JS が動かないときは、演出なしの完成形を画像として出す */}
       <noscript>
         <picture>
           <source media={LG_QUERY} srcSet={sources.wide} />
-          <img
-            src={sources.narrow}
-            alt=""
-            className="block h-full w-auto max-w-none lg:h-auto lg:w-full"
-          />
+          <img src={sources.narrow} alt="" className="block h-auto w-full" />
         </picture>
       </noscript>
     </>
