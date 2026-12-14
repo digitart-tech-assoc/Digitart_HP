@@ -775,9 +775,9 @@ const JOIN_SECTION_ID = "join";
 
 function FirstStep({ builtOn }: { builtOn: string }) {
   return (
-    <section id={JOIN_SECTION_ID} className="bg-aoyama-ground">
-      <div className={`${CONTAINER} pt-16 pb-28 lg:py-28`}>
-        <div className="grid items-center gap-8 rounded-[28px] bg-brand-800 px-5 py-10 text-white lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-14 lg:rounded-[40px] lg:p-14">
+    <section id={JOIN_SECTION_ID} className="bg-brand-800 text-white">
+      <div className={`${CONTAINER} py-16 lg:py-28`}>
+        <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-14">
           <div className="flex flex-col gap-4">
             <div className="flex flex-col gap-2.5">
               <Label onDark>First step</Label>
@@ -812,12 +812,12 @@ function FirstStep({ builtOn }: { builtOn: string }) {
             ))}
           </div>
         </div>
-        <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2">
+        <ul className="mt-10 flex flex-wrap gap-x-6 gap-y-2 lg:mt-14">
           {RELATED_LINKS.map((link) => (
             <li key={link.href}>
               <Link
                 href={link.href}
-                className="inline-flex min-h-10 items-center border-b-[1.5px] border-brand-200 text-sm font-bold text-brand-800"
+                className="inline-flex min-h-10 items-center border-b-[1.5px] border-brand-400 text-sm font-bold text-brand-100"
               >
                 {link.label}
               </Link>
