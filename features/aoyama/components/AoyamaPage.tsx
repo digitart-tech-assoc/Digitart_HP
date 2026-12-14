@@ -10,7 +10,6 @@ import { DoorCards } from "@/features/aoyama/components/DoorCards";
 import { HeroStage } from "@/features/aoyama/components/HeroStage";
 import { RoadmapTimeline } from "@/features/aoyama/components/RoadmapTimeline";
 import { SenpaiDeck } from "@/features/aoyama/components/SenpaiDeck";
-import { StickyJoinCta } from "@/features/aoyama/components/StickyJoinCta";
 import {
   ALUMNI_NOTE,
   ctaHref,
@@ -63,11 +62,10 @@ type PillLinkProps = {
   /** 濃い緑の面の上に置くときは light（白い面のボタン）。door は所属ごとの色（--door）で塗る */
   tone?: "dark" | "light" | "door";
   className?: string;
-  id?: string;
 };
 
 /** 補足つきの大きなボタン。入会・応募など、このページで押してほしい操作に使う */
-function PillLink({ href, sub, main, tone = "dark", className = "", id }: PillLinkProps) {
+function PillLink({ href, sub, main, tone = "dark", className = "" }: PillLinkProps) {
   const isExternal = /^https?:\/\//.test(href);
   const classes = `inline-flex min-h-15 items-center justify-between gap-4 rounded-full py-2 pr-2 pl-6 transition-transform duration-300 hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-brand-700 focus-visible:ring-offset-2 focus-visible:outline-none ${
     {
@@ -98,11 +96,11 @@ function PillLink({ href, sub, main, tone = "dark", className = "", id }: PillLi
     </>
   );
   return isExternal ? (
-    <a id={id} href={href} target="_blank" rel="noopener noreferrer" className={classes}>
+    <a href={href} target="_blank" rel="noopener noreferrer" className={classes}>
       {content}
     </a>
   ) : (
-    <Link id={id} href={href} className={classes}>
+    <Link href={href} className={classes}>
       {content}
     </Link>
   );
@@ -170,9 +168,6 @@ function Phased({
   );
 }
 
-/** 画面の下に固定するボタンを、ヒーローのボタンが見えている間は隠すための id */
-const HERO_CTA_ID = "hero-cta";
-
 /* ── ヒーロー ──────────────────────────────────── */
 
 function Hero({ builtOn }: { builtOn: string }) {
@@ -213,7 +208,6 @@ function Hero({ builtOn }: { builtOn: string }) {
                 builtOn={builtOn}
                 render={({ cta }) => (
                   <PillLink
-                    id={HERO_CTA_ID}
                     href={ctaHref(cta, "hero")}
                     sub={cta.sub}
                     main={cta.main}
@@ -795,20 +789,6 @@ export function AoyamaPage() {
       <Members />
       <FoundingMembers />
       <FirstStep builtOn={builtOn} />
-      {/* sticky は自分の本来の位置より下には動かないため、ページの最後に置いて、そこまで画面の下に留める */}
-      <StickyJoinCta hideWhileVisibleId={HERO_CTA_ID} hideAfterVisibleId={JOIN_SECTION_ID}>
-        <Phased
-          builtOn={builtOn}
-          render={({ cta }) => (
-            <PillLink
-              href={ctaHref(cta, "sticky")}
-              sub={cta.sub}
-              main={cta.main}
-              className="w-full shadow-[0_10px_28px_rgb(15_23_42/0.28)]"
-            />
-          )}
-        />
-      </StickyJoinCta>
     </div>
   );
 }

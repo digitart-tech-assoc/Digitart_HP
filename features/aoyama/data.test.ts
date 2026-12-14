@@ -18,7 +18,7 @@ describe("getPhaseCopy", () => {
   it("4月1日からは、体験会の日程に案内する", () => {
     const copy = getPhaseCopy("2027-04-01");
     expect(copy.cta.main).toBe("体験会の日程を見て、申し込む");
-    expect(ctaHref(copy.cta, "sticky")).toBe("/about/events?from=sticky");
+    expect(ctaHref(copy.cta, "hero")).toBe("/about/events?from=hero");
     expect(getPhaseCopy("2027-05-10").joinTitle).toBe("Discord に参加して、体験会へ。");
   });
 });
