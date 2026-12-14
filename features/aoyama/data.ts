@@ -3,36 +3,90 @@
  * 2027年度の青山キャンパスでの活動は計画の段階なので、日程・内容は「予定」として書き、決まったらここを直す。
  */
 
-/** 体験会・仮入会の案内を「入学前」から「4月以降」の文言に切り替える日（日本時間） */
+/** 体験会・仮入会の案内を「入学前」から「4月以降」の表示に切り替える日（日本時間） */
 export const APRIL_SWITCH_DATE = "2027-04-01";
 
-/** 入学前（3月まで）か、4月以降かで変わる文言 */
-export type JoinCopy = {
-  /** ボタンの上の小さな補足 */
-  ctaSub: string;
-  /** ボタンの文言 */
-  ctaMain: string;
+/** 入学前（3月まで）か、4月以降か */
+export type Phase = "before" | "after";
+
+export function getPhase(today: string): Phase {
+  return today >= APRIL_SWITCH_DATE ? "after" : "before";
+}
+
+/** 1行目を大きく、2行目を小さく書く案内 */
+type TwoLines = { main: string; sub: string };
+
+/** 入学前（3月まで）か、4月以降かで変わる文言とリンク */
+export type PhaseCopy = {
+  /** ヒーローと画面の下のボタン。sub はボタンの上の小さな補足。path は行き先（ctaHref でクエリを付ける） */
+  cta: TwoLines & { path: "/join" | "/about/events" };
   /** 最後の入会案内のセクションの見出し */
   joinTitle: string;
+  /** 所属ごとの「最初の一歩」 */
+  firstStep: Record<Door, TwoLines>;
 };
 
-/**
- * 今日（YYYY-MM-DD）に合わせた入会の文言を返す。
- * ページは静的に生成されるため、ビルドした日で判定する（4月以降の最初の main へのマージによる再ビルドから切り替わる）
- */
-export function getJoinCopy(today: string): JoinCopy {
-  if (today >= APRIL_SWITCH_DATE) {
-    return {
-      ctaSub: "体験会の日程は Discord でお知らせ",
-      ctaMain: "Discord に参加して、体験会へ",
-      joinTitle: "Discord に参加して、体験会へ。",
-    };
-  }
-  return {
-    ctaSub: "仮入会・合格後からOK",
-    ctaMain: "入学前から Discord に参加する",
+/** 4月からは体験会に来てほしいので、ヒーローのボタンの行き先を年間行事（体験会の日程）に変える */
+export const PHASE_COPY: Record<Phase, PhaseCopy> = {
+  before: {
+    cta: { sub: "仮入会・合格後からOK", main: "入学前から Discord に参加する", path: "/join" },
     joinTitle: "入学前から、Discord に参加する。",
-  };
+    firstStep: {
+      gakkan: {
+        main: "2〜3月：合格者向けのオンライン Python 入門・質問会（予定）",
+        sub: "合格したら、入学前から参加できます",
+      },
+      bunkei: {
+        main: "いま：Discord で先輩に質問できます",
+        sub: "4月：1回でひとつ持ち帰れる体験会（予定）",
+      },
+    },
+  },
+  after: {
+    cta: {
+      sub: "4月の体験会・仮入会はここから",
+      main: "体験会の日程を見て、申し込む",
+      path: "/about/events",
+    },
+    joinTitle: "Discord に参加して、体験会へ。",
+    firstStep: {
+      gakkan: {
+        main: "4月：体験会と、青山の定例がスタート",
+        sub: "日程は Discord でお知らせします",
+      },
+      bunkei: {
+        main: "4月：1回でひとつ持ち帰れる体験会（予定）",
+        sub: "日程は Discord でお知らせします",
+      },
+    },
+  },
+};
+
+/** ヒーロー・画面の下のボタンのリンク。どのボタンから来たかを from に付ける */
+export function ctaHref(cta: PhaseCopy["cta"], from: string): string {
+  return `${cta.path}?${new URLSearchParams({ from }).toString()}`;
+}
+
+/** 今日（YYYY-MM-DD）に合わせた文言を返す */
+export function getPhaseCopy(today: string): PhaseCopy {
+  return PHASE_COPY[getPhase(today)];
+}
+
+/**
+ * 1年目の流れ（ROADMAP）のうち、今日がどこにあたるか。
+ * index より前の項目は終わったものとして説明を畳み、index の項目に「いまここ」を付ける
+ */
+export function getRoadmapPosition(today: string): { index: number; label: string } {
+  if (getPhase(today) === "before") return { index: 0, label: "入学前" };
+  const year = Number(today.slice(0, 4));
+  const month = Number(today.slice(5, 7));
+  const label = `${year}年${month}月`;
+  // 2028年以降は、最後の「青山祭に出展」に留める
+  if (year > 2027 || month >= 10) return { index: 5, label };
+  if (month <= 4) return { index: 1, label };
+  if (month === 5) return { index: 2, label };
+  if (month <= 7) return { index: 3, label };
+  return { index: 4, label };
 }
 
 /** 入り口を分ける所属。URL の ?door= と #for-<所属> に使う */
@@ -57,46 +111,51 @@ export function joinHref(from: string, aff?: Door | "other"): string {
   return `/join?${params.toString()}`;
 }
 
-/** 立ち上げメンバーへの応募先。カジュアル面談の日程を相談するため、問い合わせフォームにする */
+/** 立ち上げメンバーの募集の、話を聞く申し込み先。説明会の日程を個別に相談するため、問い合わせフォームにする */
 export const FOUNDING_APPLY_URL = "https://auth.digitart.jp/contact";
 
-/** 学環の人に向けた、統計・機械学習の記事（content/news のコラム） */
-export const GAKKAN_ARTICLES = [
-  {
-    href: "/news/2026-12-02-tabpfn-4",
-    title: "TabPFN-4 を試したコラム",
-    desc: "表形式データの機械学習モデルを、先輩が実際に動かして検証しました。",
-  },
-  {
-    href: "/news/2026-12-01-llm-dice",
-    title: "Gemini の乱数を検証したコラム",
-    desc: "生成AIが出す「1〜100のランダムな数」がどれだけ偏るかを、統計で確かめました。",
-  },
-] as const;
+/** 所属ごとの入り口に書く Q&A。founding が true の答えの下に、立ち上げメンバーの募集への案内を付ける */
+type DoorQa = { q: string; a: string; founding?: boolean };
 
-/** 文系学部の人に向けた Q&A */
-export const BUNKEI_FAQ = [
-  {
-    q: "理系じゃないけど、大丈夫？",
-    a: "いろいろな学部のメンバーがいます。相模原でも、新入生の多くがプログラミング未経験から始めています。",
-  },
-  {
-    q: "コードを書かない役割もある？",
-    a: "あります。デザイン・企画・広報も、プロダクトづくりの大事な役割です。",
-  },
-  {
-    q: "何がつくれるようになる？",
-    a: "生成AIを使ったアプリや、自分のWebページなど。1回でひとつ持ち帰れる体験会を準備しています。",
-  },
-  {
-    q: "就活の役に立つ？",
-    a: "仲間とひとつのものをつくりきった経験は、面接で話せる具体的なエピソードになります。",
-  },
-  {
-    q: "ほかのサークルと掛け持ちできる？",
-    a: "できます。入会費1,000円のみで、年会費はかかりません。",
-  },
-] as const;
+export const DOOR_FAQ: Record<Door, DoorQa[]> = {
+  gakkan: [
+    {
+      q: "学環には、上級生がいないけど？",
+      a: "統計や機械学習を経験した相模原の先輩に、Discord でいつでも相談できます。",
+    },
+    {
+      q: "授業の勉強とつながる？",
+      a: "講義で扱った手法を、実データやアプリで試す応用会を開きます（2027年5月〜・予定）。",
+    },
+    {
+      q: "1期生として、何ができる？",
+      a: "先輩のいない課程で、学び方や集まり方を自分たちでつくれます。",
+      founding: true,
+    },
+  ],
+  bunkei: [
+    {
+      q: "理系じゃないけど、大丈夫？",
+      a: "大丈夫です。いろいろな学部のメンバーがいて、新入生の多くが未経験から始めています。",
+    },
+    {
+      q: "コードを書かない役割もある？",
+      a: "あります。チームには、企画やデザインの担当もいます。",
+    },
+    {
+      q: "入って、何が得られる？",
+      a: "仲間とひとつのものをつくりきった経験は、面接で話せる具体的なエピソードになります。",
+      founding: true,
+    },
+  ],
+};
+
+/** 文系学部の人の入り口に載せる、先輩のひとこと（SENPAI のくろむの一言を短くしたもの） */
+export const BUNKEI_SENPAI_VOICE = {
+  quote:
+    "純粋な理系ではない学部から、技術の世界に入りました。学部や経験を問わず、ゼロから作品をつくれる場所です。",
+  by: "くろむ（文理融合の学部・Webアプリ開発）",
+} as const;
 
 /** 青山の定例の概要。相模原の活動日は lib/faq.ts・features/events/data.ts と同じ値を書いているので、あちらを直したらここも直す */
 export const WEEKLY_FACTS = [
@@ -184,16 +243,26 @@ export const FEATURED_WORKS = [
 
 /** 相模原での実績。features/stats/data.ts と同じ値を書いているので、あちらを直したらここも直す */
 export const TRACK_RECORD = [
-  { value: "105", unit: "名", label: "メンバー", note: "2026年5月時点" },
-  { value: "54", unit: "回", label: "対面で集まった回数", note: "2025年度" },
+  { value: "105", unit: "名", label: "メンバー", note: "2026年5月時点", icon: "members" },
+  { value: "54", unit: "回", label: "対面で集まった回数", note: "2025年度", icon: "meetings" },
   {
     value: "4.1",
     unit: "万件",
     label: "Discordでのやりとり",
     note: "2025年度・キャンパスをこえて",
+    icon: "discord",
   },
-  { value: "7", unit: "年", label: "相模原での歴史", note: "2019年、5人の勉強会から" },
+  {
+    value: "7",
+    unit: "年",
+    label: "相模原での歴史",
+    note: "2019年、5人の勉強会から",
+    icon: "history",
+  },
 ] as const;
+
+export const ALUMNI_NOTE =
+  "卒業生は、IT企業・インターネットインフラ企業・コンサルティングファームなどへ。";
 
 export type Senpai = {
   name: string;
@@ -203,6 +272,8 @@ export type Senpai = {
   work: { title: string; href: string };
   /** 本人から寄稿してもらった一言。まだのときは出さない */
   quote?: string;
+  /** カードと紹介の色。先輩ごとに変えて、どのカードの紹介かを見分けやすくする */
+  tone: "green" | "teal";
 };
 
 /** 青山の定例で講座を担当する先輩。氏名は出さず、サイトで公開しているハンドルネームだけを書く */
@@ -213,6 +284,7 @@ export const SENPAI: Senpai[] = [
     faculty: "文理融合の学部",
     skill: "Webアプリ開発・サーバー構築",
     work: { title: "hit & blow", href: "/about/works" },
+    tone: "green",
     quote:
       "純粋な理系ではない学部から、技術の世界に入りました。学部や経験を問わず、ゼロから作品をつくれる場所です。一緒に面白いものをつくりましょう。",
   },
@@ -222,34 +294,15 @@ export const SENPAI: Senpai[] = [
     faculty: "理系学部",
     skill: "Web制作・デザイン",
     work: { title: "AGU Drink Finder", href: "/about/works" },
+    tone: "teal",
   },
 ];
 
-export const TRUST_BADGES = [
-  "青山学院大学 公認学生団体",
-  "会則を公開しています",
-  "メンバー105名・対面54回（2025年度）",
-] as const;
-
-/** 立ち上げメンバーに「お願いしたいこと」と「得られること」 */
-export const FOUNDING_ASKS = [
-  "週1回の定例に来る",
-  "役割を1つ持つ（司会・教室申請・SNS・講座の補助・会計の補助など）",
-  "11月から、青山支部の運営を担う",
-  "自分も手を動かして、つくる",
-] as const;
-
-export const FOUNDING_GAINS = [
-  "新しい組織を、ゼロから立ち上げる経験",
-  "企画や予算を、自分たちで決める裁量",
-  "幹部会への参加",
-] as const;
-
-export const FOUNDING_SCHEDULE = [
-  { when: "2〜3月", what: "募集開始・入学前のオンライン企画" },
-  { when: "4月", what: "応募受付・カジュアル面談" },
-  { when: "5月末", what: "立ち上げメンバー5〜6名が決定" },
-  { when: "11月", what: "青山支部の役職へ" },
+/** 立ち上げメンバーになると、できること */
+export const FOUNDING_PROMISES = [
+  "企画を自分たちで決められる",
+  "組織をゼロから立ち上げた経験になる",
+  "相模原の先輩が伴走します",
 ] as const;
 
 /** 最後の入会案内で選ぶ所属 */

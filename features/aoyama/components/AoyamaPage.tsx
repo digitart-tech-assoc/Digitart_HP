@@ -1,32 +1,43 @@
-import { ArrowRight, Check } from "lucide-react";
+import "./aoyamaIllustrations.css";
+
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 
 import { ImageWithFallback } from "@/components/ui/ImageWithFallback";
-import { AlumniIllustration } from "@/features/aoyama/components/AlumniIllustration";
-import { DoorTabs } from "@/features/aoyama/components/DoorTabs";
+import { ByPhase } from "@/features/aoyama/components/ByPhase";
+import { DoorCards } from "@/features/aoyama/components/DoorCards";
 import { HeroStage } from "@/features/aoyama/components/HeroStage";
+import { RoadmapTimeline } from "@/features/aoyama/components/RoadmapTimeline";
+import { SenpaiDeck } from "@/features/aoyama/components/SenpaiDeck";
 import { StickyJoinCta } from "@/features/aoyama/components/StickyJoinCta";
 import {
-  BUNKEI_FAQ,
+  ALUMNI_NOTE,
+  BUNKEI_SENPAI_VOICE,
+  ctaHref,
+  type Door,
+  DOOR_FAQ,
   FEATURED_WORKS,
   FOUNDING_APPLY_URL,
-  FOUNDING_ASKS,
-  FOUNDING_GAINS,
-  FOUNDING_SCHEDULE,
-  GAKKAN_ARTICLES,
-  getJoinCopy,
+  FOUNDING_PROMISES,
   JOIN_AFFILIATIONS,
   joinHref,
-  type JoinCopy,
+  PHASE_COPY,
+  type PhaseCopy,
   PLAN_IDEAS,
   RELATED_LINKS,
-  ROADMAP,
-  SENPAI,
   TRACK_RECORD,
-  TRUST_BADGES,
   WEEKLY_FACTS,
 } from "@/features/aoyama/data";
-import { CAMPUS_SVG, DECLARATION_TITLE_SVG } from "@/features/aoyama/illustrations";
+import {
+  CAMPUS_SVG,
+  DECLARATION_TITLE_SVG,
+  DOOR_CARD_SVG,
+  DOOR_SVG,
+  JOIN_SVG,
+  ROADMAP_SVG,
+  SENPAI_SVG,
+  STAT_SVG,
+} from "@/features/aoyama/illustrations";
 import { HERO_MODE_SCRIPT } from "@/features/aoyama/opening";
 import { todayInTokyo } from "@/lib/date";
 
@@ -48,40 +59,49 @@ type PillLinkProps = {
   href: string;
   sub: string;
   main: string;
-  /** 濃い緑の面の上に置くときは light（白い面のボタン） */
-  tone?: "dark" | "light";
+  /** 濃い緑の面の上に置くときは light（白い面のボタン）。door は所属ごとの色（--door）で塗る */
+  tone?: "dark" | "light" | "door";
   className?: string;
+  id?: string;
 };
 
 /** 補足つきの大きなボタン。入会・応募など、このページで押してほしい操作に使う */
-function PillLink({ href, sub, main, tone = "dark", className = "" }: PillLinkProps) {
+function PillLink({ href, sub, main, tone = "dark", className = "", id }: PillLinkProps) {
   const isExternal = /^https?:\/\//.test(href);
   const classes = `inline-flex min-h-15 items-center justify-between gap-4 rounded-full py-2 pr-2 pl-6 transition-transform duration-300 hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-brand-700 focus-visible:ring-offset-2 focus-visible:outline-none ${
-    tone === "dark"
-      ? "bg-brand-800 text-white shadow-[0_8px_22px_rgb(67_96_29/0.25)]"
-      : "border-[1.5px] border-brand-200 bg-white text-brand-800"
+    {
+      dark: "bg-brand-800 text-white shadow-[0_8px_22px_rgb(67_96_29/0.25)]",
+      light: "border-[1.5px] border-brand-200 bg-white text-brand-800",
+      door: "bg-(--door) text-white shadow-[0_8px_22px_rgb(15_23_42/0.18)]",
+    }[tone]
   } ${className}`;
   const content = (
     <>
       <span className="flex flex-col leading-[1.3]">
         <span
-          className={`text-xs font-semibold ${tone === "dark" ? "text-brand-100" : "text-brand-800"}`}
+          className={`text-xs font-semibold ${tone === "light" ? "text-brand-800" : "text-white/85"}`}
         >
           {sub}
         </span>
         <span className="text-base font-black">{main}</span>
       </span>
       <ArrowCircle
-        className={`size-11 ${tone === "dark" ? "bg-white text-brand-800" : "bg-brand-800 text-white"}`}
+        className={`size-11 ${
+          {
+            dark: "bg-white text-brand-800",
+            light: "bg-brand-800 text-white",
+            door: "bg-white text-(--door)",
+          }[tone]
+        }`}
       />
     </>
   );
   return isExternal ? (
-    <a href={href} target="_blank" rel="noopener noreferrer" className={classes}>
+    <a id={id} href={href} target="_blank" rel="noopener noreferrer" className={classes}>
       {content}
     </a>
   ) : (
-    <Link href={href} className={classes}>
+    <Link id={id} href={href} className={classes}>
       {content}
     </Link>
   );
@@ -136,33 +156,46 @@ function SectionHeader({ label, title, lead, onDark = false }: SectionHeaderProp
   );
 }
 
-/** チェックの印つきの箇条書き */
-function CheckList({ items, onDark = false }: { items: readonly string[]; onDark?: boolean }) {
+/** public/images/aoyama-initiative/ の SVG を、そのまま描画する（features/aoyama/illustrations.ts） */
+function InlineSvg({ svg, className = "" }: { svg: string; className?: string }) {
   return (
-    <ul className="flex flex-col gap-2.5">
-      {items.map((item) => (
-        <li
-          key={item}
-          className={`flex gap-2.5 text-sm leading-[1.8] lg:text-[15px] ${onDark ? "" : "text-slate-600"}`}
-        >
-          <Check
-            aria-hidden="true"
-            strokeWidth={3}
-            className={`mt-[3px] size-5 flex-none ${onDark ? "text-brand-200" : "text-brand-logo"}`}
-          />
-          <span>{item}</span>
-        </li>
-      ))}
-    </ul>
+    <span
+      aria-hidden="true"
+      className={`block [&>svg]:h-auto [&>svg]:w-full ${className}`}
+      dangerouslySetInnerHTML={{ __html: svg }}
+    />
   );
 }
 
 /** ページの横幅と左右の余白 */
 const CONTAINER = "mx-auto max-w-7xl px-4 lg:px-10";
 
+/**
+ * 入学前（3月まで）と4月からで変わる部分。両方をサーバーで描画しておき、閲覧した日で選ぶ（ByPhase）。
+ * builtOn はページをビルドした日で、サーバーで描画するときはこの日で選ぶ
+ */
+function Phased({
+  builtOn,
+  render,
+}: {
+  builtOn: string;
+  render: (copy: PhaseCopy) => React.ReactNode;
+}) {
+  return (
+    <ByPhase
+      builtOn={builtOn}
+      before={render(PHASE_COPY.before)}
+      after={render(PHASE_COPY.after)}
+    />
+  );
+}
+
+/** 画面の下に固定するボタンを、ヒーローのボタンが見えている間は隠すための id */
+const HERO_CTA_ID = "hero-cta";
+
 /* ── ヒーロー ──────────────────────────────────── */
 
-function Hero({ copy }: { copy: JoinCopy }) {
+function Hero({ builtOn }: { builtOn: string }) {
   return (
     <>
       {/* 演出の有無を、ヒーローを描画する前に決める（features/aoyama/opening.ts） */}
@@ -194,7 +227,17 @@ function Hero({ copy }: { copy: JoinCopy }) {
         }
         actions={
           <div className="flex flex-col items-start gap-3.5">
-            <PillLink href={joinHref("hero")} sub={copy.ctaSub} main={copy.ctaMain} />
+            <Phased
+              builtOn={builtOn}
+              render={({ cta }) => (
+                <PillLink
+                  id={HERO_CTA_ID}
+                  href={ctaHref(cta, "hero")}
+                  sub={cta.sub}
+                  main={cta.main}
+                />
+              )}
+            />
             <div className="flex flex-wrap items-center gap-x-[18px] gap-y-1.5 text-sm font-bold">
               <a
                 href="#for-gakkan"
@@ -221,135 +264,146 @@ function Hero({ copy }: { copy: JoinCopy }) {
 
 /* ── For you（所属ごとの入り口） ─────────────────────── */
 
-function GakkanPanel() {
+/** 所属ごとの色。学環は brand の緑、文系学部は aoyama-bunkei */
+const DOOR_TONES: Record<Door, string> = {
+  gakkan:
+    "[--door:var(--color-brand-800)] [--door-soft:var(--color-brand-100)] [--door-muted:var(--color-brand-300)]",
+  bunkei:
+    "[--door:var(--color-aoyama-bunkei)] [--door-soft:var(--color-aoyama-bunkei-soft)] [--door-muted:var(--color-aoyama-bunkei-muted)]",
+};
+
+const DOOR_PANELS: Record<
+  Door,
+  { promise: string; consult: string; joinLabel: string; feature: React.ReactNode }
+> = {
+  gakkan: {
+    promise: "上級生がいなくても、先輩がいる。",
+    consult: "講座担当のくろむ・みぎ",
+    joinLabel: "学環の人として仮入会する",
+    feature: (
+      <>
+        <p className="text-[12.5px] font-black text-(--door)">未経験から始める入口：新入生講座</p>
+        <p className="text-[14.5px] leading-[1.9] text-slate-900">
+          相模原では、まず新入生講座で基礎を学び、そのあと「わかば創作会」でチームの作品を1つつくります。いきなり作品や記事を求めることはありません。
+        </p>
+        <p className="text-[13px] leading-[1.8] font-bold text-(--door)">
+          青山版の新入生講座は、統計・Python の授業とつながる内容で開く予定です（2027年5月〜）。
+        </p>
+      </>
+    ),
+  },
+  bunkei: {
+    promise: "未経験から作品づくりまで、支えます。",
+    consult: "くろむ（文理融合の学部）",
+    joinLabel: "文系学部の人として仮入会する",
+    feature: (
+      <>
+        <p className="text-[12.5px] font-black text-(--door)">
+          文系に近い学部から始めた先輩のひとこと
+        </p>
+        <p className="text-[15px] leading-[1.9] font-bold text-slate-900">
+          「{BUNKEI_SENPAI_VOICE.quote}」
+        </p>
+        <p className="text-[13px] font-bold text-(--door)">{BUNKEI_SENPAI_VOICE.by}</p>
+      </>
+    ),
+  },
+};
+
+function DoorPanel({ door, builtOn }: { door: Door; builtOn: string }) {
+  const panel = DOOR_PANELS[door];
   return (
-    <div className="flex flex-col gap-6 lg:gap-8">
-      <div className="flex flex-col gap-[18px] lg:grid lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:items-start lg:gap-12">
+    <div
+      className={`flex flex-col gap-5 rounded-[26px] bg-(--door-soft) px-4 py-[22px] lg:gap-6 lg:rounded-[36px] lg:p-10 ${DOOR_TONES[door]}`}
+    >
+      <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-start lg:gap-12">
         <div className="flex flex-col gap-4">
-          <p className="text-sm font-bold text-brand-800">統計データサイエンス学環の1期生へ</p>
-          <h3 className="text-[25px] leading-normal font-black text-slate-900 lg:text-[34px]">
-            授業で学ぶ統計・Pythonを、
-            <br />
-            <span className="text-brand-800">仲間と“動くもの”にする。</span>
-          </h3>
-          <CheckList
-            items={[
-              "上級生のいない学環でも、統計や機械学習を経験した相模原の先輩に相談できます。",
-              "データ分析・可視化・機械学習を使った作品を、チームでつくります。",
-              "つくったものは、そのままポートフォリオになります。",
-            ]}
-          />
-          <a
-            href="#senpai"
-            className="inline-flex min-h-11 items-center gap-2.5 self-start border-b-2 border-brand-200 text-sm font-bold text-brand-800"
-          >
-            相談できる先輩：講座担当のくろむ・みぎ
-            <ArrowCircle className="size-[26px] bg-brand-200 text-brand-800" />
+          <p className="text-[13px] font-black text-(--door)">あなたへの約束</p>
+          <p className="text-xl font-black text-slate-900 lg:text-2xl">{panel.promise}</p>
+          <dl className="mt-1.5 flex flex-col gap-2.5">
+            {DOOR_FAQ[door].map((item) => (
+              <div
+                key={item.q}
+                className="overflow-hidden rounded-[20px] bg-white lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"
+              >
+                <dt className="flex items-center gap-3 border-b-2 border-dashed border-slate-100 px-[18px] py-4 text-base leading-normal font-black text-slate-900 lg:border-r-2 lg:border-b-0 lg:px-[22px] lg:py-5 lg:text-[16.5px]">
+                  <span aria-hidden="true" className="text-2xl font-bold text-(--door-muted)">
+                    Q
+                  </span>
+                  {item.q}
+                </dt>
+                <dd className="flex flex-col justify-center gap-1 px-[18px] py-4 lg:px-[22px] lg:py-5">
+                  <p className="flex items-center gap-3 text-[14.5px] leading-[1.8] text-slate-600">
+                    <span aria-hidden="true" className="text-2xl font-bold text-(--door)">
+                      A
+                    </span>
+                    {item.a}
+                  </p>
+                  {item.founding && (
+                    <a
+                      href={`#${FOUNDING_SECTION_ID}`}
+                      className="ml-[38px] inline-flex min-h-11 items-center self-start text-[13.5px] font-bold text-brand-800 underline decoration-brand-300 underline-offset-[5px]"
+                    >
+                      運営にも関わってみたい人へ →
+                    </a>
+                  )}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+        <div className="flex flex-col gap-4">
+          <InlineSvg svg={DOOR_SVG[door]} className="w-full max-w-[340px] self-center" />
+          <div className="flex flex-col gap-2 rounded-[20px] bg-white px-6 py-[22px]">
+            {panel.feature}
+          </div>
+        </div>
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div className="flex flex-col gap-2 rounded-[20px] bg-white px-6 py-[22px]">
+          <p className="text-[12.5px] font-black text-(--door)">相談できる先輩</p>
+          <p className="text-[15px] leading-[1.7] font-black text-slate-900">{panel.consult}</p>
+          <a href="#senpai" className="self-start text-[13px] font-bold text-(--door)">
+            先輩の紹介を見る →
           </a>
         </div>
-        <div className="flex flex-col gap-2.5 rounded-[26px] bg-brand-800 p-[22px] text-white lg:p-[30px]">
-          <span className="text-[13px] font-semibold text-brand-200">
-            Applied session ／ 2027年5月〜（予定）
-          </span>
-          <span className="text-xl leading-normal font-black lg:text-2xl">
-            学環の授業の、応用会。
-          </span>
-          <span className="text-[14.5px] leading-[1.9] text-brand-100">
-            講義で扱った手法を、実データやアプリで試します。答えを写す場ではなく、自分の手でつくる場です。
-          </span>
-        </div>
-      </div>
-      <div className="flex flex-col gap-3">
-        <p className="text-sm font-black text-slate-900">統計・機械学習を扱う先輩たちの記事</p>
-        <div className="grid gap-3 lg:grid-cols-2">
-          {GAKKAN_ARTICLES.map((article) => (
-            <Link
-              key={article.href}
-              href={article.href}
-              className="flex flex-col gap-2 rounded-[20px] bg-white p-[22px] transition-[translate,box-shadow] duration-300 hover:-translate-y-1.5 hover:shadow-[0_18px_40px_rgb(15_23_42/0.12)]"
-            >
-              <span className="text-xs font-semibold text-brand-800">Column</span>
-              <span className="text-[17px] leading-normal font-black text-slate-900">
-                {article.title}
-              </span>
-              <span className="text-[13.5px] leading-[1.8] text-slate-600">{article.desc}</span>
-              <span className="mt-1 inline-flex items-center gap-2 text-[13px] font-bold text-brand-800">
-                読む
-                <ArrowCircle className="size-6 bg-brand-800 text-white" />
-              </span>
-            </Link>
-          ))}
-        </div>
-      </div>
-      <PillLink
-        href={joinHref("door", "gakkan")}
-        sub="所属は入力済み・入学前（合格後）からOK"
-        main="学環の人として仮入会する"
-        className="self-start"
-      />
-    </div>
-  );
-}
-
-function BunkeiPanel() {
-  return (
-    <div className="flex flex-col gap-6 lg:gap-8">
-      <div className="flex flex-col gap-[18px] lg:grid lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:items-start lg:gap-12">
-        <div className="flex flex-col gap-4">
-          <p className="text-sm font-bold text-brand-800">青山の文系学部のあなたへ</p>
-          <h3 className="text-[25px] leading-normal font-black text-slate-900 lg:text-[34px]">
-            未経験から、
-            <br />
-            <span className="text-brand-800">AIで何かをつくってみたい人へ。</span>
-          </h3>
-          <p className="text-base leading-[1.8] font-black text-slate-900 lg:text-[17px]">
-            未経験から作品づくりまで、私たちが支えます。
-          </p>
-          <CheckList
-            items={[
-              "つくれるもの：生成AIを使ったアプリや、自分のWebページ。",
-              "コード以外の役割：デザイン・企画・広報からでも、プロダクトづくりに関われます。",
-              "就活で話せる経験：仲間とつくりきった実績が残ります。",
-            ]}
+        <div className="flex flex-col gap-2 rounded-[20px] bg-white px-6 py-[22px]">
+          <p className="text-[12.5px] font-black text-(--door)">最初の一歩</p>
+          <Phased
+            builtOn={builtOn}
+            render={({ firstStep }) => (
+              <>
+                <p className="text-[15px] leading-[1.7] font-black text-slate-900">
+                  {firstStep[door].main}
+                </p>
+                <p className="text-[13px] leading-[1.7] text-slate-600">{firstStep[door].sub}</p>
+              </>
+            )}
           />
         </div>
-        <div className="flex flex-col gap-2.5">
-          {BUNKEI_FAQ.map((item, i) => (
-            <details
-              key={item.q}
-              open={i === 0}
-              className="group rounded-[18px] bg-white px-5 py-1"
-            >
-              <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 text-base font-black text-slate-900 [&::-webkit-details-marker]:hidden">
-                <span aria-hidden="true" className="text-xl font-bold text-brand-300">
-                  Q.
-                </span>
-                {item.q}
-              </summary>
-              <p className="flex gap-2.5 pb-[18px] text-[14.5px] leading-[1.85] text-slate-600">
-                <span aria-hidden="true" className="font-bold text-brand-800">
-                  A.
-                </span>
-                {item.a}
-              </p>
-            </details>
-          ))}
-        </div>
       </div>
-      <PillLink
-        href={joinHref("door", "bunkei")}
-        sub="所属は入力済み・入学前（合格後）からOK"
-        main="文系学部の人として仮入会する"
-        className="self-start"
-      />
+      <div className="flex flex-col items-start gap-1.5">
+        <PillLink
+          href={joinHref("door", door)}
+          sub="所属は入力済み・入学前（合格後）からOK"
+          main={panel.joinLabel}
+          tone="door"
+        />
+        <a
+          href="#roadmap"
+          className="inline-flex min-h-11 items-center text-[13.5px] font-bold text-(--door)"
+        >
+          1年の流れを見る（Roadmap）→
+        </a>
+      </div>
     </div>
   );
 }
 
-function ForYou() {
+function ForYou({ builtOn }: { builtOn: string }) {
   return (
     <section id="for-you" className="relative scroll-mt-16 bg-brand-50">
-      {/* ヒーローの「学環の人へ」「文系学部の人へ」のリンク先。DoorTabs が URL の # を見て所属を切り替える */}
+      {/* ヒーローの「学環の人へ」「文系学部の人へ」のリンク先。DoorCards が URL の # を見て所属のカードを開く */}
       <span id="for-gakkan" className="absolute top-0 scroll-mt-16" />
       <span id="for-bunkei" className="absolute top-0 scroll-mt-16" />
       <div
@@ -360,7 +414,16 @@ function ForYou() {
           title="あなたは、どちら？"
           lead="理工系だけのサークルではありません。統計データサイエンス学環の人にも、文系学部の人にも、それぞれの入り口があります。"
         />
-        <DoorTabs panels={{ gakkan: <GakkanPanel />, bunkei: <BunkeiPanel /> }} />
+        <DoorCards
+          art={{
+            gakkan: <InlineSvg svg={DOOR_CARD_SVG.gakkan} />,
+            bunkei: <InlineSvg svg={DOOR_CARD_SVG.bunkei} />,
+          }}
+          panels={{
+            gakkan: <DoorPanel door="gakkan" builtOn={builtOn} />,
+            bunkei: <DoorPanel door="bunkei" builtOn={builtOn} />,
+          }}
+        />
       </div>
     </section>
   );
@@ -471,9 +534,9 @@ function EveryWeek() {
 
 /* ── Roadmap（1年目の流れ） ─────────────────────────── */
 
-function Roadmap() {
+function Roadmap({ builtOn }: { builtOn: string }) {
   return (
-    <section className="bg-aoyama-ground">
+    <section id="roadmap" className="scroll-mt-16 bg-aoyama-ground">
       <div className={`${CONTAINER} flex flex-col gap-6 pt-16 pb-10 lg:gap-11 lg:pt-28 lg:pb-18`}>
         <SectionHeader
           label="Roadmap"
@@ -486,38 +549,9 @@ function Roadmap() {
           }
           lead="相模原で続けてきた「講座で学ぶ → チームでつくる → 学園祭で見せる」流れを、青山でも。すべて予定で、内容は青山キャンパスに合わせて決めていきます。"
         />
-        <div className="relative">
-          {/* 時間の流れを表す線。スマホ幅では縦、PC 幅では横 */}
-          <span
-            aria-hidden="true"
-            className="absolute top-2 bottom-2 left-[8px] w-0.5 bg-gradient-to-b from-brand-logo to-brand-200 lg:right-0 lg:bottom-auto lg:left-[9px] lg:h-0.5 lg:w-auto lg:bg-gradient-to-r"
-          />
-          <ol className="relative grid gap-7 lg:grid-cols-6 lg:gap-6">
-            {ROADMAP.map((step, i) => (
-              <li
-                key={step.when}
-                className="relative flex flex-col gap-1.5 pl-9 lg:gap-2.5 lg:pt-[34px] lg:pl-0"
-              >
-                <span
-                  aria-hidden="true"
-                  className={`absolute top-0.5 left-0 size-[18px] rotate-45 rounded-md shadow-[0_0_0_6px_var(--color-aoyama-ground)] lg:top-0 ${
-                    i === ROADMAP.length - 1 ? "bg-brand-800" : "bg-brand-logo"
-                  }`}
-                />
-                <p className="flex items-baseline gap-2.5 lg:flex-col lg:gap-2.5">
-                  <span className="text-xl font-bold text-brand-800 lg:text-[22px]">
-                    {step.when}
-                  </span>
-                  <span className="text-[12.5px] font-bold text-brand-800">{step.tag}</span>
-                </p>
-                <span className="text-base leading-normal font-black text-slate-900 lg:text-[17px]">
-                  {step.title}
-                </span>
-                <span className="text-[13.5px] leading-[1.8] text-slate-600">{step.desc}</span>
-              </li>
-            ))}
-          </ol>
-        </div>
+        {/* 6つの項目の上に横長のイラストを置く。縦に並ぶスマホ幅では合わないので出さない */}
+        <InlineSvg svg={ROADMAP_SVG} className="-mb-6 hidden reveal lg:block" />
+        <RoadmapTimeline builtOn={builtOn} />
         <div className="flex flex-col gap-3 rounded-[22px] bg-brand-50 px-5 py-5 lg:px-7 lg:py-6">
           <p className="text-sm font-black text-slate-900">
             5月以降の企画案
@@ -546,7 +580,7 @@ function Roadmap() {
 function TrackRecord() {
   return (
     <section id="track" className="bg-aoyama-ground">
-      <div className={`${CONTAINER} flex flex-col gap-8 pt-16 lg:gap-12 lg:pt-30`}>
+      <div className={`${CONTAINER} flex flex-col gap-8 pt-16 pb-16 lg:gap-12 lg:pt-30 lg:pb-0`}>
         <SectionHeader
           label="Track Record"
           title={
@@ -558,6 +592,34 @@ function TrackRecord() {
           }
           lead="2019年、相模原キャンパスで5人の勉強会として始まりました。プログラミングがはじめての状態から、学び、作品をつくり、学園祭で展示する。その積み重ねを、青山にも持ち込みます。"
         />
+        <div className="flex flex-col gap-2.5 lg:gap-4">
+          <dl className="grid grid-cols-2 gap-2.5 lg:grid-cols-4 lg:gap-4">
+            {TRACK_RECORD.map((stat) => (
+              <div
+                key={stat.label}
+                className="flex reveal flex-col gap-1.5 rounded-[22px] bg-white px-5 py-5 lg:px-[26px] lg:py-6"
+              >
+                <InlineSvg svg={STAT_SVG[stat.icon]} className="order-0 mb-1.5 w-14 lg:w-[76px]" />
+                <dt className="order-2 text-sm font-bold text-slate-900 lg:text-[15px]">
+                  {stat.label}
+                </dt>
+                <dd className="order-1 flex items-baseline gap-1 text-brand-800">
+                  <span className="text-[44px] leading-none font-semibold lg:text-[60px]">
+                    {stat.value}
+                  </span>
+                  <span className="text-base font-bold lg:text-[17px]">{stat.unit}</span>
+                </dd>
+                <dd className="order-3 text-[12.5px] leading-[1.6] text-slate-600">{stat.note}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="flex flex-wrap items-baseline gap-x-4 gap-y-1.5 rounded-[18px] bg-white px-5 py-4 lg:px-[26px] lg:py-[18px]">
+            <span className="text-[13px] font-bold tracking-[0.06em] text-brand-800">Alumni</span>
+            <span className="text-[15px] font-black text-slate-900 lg:text-base">
+              {ALUMNI_NOTE}
+            </span>
+          </p>
+        </div>
         <div className="flex flex-col gap-5 rounded-[28px] bg-brand-50 p-4 lg:rounded-[36px] lg:p-9">
           <div className="flex flex-col gap-1.5">
             <p className="text-sm font-semibold text-brand-800">Works</p>
@@ -608,60 +670,6 @@ function TrackRecord() {
             <ArrowCircle className="size-9 bg-brand-800 text-white" />
           </Link>
         </div>
-        <dl className="grid grid-cols-2 gap-2.5 lg:grid-cols-4 lg:gap-4">
-          {TRACK_RECORD.map((stat) => (
-            <div
-              key={stat.label}
-              className="flex reveal flex-col gap-1.5 rounded-[22px] bg-white px-5 py-5 lg:px-[26px] lg:py-6"
-            >
-              <dt className="order-2 text-sm font-bold text-slate-900 lg:text-[15px]">
-                {stat.label}
-              </dt>
-              <dd className="order-1 flex items-baseline gap-1 text-brand-800">
-                <span className="text-[44px] leading-none font-semibold lg:text-[60px]">
-                  {stat.value}
-                </span>
-                <span className="text-base font-bold lg:text-[17px]">{stat.unit}</span>
-              </dd>
-              <dd className="order-3 text-[12.5px] leading-[1.6] text-slate-600">{stat.note}</dd>
-            </div>
-          ))}
-        </dl>
-      </div>
-
-      <div className={`${CONTAINER} pt-12 pb-16 lg:pb-30`}>
-        <div className="grid reveal items-center gap-8 overflow-clip rounded-[28px] bg-brand-900 px-6 py-10 text-white lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:gap-10 lg:rounded-[40px] lg:px-16 lg:py-14">
-          <div className="flex flex-col gap-[22px]">
-            <div className="flex flex-col gap-2.5">
-              <Label onDark>Alumni</Label>
-              <h2 className="text-[28px] leading-[1.45] font-black tracking-[0.02em] lg:text-[44px]">
-                卒業生は、
-                <br />
-                IT・コンサルの現場へ。
-              </h2>
-            </div>
-            <p className="text-[15px] leading-loose text-brand-100 lg:text-base">
-              相模原で手を動かし、作品をつくってきた卒業生が、IT企業やインターネットインフラ企業、コンサルティングファームなどで活躍しています。学部や経験に関係なく、ここで身につけたものは卒業後にもつながっていきます。
-            </p>
-            <ul className="flex flex-wrap gap-2.5">
-              {["IT企業", "コンサルティングファーム"].map((label, i) => (
-                <li
-                  key={label}
-                  className="inline-flex min-h-10 items-center gap-2 rounded-full bg-white/10 px-[18px] text-sm font-bold"
-                >
-                  <span
-                    aria-hidden="true"
-                    className={`size-2 rotate-45 rounded-[2px] ${i === 0 ? "bg-brand-300" : "bg-brand-100"}`}
-                  />
-                  {label}
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div className="flex justify-center">
-            <AlumniIllustration />
-          </div>
-        </div>
       </div>
     </section>
   );
@@ -684,72 +692,7 @@ function Members() {
           }
           lead="「この人に聞けばいい」がわかるように、役割で紹介します。質問は Discord で受け付けています。"
         />
-        <div className="grid gap-4 lg:grid-cols-2 lg:gap-5">
-          {SENPAI.map((senpai) => (
-            <article
-              key={senpai.name}
-              className="flex reveal flex-col gap-4 rounded-[28px] border border-slate-200 bg-white p-6 lg:p-7"
-            >
-              <div className="flex items-center gap-3.5">
-                {/* アイコンのイラストができるまでは、名前の頭文字を表示する */}
-                <span
-                  aria-hidden="true"
-                  className="flex size-[72px] flex-none items-center justify-center rounded-full bg-brand-50 text-2xl font-black text-brand-800"
-                >
-                  {senpai.name.slice(0, 1)}
-                </span>
-                <div className="flex flex-col gap-1">
-                  <p className="text-[13px] font-bold text-brand-800">{senpai.role}</p>
-                  <h3 className="text-2xl leading-tight font-black text-slate-900">
-                    {senpai.name}
-                  </h3>
-                </div>
-              </div>
-              <dl>
-                {[
-                  { label: "所属", value: senpai.faculty },
-                  { label: "得意", value: senpai.skill },
-                ].map((row) => (
-                  <div
-                    key={row.label}
-                    className="grid grid-cols-[64px_minmax(0,1fr)] gap-3 border-t border-slate-200 py-2.5"
-                  >
-                    <dt className="text-[12.5px] font-bold text-slate-600">{row.label}</dt>
-                    <dd className="text-sm font-bold text-slate-900">{row.value}</dd>
-                  </div>
-                ))}
-                <div className="grid grid-cols-[64px_minmax(0,1fr)] gap-3 border-t border-slate-200 py-2.5">
-                  <dt className="text-[12.5px] font-bold text-slate-600">作品</dt>
-                  <dd className="text-sm font-bold">
-                    <Link
-                      href={senpai.work.href}
-                      className="inline-flex items-center gap-2 text-brand-800"
-                    >
-                      {senpai.work.title}
-                      <ArrowCircle className="size-[22px] bg-brand-200 text-brand-800" />
-                    </Link>
-                  </dd>
-                </div>
-              </dl>
-              {senpai.quote && (
-                <p className="rounded-2xl bg-brand-50 px-[18px] py-4 text-[14.5px] leading-[1.9] text-slate-600">
-                  「{senpai.quote}」
-                </p>
-              )}
-            </article>
-          ))}
-        </div>
-        <ul className="flex flex-wrap gap-2">
-          {TRUST_BADGES.map((badge) => (
-            <li
-              key={badge}
-              className="inline-flex min-h-10 items-center gap-2 rounded-full bg-white px-4 text-sm font-bold text-slate-900"
-            >
-              <span aria-hidden="true" className="size-2 rotate-45 rounded-[2px] bg-brand-logo" />
-              {badge}
-            </li>
-          ))}
-        </ul>
+        <SenpaiDeck avatar={<InlineSvg svg={SENPAI_SVG} />} askHref={joinHref("senpai")} />
       </div>
     </section>
   );
@@ -757,65 +700,70 @@ function Members() {
 
 /* ── Founding members（立ち上げメンバーの募集） ──────────── */
 
+const FOUNDING_SECTION_ID = "launch";
+
 function FoundingMembers() {
   return (
-    <section id="launch" className="bg-white">
-      <div className={`${CONTAINER} py-16 lg:py-28`}>
-        <div className="flex flex-col gap-7 rounded-[28px] bg-brand-900 px-5 py-10 text-white lg:gap-9 lg:rounded-[40px] lg:p-16">
-          <SectionHeader
-            onDark
-            label="Founding members"
-            title={
-              <>
+    <section id={FOUNDING_SECTION_ID} className="scroll-mt-16 bg-white">
+      <div className={`${CONTAINER} py-14 lg:py-24`}>
+        <div className="relative flex flex-col gap-[18px] border-t border-brand-200 pt-7 lg:grid lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:items-start lg:gap-16 lg:pt-12">
+          {/* 2027年度だけの募集であることを、背景の大きな数字でも伝える */}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-1.5 right-0 text-[64px] leading-none font-bold tracking-[-0.02em] text-transparent select-none [-webkit-text-stroke:1px_var(--color-brand-200)] lg:-top-6 lg:text-[132px]"
+          >
+            2027
+          </span>
+          <div className="relative flex flex-col gap-[18px]">
+            <div className="flex flex-col gap-2">
+              <Label>Founding members</Label>
+              <h2 className="text-[26px] leading-[1.45] font-black tracking-[0.02em] text-slate-900 lg:text-4xl">
                 青山支部を、
                 <br />
-                一緒に立ち上げる。
-              </>
-            }
-            lead={
-              <>
-                <b className="text-white">
-                  2027年度のうちに、青山のメンバーで運営する支部をつくります。
-                </b>
-                学環の人には「1期生として、課程の文化をつくる」。文系学部の人には「テック系の組織を、ゼロから立ち上げる」。2027年度にしかない募集です。プログラミングの経験は問いません。
-              </>
-            }
-          />
-          <div className="grid gap-3.5 lg:grid-cols-2 lg:gap-5">
-            {[
-              { title: "お願いしたいこと", items: FOUNDING_ASKS },
-              { title: "得られること", items: FOUNDING_GAINS },
-            ].map((group) => (
-              <div
-                key={group.title}
-                className="flex flex-col gap-3.5 rounded-3xl bg-white/10 p-5 lg:p-7"
-              >
-                <h3 className="text-sm font-black text-brand-200">{group.title}</h3>
-                <CheckList items={group.items} onDark />
-              </div>
-            ))}
-          </div>
-          <ol className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
-            {FOUNDING_SCHEDULE.map((step) => (
-              <li
-                key={step.when}
-                className="flex flex-col gap-1 rounded-2xl bg-white/10 px-[18px] py-4"
-              >
-                <span className="text-[15px] font-bold text-brand-200">{step.when}</span>
-                <span className="text-sm leading-[1.6] font-bold">{step.what}</span>
-              </li>
-            ))}
-          </ol>
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
-            <PillLink
-              href={FOUNDING_APPLY_URL}
-              tone="light"
-              sub="カジュアル面談から・選考ではありません"
-              main="立ち上げメンバーに応募する"
-            />
-            <p className="text-[13.5px] leading-[1.8] text-brand-100">
-              経験ではなく、意欲で選びます。一般会員からも、いつでも加われます。
+                最初の数人で。
+              </h2>
+            </div>
+            <p className="text-[15px] leading-loose text-slate-600 lg:text-base">
+              2027年度、青山で最初の運営メンバーを数人探しています。週1回、青山の定例に来られる人なら、学部・学年・経験は問いません。
+              <b className="text-slate-900">立ち上げに関われるのは、2027年度だけです。</b>
             </p>
+          </div>
+          <div className="relative flex flex-col gap-7 lg:pt-[72px]">
+            <ol className="border-b border-brand-200">
+              {FOUNDING_PROMISES.map((promise, i) => (
+                <li
+                  key={promise}
+                  className="flex items-baseline gap-4 border-t border-brand-200 py-3.5 lg:py-4"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="w-6 flex-none text-[13px] font-semibold text-brand-800"
+                  >
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <span className="text-base font-bold text-slate-900">{promise}</span>
+                </li>
+              ))}
+            </ol>
+            <a
+              href={FOUNDING_APPLY_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group inline-flex min-h-15 items-center justify-between gap-[18px] self-start rounded-full border-[1.5px] border-brand-800 py-2 pr-2 pl-6 text-slate-900 transition-colors duration-300 hover:bg-brand-50"
+            >
+              <span className="flex flex-col leading-[1.35]">
+                <span className="text-base font-black">まずは話を聞いてみる</span>
+                <span className="text-xs font-bold text-slate-600">
+                  オンライン説明会・30分（問い合わせフォームから）
+                </span>
+              </span>
+              <span
+                aria-hidden="true"
+                className="flex size-11 flex-none items-center justify-center rounded-full border-[1.5px] border-brand-800 text-brand-800 transition-[background-color,color,translate] duration-300 group-hover:translate-x-[3px] group-hover:bg-brand-800 group-hover:text-white"
+              >
+                <ArrowRight className="size-4" strokeWidth={2.6} />
+              </span>
+            </a>
           </div>
         </div>
       </div>
@@ -827,7 +775,7 @@ function FoundingMembers() {
 
 const JOIN_SECTION_ID = "join";
 
-function FirstStep({ copy }: { copy: JoinCopy }) {
+function FirstStep({ builtOn }: { builtOn: string }) {
   return (
     <section id={JOIN_SECTION_ID} className="bg-aoyama-ground">
       <div className={`${CONTAINER} pt-16 pb-28 lg:py-28`}>
@@ -836,7 +784,7 @@ function FirstStep({ copy }: { copy: JoinCopy }) {
             <div className="flex flex-col gap-2.5">
               <Label onDark>First step</Label>
               <h2 className="text-[28px] leading-[1.45] font-black tracking-[0.02em] lg:text-[44px]">
-                {copy.joinTitle}
+                <Phased builtOn={builtOn} render={({ joinTitle }) => joinTitle} />
               </h2>
             </div>
             <p className="text-[15px] leading-loose text-brand-100 lg:text-[15.5px]">
@@ -845,6 +793,7 @@ function FirstStep({ copy }: { copy: JoinCopy }) {
               Discord でお知らせします。
             </p>
             <p className="text-[13px] text-brand-200">入会費1,000円のみ・年会費なし・掛け持ちOK</p>
+            <InlineSvg svg={JOIN_SVG} className="mt-2 w-full max-w-80" />
           </div>
           <div className="flex flex-col gap-2.5">
             <p className="text-sm font-black">
@@ -886,26 +835,31 @@ function FirstStep({ copy }: { copy: JoinCopy }) {
 
 /** 青山強化宣言のページ。2027年度から青山キャンパスでも活動することを、青山の新入生に向けて伝える */
 export function AoyamaPage() {
-  // ページは静的に生成されるため、ビルドした日で文言を決める（features/aoyama/data.ts の getJoinCopy）
-  const copy = getJoinCopy(todayInTokyo());
+  // ページは静的に生成される。日付で変わる表示は、サーバーではビルドした日で描画し、閲覧した日で描き直す（ByPhase）
+  const builtOn = todayInTokyo();
 
   return (
     <div className="overflow-x-clip bg-white [word-break:auto-phrase] text-slate-900">
-      <Hero copy={copy} />
-      <ForYou />
+      <Hero builtOn={builtOn} />
+      <ForYou builtOn={builtOn} />
       <EveryWeek />
-      <Roadmap />
+      <Roadmap builtOn={builtOn} />
       <TrackRecord />
       <Members />
       <FoundingMembers />
-      <FirstStep copy={copy} />
+      <FirstStep builtOn={builtOn} />
       {/* sticky は自分の本来の位置より下には動かないため、ページの最後に置いて、そこまで画面の下に留める */}
-      <StickyJoinCta hideWhenVisibleId={JOIN_SECTION_ID}>
-        <PillLink
-          href={joinHref("sticky")}
-          sub={copy.ctaSub}
-          main={copy.ctaMain}
-          className="w-full shadow-[0_10px_28px_rgb(15_23_42/0.28)]"
+      <StickyJoinCta hideWhileVisibleId={HERO_CTA_ID} hideAfterVisibleId={JOIN_SECTION_ID}>
+        <Phased
+          builtOn={builtOn}
+          render={({ cta }) => (
+            <PillLink
+              href={ctaHref(cta, "sticky")}
+              sub={cta.sub}
+              main={cta.main}
+              className="w-full shadow-[0_10px_28px_rgb(15_23_42/0.28)]"
+            />
+          )}
         />
       </StickyJoinCta>
     </div>

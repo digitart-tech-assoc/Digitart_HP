@@ -1,0 +1,291 @@
+/*
+ * 青山強化宣言のページの、ヒーローより下のイラストとカードの動き。
+ * イラストの SVG（public/images/aoyama-initiative/）は要素に style="animation: aoyama-ill-…" を書いているので、
+ * その名前のアニメーションをここで定義する。ほかのページのアニメーションと名前がぶつからないよう、aoyama-ill- を付けている
+ */
+
+/* ── イラスト（.aoyama-ill） ──────────────────────────── */
+
+/* 伸び縮み・揺れは、要素の足元を軸にする */
+.aoyama-ill .g {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+.aoyama-ill {
+  display: block;
+  height: auto;
+  overflow: visible;
+}
+
+@keyframes aoyama-ill-blink {
+  0%,
+  90%,
+  100% {
+    transform: scaleY(1);
+  }
+  94% {
+    transform: scaleY(0.1);
+  }
+}
+@keyframes aoyama-ill-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+@keyframes aoyama-ill-breathe {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(0.8);
+  }
+}
+/* 入口の光。イラストの中の色なので、ブランドカラーのトークンではなく色をそのまま書く */
+@keyframes aoyama-ill-doorGlow {
+  0%,
+  100% {
+    fill: #e2f0a8;
+  }
+  50% {
+    fill: #ffffff;
+  }
+}
+@keyframes aoyama-ill-draw {
+  0% {
+    stroke-dashoffset: 100;
+    opacity: 1;
+  }
+  40%,
+  85% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+@keyframes aoyama-ill-drop {
+  0% {
+    transform: translateY(-70px);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  32%,
+  86% {
+    transform: none;
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+    opacity: 0;
+  }
+}
+@keyframes aoyama-ill-enter {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  82% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--ex), var(--ey));
+    opacity: 0;
+  }
+}
+@keyframes aoyama-ill-pop {
+  0%,
+  8% {
+    transform: scale(0);
+  }
+  18%,
+  85% {
+    transform: scale(1);
+  }
+  100% {
+    transform: scale(0);
+  }
+}
+@keyframes aoyama-ill-rise {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+@keyframes aoyama-ill-twinkle {
+  0%,
+  100% {
+    opacity: 0.15;
+    transform: scale(0.5);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes aoyama-ill-typing {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes aoyama-ill-walk {
+  0% {
+    transform: translateX(0);
+    opacity: 0;
+  }
+  6% {
+    opacity: 1;
+  }
+  92% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(var(--wx));
+    opacity: 0;
+  }
+}
+@keyframes aoyama-ill-wave {
+  0%,
+  100% {
+    transform: skewY(0);
+  }
+  50% {
+    transform: skewY(-8deg);
+  }
+}
+
+/* ── 所属のカード・紹介のシート ────────────────────────── */
+
+/* どちらのカードも選んでいない間、押せることが伝わるよう、ときどき小さく揺らす */
+.aoyama-wiggle {
+  animation: aoyama-wiggle 3s ease-in-out infinite;
+}
+@keyframes aoyama-wiggle {
+  0%,
+  86%,
+  100% {
+    rotate: 0deg;
+  }
+  90% {
+    rotate: -2deg;
+  }
+  95% {
+    rotate: 2deg;
+  }
+}
+
+/* カードを選んで開いた案内・紹介 */
+.aoyama-sheet-in {
+  animation: aoyama-sheet-in 0.6s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+@keyframes aoyama-sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.98);
+  }
+}
+
+/* ── 先輩のカード（features/aoyama/components/SenpaiDeck.tsx） ─────── */
+
+/* スマホ幅: 横に並べて、左右のカードを少し傾ける */
+.aoyama-deck {
+  display: flex;
+  justify-content: center;
+  gap: 9px;
+  padding-top: 12px;
+}
+.aoyama-deck-card {
+  transition:
+    transform 0.6s cubic-bezier(0.3, 1.35, 0.5, 1),
+    opacity 0.4s,
+    filter 0.4s,
+    box-shadow 0.4s;
+}
+.aoyama-deck-card[data-pos="0"] {
+  transform: rotate(-5deg) translateY(8px);
+}
+.aoyama-deck-card[data-pos="1"] {
+  transform: rotate(5deg) translateY(8px);
+}
+.aoyama-deck-card[aria-expanded="true"] {
+  transform: translateY(-10px) scale(1.08);
+  box-shadow: 0 26px 40px -18px rgb(15 23 42 / 0.6);
+}
+.aoyama-deck[data-selected] .aoyama-deck-card:not([aria-expanded="true"]) {
+  opacity: 0.55;
+  filter: grayscale(0.5);
+}
+
+/* PC 幅: 中央で扇のように広げる。選ぶと左に寄せ、右に紹介を開く */
+@media (width >= 64rem) {
+  .aoyama-deck {
+    position: relative;
+    display: block;
+    height: 400px;
+    padding-top: 0;
+  }
+  .aoyama-deck-card {
+    position: absolute;
+    top: 40px;
+    left: 50%;
+    margin-left: -115px;
+    transition-duration: 0.7s, 0.4s, 0.4s, 0.4s;
+  }
+  .aoyama-deck-card[data-pos="0"] {
+    transform: translateX(-150px) rotate(-6deg);
+  }
+  .aoyama-deck-card[data-pos="1"] {
+    transform: translateX(150px) rotate(6deg);
+  }
+  .aoyama-deck:not([data-selected]) .aoyama-deck-card[data-pos="0"]:hover {
+    transform: translateX(-150px) translateY(-16px) rotate(-3deg);
+  }
+  .aoyama-deck:not([data-selected]) .aoyama-deck-card[data-pos="1"]:hover {
+    transform: translateX(150px) translateY(-16px) rotate(3deg);
+  }
+  .aoyama-deck[data-selected] .aoyama-deck-card[data-pos="0"] {
+    transform: translateX(-80px) rotate(-8deg);
+  }
+  .aoyama-deck[data-selected] .aoyama-deck-card[data-pos="1"] {
+    transform: translateX(80px) rotate(8deg);
+  }
+  .aoyama-deck-card[aria-expanded="true"] {
+    z-index: 5;
+    box-shadow: 0 34px 60px -22px rgb(15 23 42 / 0.6);
+  }
+  .aoyama-deck[data-selected] .aoyama-deck-card[data-pos="0"][aria-expanded="true"] {
+    transform: translateX(-70px) translateY(-26px) rotate(-3deg) scale(1.07);
+  }
+  .aoyama-deck[data-selected] .aoyama-deck-card[data-pos="1"][aria-expanded="true"] {
+    transform: translateX(70px) translateY(-26px) rotate(3deg) scale(1.07);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aoyama-ill *,
+  .aoyama-wiggle,
+  .aoyama-sheet-in {
+    animation: none !important;
+  }
+  .aoyama-deck-card {
+    transition: none;
+  }
+}

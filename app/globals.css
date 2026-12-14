@@ -57,6 +57,15 @@
    * 校舎のイラスト（public/images/aoyama-initiative/campus.svg）の地面と同じ色にして、イラストの端との境目を見せない
    */
   --color-aoyama-ground: #e9eef3;
+  /*
+   * 同じページで、文系学部の人の入り口と、先輩の紹介を見分ける色。
+   * 学環の人の入り口・くろむは brand の緑を使い、それと並べて区別できる色相にしている（白の上の文字にも使える濃さ）
+   */
+  --color-aoyama-bunkei: #7a6a2c;
+  --color-aoyama-bunkei-soft: #f1ebcf;
+  --color-aoyama-bunkei-muted: #d9c98a;
+  --color-aoyama-teal: #41695a;
+  --color-aoyama-teal-soft: #dceae4;
 }
 
 body {
