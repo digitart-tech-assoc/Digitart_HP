@@ -29,7 +29,9 @@ export function SenpaiDeck({ avatar, askHref }: SenpaiDeckProps) {
   const senpai = selected === null ? undefined : SENPAI[selected];
 
   return (
-    <div className="flex flex-col gap-3.5 lg:flex-row lg:items-center lg:gap-7">
+    // PC 幅では、カードの列が縮むのに合わせて紹介の欄が広がる。欄の中身は最初から最終的な幅（全体 − カードの列 500px − 間 28px）に
+    // しておき、はみ出す分は隠す。広がる途中で文字が折り返し直して、行がずれて見えないようにするため
+    <div className="@container flex flex-col gap-3.5 lg:flex-row lg:items-center lg:gap-7">
       <div
         className={`flex flex-col gap-1.5 lg:flex-none lg:transition-[width] lg:duration-700 ${
           senpai ? "lg:w-[500px]" : "lg:w-full"
@@ -83,13 +85,13 @@ export function SenpaiDeck({ avatar, askHref }: SenpaiDeckProps) {
         </div>
       </div>
 
-      <div id="senpai-sheet" className="lg:min-w-0 lg:flex-1" hidden={!senpai}>
+      <div id="senpai-sheet" className="lg:min-w-0 lg:flex-1 lg:overflow-hidden" hidden={!senpai}>
         {senpai && (
           <div
             key={senpai.name}
             role="region"
             aria-label={`${senpai.name}の紹介`}
-            className={`aoyama-sheet-in flex flex-col gap-3.5 rounded-3xl bg-(--senpai-soft) px-[18px] py-5 lg:rounded-[32px] lg:px-9 lg:py-8 ${TONES[senpai.tone]}`}
+            className={`aoyama-sheet-in flex flex-col gap-3.5 rounded-3xl bg-(--senpai-soft) px-[18px] py-5 lg:w-[calc(100cqw-528px)] lg:rounded-[32px] lg:px-9 lg:py-8 ${TONES[senpai.tone]}`}
           >
             <p className="text-[13px] font-black text-(--senpai-text)">
               {senpai.name}から、ひとこと
