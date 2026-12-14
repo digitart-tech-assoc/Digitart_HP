@@ -269,14 +269,21 @@ export type Senpai = {
   role: string;
   faculty: string;
   skill: string;
-  work: { title: string; href: string };
-  /** 本人から寄稿してもらった一言。まだのときは出さない */
-  quote?: string;
+  /** 作品。まだないときは「—」を表示する */
+  work?: { title: string; href: string };
+  /** 本人から寄稿してもらった一言。まだのときは NOT_CONTRIBUTED */
+  quote: string;
   /** カードと紹介の色。先輩ごとに変えて、どのカードの紹介かを見分けやすくする */
-  tone: "green" | "teal";
+  tone: "green" | "teal" | "bunkei";
 };
 
-/** 青山の定例で講座を担当する先輩。氏名は出さず、サイトで公開しているハンドルネームだけを書く */
+/** 先輩の一言を、まだ寄稿してもらっていないときの仮の文言（PR が draft の間の仮置き） */
+export const NOT_CONTRIBUTED = "未寄稿";
+
+/**
+ * 青山の定例で講座を担当する先輩。氏名は出さず、サイトで公開しているハンドルネームだけを書く。
+ * 3人目は、青山のメンバーに依頼中のため仮置き
+ */
 export const SENPAI: Senpai[] = [
   {
     name: "くろむ",
@@ -295,6 +302,15 @@ export const SENPAI: Senpai[] = [
     skill: "Web制作・デザイン",
     work: { title: "AGU Drink Finder", href: "/about/works" },
     tone: "teal",
+    quote: NOT_CONTRIBUTED,
+  },
+  {
+    name: "（依頼中）",
+    role: "青山のメンバー",
+    faculty: "青山キャンパス・文系学部",
+    skill: "（本人に確認）",
+    tone: "bunkei",
+    quote: NOT_CONTRIBUTED,
   },
 ];
 

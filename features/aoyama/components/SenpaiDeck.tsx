@@ -9,6 +9,8 @@ const TONES: Record<Senpai["tone"], string> = {
   green:
     "[--senpai:var(--color-brand-800)] [--senpai-soft:var(--color-brand-100)] [--senpai-text:var(--color-brand-800)]",
   teal: "[--senpai:var(--color-aoyama-teal)] [--senpai-soft:var(--color-aoyama-teal-soft)] [--senpai-text:var(--color-aoyama-teal)]",
+  bunkei:
+    "[--senpai:var(--color-aoyama-bunkei)] [--senpai-soft:var(--color-aoyama-bunkei-soft)] [--senpai-text:var(--color-aoyama-bunkei)]",
 };
 
 type SenpaiDeckProps = {
@@ -89,15 +91,12 @@ export function SenpaiDeck({ avatar, askHref }: SenpaiDeckProps) {
             aria-label={`${senpai.name}の紹介`}
             className={`aoyama-sheet-in flex flex-col gap-3.5 rounded-3xl bg-(--senpai-soft) px-[18px] py-5 lg:rounded-[32px] lg:px-9 lg:py-8 ${TONES[senpai.tone]}`}
           >
-            {/* ひとことを寄稿してもらうまでは、紹介だけを出す */}
             <p className="text-[13px] font-black text-(--senpai-text)">
-              {senpai.quote ? `${senpai.name}から、ひとこと` : `${senpai.name}の紹介`}
+              {senpai.name}から、ひとこと
             </p>
-            {senpai.quote && (
-              <p className="text-sm leading-[1.85] font-bold text-slate-900 lg:text-base">
-                「{senpai.quote}」
-              </p>
-            )}
+            <p className="text-sm leading-[1.85] font-bold text-slate-900 lg:text-base">
+              「{senpai.quote}」
+            </p>
             <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3.5 gap-y-1.5 text-sm leading-[1.7]">
               <dt className="font-bold text-slate-600">所属</dt>
               <dd>{senpai.faculty}</dd>
@@ -105,12 +104,16 @@ export function SenpaiDeck({ avatar, askHref }: SenpaiDeckProps) {
               <dd>{senpai.skill}</dd>
               <dt className="font-bold text-slate-600">作品</dt>
               <dd>
-                <Link
-                  href={senpai.work.href}
-                  className="font-bold text-brand-800 underline underline-offset-4"
-                >
-                  {senpai.work.title}
-                </Link>
+                {senpai.work ? (
+                  <Link
+                    href={senpai.work.href}
+                    className="font-bold text-brand-800 underline underline-offset-4"
+                  >
+                    {senpai.work.title}
+                  </Link>
+                ) : (
+                  "—"
+                )}
               </dd>
             </dl>
             <Link

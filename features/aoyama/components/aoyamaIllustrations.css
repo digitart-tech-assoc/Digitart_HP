@@ -222,7 +222,7 @@
 .aoyama-deck-card[data-pos="0"] {
   transform: rotate(-5deg) translateY(8px);
 }
-.aoyama-deck-card[data-pos="1"] {
+.aoyama-deck-card[data-pos="2"] {
   transform: rotate(5deg) translateY(8px);
 }
 .aoyama-deck-card[aria-expanded="true"] {
@@ -234,7 +234,7 @@
   filter: grayscale(0.5);
 }
 
-/* PC 幅: 中央で扇のように広げる。選ぶと左に寄せ、右に紹介を開く */
+/* PC 幅: 中央で扇のように広げる。選ぶと左に寄せて重ね、右に紹介を開く */
 @media (width >= 64rem) {
   .aoyama-deck {
     position: relative;
@@ -246,36 +246,56 @@
     position: absolute;
     top: 40px;
     left: 50%;
+    z-index: 1;
     margin-left: -115px;
     transition-duration: 0.7s, 0.4s, 0.4s, 0.4s;
   }
-  .aoyama-deck-card[data-pos="0"] {
-    transform: translateX(-150px) rotate(-6deg);
-  }
   .aoyama-deck-card[data-pos="1"] {
-    transform: translateX(150px) rotate(6deg);
+    z-index: 2;
+  }
+
+  /* 選ぶ前: 3枚を横に広げる */
+  .aoyama-deck:not([data-selected]) .aoyama-deck-card[data-pos="0"] {
+    transform: translateX(-270px) rotate(-6deg);
+  }
+  .aoyama-deck:not([data-selected]) .aoyama-deck-card[data-pos="1"] {
+    transform: translateY(-12px);
+  }
+  .aoyama-deck:not([data-selected]) .aoyama-deck-card[data-pos="2"] {
+    transform: translateX(270px) rotate(6deg);
   }
   .aoyama-deck:not([data-selected]) .aoyama-deck-card[data-pos="0"]:hover {
-    transform: translateX(-150px) translateY(-16px) rotate(-3deg);
+    transform: translateX(-270px) translateY(-16px) rotate(-3deg);
   }
   .aoyama-deck:not([data-selected]) .aoyama-deck-card[data-pos="1"]:hover {
-    transform: translateX(150px) translateY(-16px) rotate(3deg);
+    transform: translateY(-26px);
   }
+  .aoyama-deck:not([data-selected]) .aoyama-deck-card[data-pos="2"]:hover {
+    transform: translateX(270px) translateY(-16px) rotate(3deg);
+  }
+
+  /* 選んだ後: 重ねて扇にし、選んだカードを持ち上げる */
   .aoyama-deck[data-selected] .aoyama-deck-card[data-pos="0"] {
-    transform: translateX(-80px) rotate(-8deg);
+    transform: translateX(-120px) rotate(-11deg);
   }
   .aoyama-deck[data-selected] .aoyama-deck-card[data-pos="1"] {
-    transform: translateX(80px) rotate(8deg);
+    transform: translateY(-8px);
+  }
+  .aoyama-deck[data-selected] .aoyama-deck-card[data-pos="2"] {
+    transform: translateX(120px) rotate(11deg);
   }
   .aoyama-deck-card[aria-expanded="true"] {
     z-index: 5;
     box-shadow: 0 34px 60px -22px rgb(15 23 42 / 0.6);
   }
   .aoyama-deck[data-selected] .aoyama-deck-card[data-pos="0"][aria-expanded="true"] {
-    transform: translateX(-70px) translateY(-26px) rotate(-3deg) scale(1.07);
+    transform: translateX(-90px) translateY(-26px) rotate(-3deg) scale(1.07);
   }
   .aoyama-deck[data-selected] .aoyama-deck-card[data-pos="1"][aria-expanded="true"] {
-    transform: translateX(70px) translateY(-26px) rotate(3deg) scale(1.07);
+    transform: translateY(-30px) scale(1.07);
+  }
+  .aoyama-deck[data-selected] .aoyama-deck-card[data-pos="2"][aria-expanded="true"] {
+    transform: translateX(90px) translateY(-26px) rotate(3deg) scale(1.07);
   }
 }
 
