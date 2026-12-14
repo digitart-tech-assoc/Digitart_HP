@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { ImageWithFallback } from "@/components/ui/ImageWithFallback";
 import { AlumniIllustration } from "@/features/aoyama/components/AlumniIllustration";
+import { CampusIllustration } from "@/features/aoyama/components/CampusIllustration";
 import { DoorTabs } from "@/features/aoyama/components/DoorTabs";
 import { HeroStage } from "@/features/aoyama/components/HeroStage";
 import { StickyJoinCta } from "@/features/aoyama/components/StickyJoinCta";
@@ -26,7 +27,7 @@ import {
   TRUST_BADGES,
   WEEKLY_FACTS,
 } from "@/features/aoyama/data";
-import { readCampusSvg, readDeclarationTitleSvg } from "@/features/aoyama/illustrations";
+import { getCampusSources, readDeclarationTitleSvg } from "@/features/aoyama/illustrations";
 import { HERO_MODE_SCRIPT } from "@/features/aoyama/opening";
 import { todayInTokyo } from "@/lib/date";
 
@@ -171,14 +172,7 @@ function Hero({ copy }: { copy: JoinCopy }) {
         title={
           <span className="block" dangerouslySetInnerHTML={{ __html: readDeclarationTitleSvg() }} />
         }
-        illustration={
-          <div
-            role="img"
-            aria-label="真っ白な青山の街並みの中で、青山キャンパスの校舎だけが色づくイラスト"
-            className="aoyama-kv [&>svg]:block [&>svg]:h-auto [&>svg]:w-full"
-            dangerouslySetInnerHTML={{ __html: readCampusSvg() }}
-          />
-        }
+        illustration={<CampusIllustration sources={getCampusSources()} />}
         lead={
           <>
             <h1 className="aoyama-lead text-[34px] leading-[1.32] font-black tracking-[0.02em] text-slate-900 [transition-delay:0.85s] lg:text-[54px]">

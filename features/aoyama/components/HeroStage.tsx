@@ -5,6 +5,7 @@ import "./aoyamaHero.css";
 import { Play } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { LG_QUERY } from "@/features/aoyama/components/CampusIllustration";
 import { OPENING_TIMELINE } from "@/features/aoyama/opening";
 import { prefersReducedMotion } from "@/lib/reducedMotion";
 
@@ -21,9 +22,6 @@ type HeroStageProps = {
   /** ボタン・リンク。オープニングの間も押せるよう、幕の上に出す */
   actions: React.ReactNode;
 };
-
-/** PC 幅（Tailwind の lg）。レイアウトとタイトルの拡大率を切り替える */
-const LG_QUERY = "(min-width: 1024px)";
 
 /** 校舎のイラストの元データ（3D都市モデル 渋谷区 2025年度）の配布ページ */
 const PLATEAU_DATASET_URL = "https://www.geospatial.jp/ckan/dataset/plateau-13113-shibuya-ku-2025";
@@ -154,10 +152,19 @@ export function HeroStage({ title, illustration, lead, actions }: HeroStageProps
       </div>
 
       <div className="relative flex flex-col lg:block lg:h-[900px]">
-        {/* 校舎のイラスト。スマホ幅では、キャンパスのあたりを 3:2 で切り出す */}
+        {/* 校舎のイラスト。スマホ幅では 3:2、PC 幅では幅 2560px のものを中央に置き、画面からはみ出す分は隠す */}
         <div className="relative aspect-[3/2] overflow-hidden lg:absolute lg:inset-0 lg:aspect-auto">
-          <div className="absolute top-[-41.67%] left-[-55.56%] w-[160%] lg:top-0 lg:left-1/2 lg:h-[900px] lg:w-[1440px] lg:-translate-x-1/2">
+          <div className="lg:absolute lg:top-0 lg:left-1/2 lg:h-[900px] lg:w-[2560px] lg:-translate-x-1/2">
             {illustration}
+            {/* 2560px より広い画面で、イラストの左右の端が途切れて見えないよう、背景の色になじませる */}
+            <div
+              aria-hidden="true"
+              className="absolute inset-y-0 left-0 hidden w-24 bg-linear-to-r from-aoyama-ground to-transparent min-[2560px]:block"
+            />
+            <div
+              aria-hidden="true"
+              className="absolute inset-y-0 right-0 hidden w-24 bg-linear-to-l from-aoyama-ground to-transparent min-[2560px]:block"
+            />
           </div>
           {/* 文字を読みやすくするため、PC 幅では見出しの後ろのイラストを薄くする。
               画面の幅が変わっても文字とずれないよう、見出しと同じ max-w-7xl を基準に置く */}
