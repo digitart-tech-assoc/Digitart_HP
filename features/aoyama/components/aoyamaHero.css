@@ -9,80 +9,24 @@
  * - 2: 幕が上がり、校舎が色づく
  * - 3: 再生が終わり、「もう一度再生」を出す
  *
- * 校舎の色は、イラストの中の色なのでブランドカラーのトークンではなく、イラストの色をそのまま書いている。
+ * 色は、イラストの中の色なのでブランドカラーのトークンではなく、イラストの色をそのまま書いている。
  */
 
 /* ── 校舎のイラスト ─────────────────────────────── */
 
-.aoyama-kv .campus-building polygon {
-  transition: fill 1.2s ease;
-}
+/* 色づく前の、街並みと同じ白。色づいたあとの色は SVG の fill 属性に書いてある */
 .aoyama-kv .campus-building .t {
-  fill: var(--t, #ffffff);
+  --from: #ffffff;
 }
 .aoyama-kv .campus-building .l {
-  fill: var(--l, #e4e9f0);
+  --from: #e4e9f0;
 }
 .aoyama-kv .campus-building .r {
-  fill: var(--r, #cbd4e1);
-}
-.aoyama-kv .campus-building .td {
-  fill: var(--td, #eef2f7);
-}
-.aoyama-kv .campus-building .lw {
-  fill: var(--lw, #d3dbe6);
-}
-.aoyama-kv .campus-building .rw {
-  fill: var(--rw, #b9c5d3);
-}
-
-/* 色づいた状態。再生中（段階 2・3）と、演出のない完成形（static で <html> に属性がないとき）に使う */
-.aoyama-hero:is([data-stage="2"], [data-stage="3"]) .aoyama-kv,
-html:not([data-aoyama-hero]) .aoyama-hero[data-stage="static"] .aoyama-kv {
-  & [data-tone="leaf"] {
-    --t: #d3e3bc;
-    --l: #b1cb8f;
-    --r: #8aaa66;
-    --td: #c7dbac;
-    --lw: #99b080;
-    --rw: #748f5c;
-  }
-  & [data-tone="green"] {
-    --t: #93ba63;
-    --l: #6e9442;
-    --r: #4d6b2b;
-    --td: #86ad57;
-    --lw: #618240;
-    --rw: #435d2d;
-  }
-  & [data-tone="forest"] {
-    --t: #6e8f68;
-    --l: #4e7049;
-    --r: #34502f;
-    --td: #63845d;
-    --lw: #466445;
-    --rw: #2f4730;
-  }
-  & [data-tone="sage"] {
-    --t: #8db5a4;
-    --l: #5f8f7c;
-    --r: #41695a;
-    --td: #7da896;
-    --lw: #547e70;
-    --rw: #395b52;
-  }
-  & [data-tone="olive"] {
-    --t: #e0d49a;
-    --l: #c2b26a;
-    --r: #958646;
-    --td: #d6c889;
-    --lw: #a79b61;
-    --rw: #7d7242;
-  }
+  --from: #cbd4e1;
 }
 
 .aoyama-kv .ring,
-.aoyama-kv .gatepulse {
+.aoyama-kv .centerpulse {
   opacity: 0;
 }
 .aoyama-kv .ring {
@@ -93,27 +37,30 @@ html:not([data-aoyama-hero]) .aoyama-hero[data-stage="static"] .aoyama-kv {
   transform-box: fill-box;
   transform-origin: center;
 }
-.aoyama-kv .gatepulse {
+.aoyama-kv .centerpulse {
   fill: rgb(147 186 99 / 0.35);
   transform-box: fill-box;
   transform-origin: center;
 }
-.aoyama-kv :is(.cb, .campus-building, .tr) {
+.aoyama-kv :is(.cb, .campus-building) {
   transform-box: fill-box;
   transform-origin: 50% 100%;
 }
 
-/* 再生前: 建物・木・車・影を隠す */
+/* PC 用のイラストで、幅 1440px の画面には入らない建物（.far）。見えないのに動かすと重くなるので描画しない */
+@media (max-width: 1440px) {
+  .aoyama-kv .far {
+    display: none;
+  }
+}
+
+/* 再生前: 建物・影を隠す */
 .aoyama-hero:is([data-stage="0"], [data-stage="1"]) .aoyama-kv,
 html[data-aoyama-hero] .aoyama-hero[data-stage="static"] .aoyama-kv {
-  & :is(.cb, .campus-building, .tr) {
+  & :is(.cb, .campus-building) {
     transform: scaleY(0);
   }
-  & .campus-building polygon {
-    transition: none;
-  }
-  & #iso-shadows,
-  & .car {
+  & #iso-shadows {
     opacity: 0;
   }
 }
@@ -127,16 +74,14 @@ html[data-aoyama-hero] .aoyama-hero[data-stage="static"] .aoyama-kv {
     animation: aoyama-rise 0.75s cubic-bezier(0.2, 0.8, 0.25, 1) both;
     animation-delay: calc(var(--wave, 0) * 0.07s);
   }
-  & .tr {
-    animation: aoyama-rise 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) both;
-    animation-delay: calc(2.2s + var(--wave, 0) * 0.05s);
-  }
   & .campus-building {
     animation: aoyama-rise-bounce 0.9s cubic-bezier(0.3, 1, 0.4, 1) both;
     animation-delay: calc(0.65s + var(--order, 0) * 0.25s);
   }
+  /* transition ではなく animation にするのは、SVG があとから読み込まれても、白い状態から始めるため */
   & .campus-building polygon {
-    transition-delay: calc(2.67s + var(--ring, 0) * 0.31s);
+    animation: aoyama-colorize 1.2s ease both;
+    animation-delay: calc(2.67s + var(--ring, 0) * 0.31s);
   }
   & .ring {
     animation: aoyama-ripple 3.2s linear both;
@@ -152,11 +97,8 @@ html[data-aoyama-hero] .aoyama-hero[data-stage="static"] .aoyama-kv {
     animation-delay: 3.65s;
     animation-duration: 3.6s;
   }
-  & .gatepulse {
+  & .centerpulse {
     animation: aoyama-pulse 1.1s ease-out 2.3s both;
-  }
-  & .car {
-    animation: aoyama-fade 0.8s ease 0.7s both;
   }
 }
 
@@ -239,6 +181,11 @@ html[data-aoyama-hero] .aoyama-hero[data-stage="static"] .aoyama-kv {
   }
   to {
     opacity: 1;
+  }
+}
+@keyframes aoyama-colorize {
+  from {
+    fill: var(--from);
   }
 }
 @keyframes aoyama-rise {

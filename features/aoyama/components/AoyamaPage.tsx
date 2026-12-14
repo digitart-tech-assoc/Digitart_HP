@@ -5,6 +5,7 @@ import Link from "next/link";
 
 import { ImageWithFallback } from "@/components/ui/ImageWithFallback";
 import { ByPhase } from "@/features/aoyama/components/ByPhase";
+import { CampusIllustration } from "@/features/aoyama/components/CampusIllustration";
 import { DoorCards } from "@/features/aoyama/components/DoorCards";
 import { HeroStage } from "@/features/aoyama/components/HeroStage";
 import { RoadmapTimeline } from "@/features/aoyama/components/RoadmapTimeline";
@@ -29,14 +30,13 @@ import {
   WEEKLY_FACTS,
 } from "@/features/aoyama/data";
 import {
-  CAMPUS_SVG,
-  DECLARATION_TITLE_SVG,
-  DOOR_CARD_SVG,
-  DOOR_SVG,
-  JOIN_SVG,
-  ROADMAP_SVG,
-  SENPAI_SVG,
-  STAT_SVG,
+  getCampusSources,
+  readDeclarationTitleSvg,
+  readDoorSvgs,
+  readJoinSvg,
+  readRoadmapSvg,
+  readSenpaiSvg,
+  readStatSvgs,
 } from "@/features/aoyama/illustrations";
 import { HERO_MODE_SCRIPT } from "@/features/aoyama/opening";
 import { todayInTokyo } from "@/lib/date";
@@ -202,16 +202,9 @@ function Hero({ builtOn }: { builtOn: string }) {
       <script dangerouslySetInnerHTML={{ __html: HERO_MODE_SCRIPT }} />
       <HeroStage
         title={
-          <span className="block" dangerouslySetInnerHTML={{ __html: DECLARATION_TITLE_SVG }} />
+          <span className="block" dangerouslySetInnerHTML={{ __html: readDeclarationTitleSvg() }} />
         }
-        illustration={
-          <div
-            role="img"
-            aria-label="真っ白な青山の街並みの中で、青山キャンパスの校舎だけが色づくイラスト"
-            className="aoyama-kv [&>svg]:block [&>svg]:h-auto [&>svg]:w-full"
-            dangerouslySetInnerHTML={{ __html: CAMPUS_SVG }}
-          />
-        }
+        illustration={<CampusIllustration sources={getCampusSources()} />}
         lead={
           <>
             <h1 className="aoyama-lead text-[34px] leading-[1.32] font-black tracking-[0.02em] text-slate-900 [transition-delay:0.85s] lg:text-[54px]">
@@ -353,7 +346,10 @@ function DoorPanel({ door, builtOn }: { door: Door; builtOn: string }) {
           </dl>
         </div>
         <div className="flex flex-col gap-4">
-          <InlineSvg svg={DOOR_SVG[door]} className="w-full max-w-[340px] self-center" />
+          <InlineSvg
+            svg={readDoorSvgs().panel[door]}
+            className="w-full max-w-[340px] self-center"
+          />
           <div className="flex flex-col gap-2 rounded-[20px] bg-white px-6 py-[22px]">
             {panel.feature}
           </div>
@@ -401,6 +397,7 @@ function DoorPanel({ door, builtOn }: { door: Door; builtOn: string }) {
 }
 
 function ForYou({ builtOn }: { builtOn: string }) {
+  const doorSvgs = readDoorSvgs();
   return (
     <section id="for-you" className="relative scroll-mt-16 bg-brand-50">
       {/* ヒーローの「学環の人へ」「文系学部の人へ」のリンク先。DoorCards が URL の # を見て所属のカードを開く */}
@@ -416,8 +413,8 @@ function ForYou({ builtOn }: { builtOn: string }) {
         />
         <DoorCards
           art={{
-            gakkan: <InlineSvg svg={DOOR_CARD_SVG.gakkan} />,
-            bunkei: <InlineSvg svg={DOOR_CARD_SVG.bunkei} />,
+            gakkan: <InlineSvg svg={doorSvgs.card.gakkan} />,
+            bunkei: <InlineSvg svg={doorSvgs.card.bunkei} />,
           }}
           panels={{
             gakkan: <DoorPanel door="gakkan" builtOn={builtOn} />,
@@ -550,7 +547,7 @@ function Roadmap({ builtOn }: { builtOn: string }) {
           lead="相模原で続けてきた「講座で学ぶ → チームでつくる → 学園祭で見せる」流れを、青山でも。すべて予定で、内容は青山キャンパスに合わせて決めていきます。"
         />
         {/* 6つの項目の上に横長のイラストを置く。縦に並ぶスマホ幅では合わないので出さない */}
-        <InlineSvg svg={ROADMAP_SVG} className="-mb-6 hidden reveal lg:block" />
+        <InlineSvg svg={readRoadmapSvg()} className="-mb-6 hidden reveal lg:block" />
         <RoadmapTimeline builtOn={builtOn} />
         <div className="flex flex-col gap-3 rounded-[22px] bg-brand-50 px-5 py-5 lg:px-7 lg:py-6">
           <p className="text-sm font-black text-slate-900">
@@ -578,6 +575,7 @@ function Roadmap({ builtOn }: { builtOn: string }) {
 /* ── Track record（相模原での実績・作品・卒業生） ─────────── */
 
 function TrackRecord() {
+  const statSvgs = readStatSvgs();
   return (
     <section id="track" className="bg-aoyama-ground">
       <div className={`${CONTAINER} flex flex-col gap-8 pt-16 pb-16 lg:gap-12 lg:pt-30 lg:pb-0`}>
@@ -599,7 +597,7 @@ function TrackRecord() {
                 key={stat.label}
                 className="flex reveal flex-col gap-1.5 rounded-[22px] bg-white px-5 py-5 lg:px-[26px] lg:py-6"
               >
-                <InlineSvg svg={STAT_SVG[stat.icon]} className="order-0 mb-1.5 w-14 lg:w-[76px]" />
+                <InlineSvg svg={statSvgs[stat.icon]} className="order-0 mb-1.5 w-14 lg:w-[76px]" />
                 <dt className="order-2 text-sm font-bold text-slate-900 lg:text-[15px]">
                   {stat.label}
                 </dt>
@@ -692,7 +690,7 @@ function Members() {
           }
           lead="「この人に聞けばいい」がわかるように、役割で紹介します。質問は Discord で受け付けています。"
         />
-        <SenpaiDeck avatar={<InlineSvg svg={SENPAI_SVG} />} askHref={joinHref("senpai")} />
+        <SenpaiDeck avatar={<InlineSvg svg={readSenpaiSvg()} />} askHref={joinHref("senpai")} />
       </div>
     </section>
   );
@@ -793,7 +791,7 @@ function FirstStep({ builtOn }: { builtOn: string }) {
               Discord でお知らせします。
             </p>
             <p className="text-[13px] text-brand-200">入会費1,000円のみ・年会費なし・掛け持ちOK</p>
-            <InlineSvg svg={JOIN_SVG} className="mt-2 w-full max-w-80" />
+            <InlineSvg svg={readJoinSvg()} className="mt-2 w-full max-w-80" />
           </div>
           <div className="flex flex-col gap-2.5">
             <p className="text-sm font-black">
