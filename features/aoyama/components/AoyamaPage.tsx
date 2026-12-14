@@ -208,19 +208,27 @@ function Hero({ builtOn }: { builtOn: string }) {
         illustration={<CampusIllustration sources={getCampusSources()} />}
         lead={
           <>
-            <h1 className="aoyama-lead text-[34px] leading-[1.32] font-black tracking-[0.02em] text-slate-900 [transition-delay:0.85s] lg:text-[54px]">
+            <h1 className="aoyama-lead text-[34px] leading-[1.3] font-black tracking-[0.02em] text-slate-900 [transition-delay:0.85s] min-[390px]:text-[36px] lg:text-[54px]">
               青山の、
               <br />
               <span className="text-brand-800">最初のメンバー</span>へ。
             </h1>
-            <p className="aoyama-lead max-w-[500px] text-sm leading-[1.95] font-medium text-slate-600 [transition-delay:1.05s] lg:max-w-[440px] lg:text-base">
-              授業で学ぶ統計・Pythonを、仲間と“動くもの”にする場所。2027年春、Digitart
-              テクノロジー愛好会は青山キャンパスで活動を始めます。プログラミング未経験の人も、文系の人も。
+            {/* スマホ幅では、イラストに重ねる文字を減らすため短くする */}
+            <p className="aoyama-lead text-sm leading-[1.85] font-medium text-slate-600 [transition-delay:1.05s] lg:max-w-[440px] lg:text-base lg:leading-[1.95]">
+              <span className="lg:hidden">
+                2027年春、青山キャンパスで活動を始めます。
+                <br />
+                プログラミング未経験の人も、文系の人も。
+              </span>
+              <span className="hidden lg:inline">
+                授業で学ぶ統計・Pythonを、仲間と“動くもの”にする場所。2027年春、Digitart
+                テクノロジー愛好会は青山キャンパスで活動を始めます。プログラミング未経験の人も、文系の人も。
+              </span>
             </p>
           </>
         }
         actions={
-          <div className="flex flex-col items-start gap-3.5">
+          <div className="flex flex-col gap-3.5 lg:items-start">
             <Phased
               builtOn={builtOn}
               render={({ cta }) => (
@@ -229,10 +237,12 @@ function Hero({ builtOn }: { builtOn: string }) {
                   href={ctaHref(cta, "hero")}
                   sub={cta.sub}
                   main={cta.main}
+                  className="w-full lg:w-auto"
                 />
               )}
             />
-            <div className="flex flex-wrap items-center gap-x-[18px] gap-y-1.5 text-sm font-bold">
+            {/* スマホ幅では、ボタンだけを残してイラストを広く見せる（所属への入り口はすぐ下の「あなたは、どちら？」にある） */}
+            <div className="hidden flex-wrap items-center gap-x-[18px] gap-y-1.5 text-sm font-bold lg:flex">
               <a
                 href="#for-gakkan"
                 className="inline-flex min-h-10 items-center border-b-[1.5px] border-brand-200 text-brand-800"
@@ -249,6 +259,17 @@ function Hero({ builtOn }: { builtOn: string }) {
                 Digitartとは？
               </Link>
             </div>
+            {/* スクロールを促す線（スマホ幅のみ。PC 幅は HeroStage の右下に出す） */}
+            <a
+              href="#for-you"
+              aria-label="下へスクロール"
+              className="aoyama-lead flex flex-col items-center gap-1 self-center pt-0.5 text-[10.5px] font-bold tracking-[0.2em] text-slate-500 [transition-delay:1.45s] lg:hidden"
+            >
+              SCROLL
+              <span className="relative block h-[18px] w-px overflow-hidden bg-slate-900/15">
+                <span className="aoyama-scroll-cue absolute inset-0 bg-slate-500" />
+              </span>
+            </a>
           </div>
         }
       />

@@ -127,7 +127,7 @@ export function HeroStage({ title, illustration, lead, actions }: HeroStageProps
       ref={heroRef}
       data-stage={stage}
       aria-label="青山強化宣言"
-      className="aoyama-hero relative overflow-hidden bg-aoyama-ground pt-16"
+      className="aoyama-hero relative h-[min(100svh,812px)] min-h-160 overflow-hidden bg-aoyama-ground pt-16 lg:h-auto lg:min-h-0"
     >
       {/* オープニングの幕。どこを押しても飛ばせる */}
       <div className="aoyama-opening absolute inset-0 z-10 bg-aoyama-ground" onClick={finish}>
@@ -140,7 +140,7 @@ export function HeroStage({ title, illustration, lead, actions }: HeroStageProps
         </button>
         <div
           aria-hidden="true"
-          className="absolute bottom-16 left-1/2 flex -translate-x-1/2 flex-col items-center gap-3"
+          className="absolute bottom-14 left-1/2 flex -translate-x-1/2 flex-col items-center gap-3"
         >
           <span className="text-xs font-semibold tracking-[0.24em] whitespace-nowrap text-slate-700">
             DIGITART TECHNOLOGY ASSOCIATION
@@ -151,10 +151,11 @@ export function HeroStage({ title, illustration, lead, actions }: HeroStageProps
         </div>
       </div>
 
-      <div className="relative flex flex-col lg:block lg:h-[900px]">
-        {/* 校舎のイラスト。スマホ幅では 3:2、PC 幅では幅 2560px のものを中央に置き、画面からはみ出す分は隠す */}
-        <div className="relative aspect-[3/2] overflow-hidden lg:absolute lg:inset-0 lg:aspect-auto">
-          <div className="lg:absolute lg:top-0 lg:left-1/2 lg:h-[900px] lg:w-[2560px] lg:-translate-x-1/2">
+      <div className="relative flex h-full flex-col justify-end lg:block lg:h-[900px]">
+        {/* 校舎のイラスト。スマホ幅ではヒーローの背景として上 70% の高さに置き、キャンパス（イラストの横 57% の位置）を
+            画面の中央に合わせる。PC 幅では幅 2560px のものを中央に置く。どちらも画面からはみ出す分は隠す */}
+        <div className="absolute inset-0 overflow-hidden">
+          <div className="absolute top-0 left-1/2 h-[70%] -translate-x-[57%] lg:h-[900px] lg:w-[2560px] lg:-translate-x-1/2">
             {illustration}
             {/* 2560px より広い画面で、イラストの左右の端が途切れて見えないよう、背景の色になじませる */}
             <div
@@ -166,6 +167,11 @@ export function HeroStage({ title, illustration, lead, actions }: HeroStageProps
               className="absolute inset-y-0 right-0 hidden w-24 bg-linear-to-l from-aoyama-ground to-transparent min-[2560px]:block"
             />
           </div>
+          {/* スマホ幅では、下に重ねる文字を読みやすくするため、イラストの下側を白くぼかす */}
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-[linear-gradient(180deg,transparent_40%,rgb(255_255_255/0.9)_60%,#fff_72%)] lg:hidden"
+          />
           {/* 文字を読みやすくするため、PC 幅では見出しの後ろのイラストを薄くする。
               画面の幅が変わっても文字とずれないよう、見出しと同じ max-w-7xl を基準に置く */}
           <div aria-hidden="true" className="absolute inset-0 mx-auto hidden max-w-7xl lg:block">
@@ -176,34 +182,34 @@ export function HeroStage({ title, illustration, lead, actions }: HeroStageProps
             href={PLATEAU_DATASET_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="absolute bottom-3 left-3 rounded bg-white/80 px-2 py-1 text-[11px] text-slate-600 hover:underline lg:bottom-9 lg:left-10"
+            className="absolute top-3 left-3 rounded bg-white/80 px-2 py-1 text-[11px] text-slate-600 hover:underline lg:top-auto lg:bottom-9 lg:left-10"
           >
             Project PLATEAU より作成
           </a>
           <button
             type="button"
             onClick={replay}
-            className="aoyama-after aoyama-replay absolute right-3 bottom-3 z-20 inline-flex min-h-11 items-center gap-2 rounded-full bg-white/90 px-5 text-[13px] font-bold text-slate-900 shadow-[0_4px_16px_rgb(15_23_42/0.08)] lg:right-[78px] lg:bottom-9"
+            className="aoyama-after aoyama-replay absolute top-3 right-3.5 z-20 inline-flex min-h-9 items-center gap-2 rounded-full bg-white/90 px-3.5 text-xs font-bold text-slate-900 shadow-[0_4px_16px_rgb(15_23_42/0.08)] lg:top-auto lg:right-[78px] lg:bottom-9 lg:min-h-11 lg:px-5 lg:text-[13px]"
           >
             <Play aria-hidden="true" className="size-3 fill-brand-800 text-brand-800" />
             もう一度再生
           </button>
         </div>
 
-        {/* 見出し・説明文・ボタン。スマホ幅ではイラストの上に、PC 幅ではイラストに重ねる */}
-        <div className="-order-1 px-5 pt-8 pb-2 lg:absolute lg:inset-x-0 lg:top-[100px] lg:mx-auto lg:max-w-7xl lg:px-10 lg:pt-0 lg:pb-0">
+        {/* 見出し・説明文・ボタン。スマホ幅ではイラストの下側に、PC 幅ではイラストの左上に重ねる */}
+        <div className="relative px-5 pb-[26px] lg:absolute lg:inset-x-0 lg:top-[100px] lg:mx-auto lg:max-w-7xl lg:px-10 lg:pt-0 lg:pb-0">
           <div className="flex flex-col gap-3.5 lg:max-w-[560px] lg:gap-[18px]">
             <p
               ref={titleRef}
               role="img"
               aria-label="青山強化宣言"
               style={{ transform: titleTransform }}
-              className="aoyama-title relative z-20 mb-1 w-[195px] self-start lg:w-[260px]"
+              className="aoyama-title relative z-20 w-[195px] self-start lg:mb-1 lg:w-[260px]"
             >
               {title}
             </p>
             {lead}
-            <div className="relative z-20 mt-1">{actions}</div>
+            <div className="relative z-20 lg:mt-1">{actions}</div>
           </div>
         </div>
       </div>
