@@ -108,44 +108,23 @@ function PillLink({ href, sub, main, tone = "dark", className = "", id }: PillLi
   );
 }
 
-/** 見出しの上の英字ラベル。ひし形の印を付ける */
-function Label({ children, onDark = false }: { children: React.ReactNode; onDark?: boolean }) {
-  return (
-    <p
-      className={`flex items-center gap-2.5 text-[15px] font-semibold tracking-[0.04em] lg:text-[17px] ${
-        onDark ? "text-brand-200" : "text-brand-800"
-      }`}
-    >
-      <span
-        aria-hidden="true"
-        className={`size-2.5 rotate-45 rounded-[3px] ${onDark ? "bg-brand-400" : "bg-brand-logo"}`}
-      />
-      {children}
-    </p>
-  );
-}
-
 type SectionHeaderProps = {
-  label: string;
   title: React.ReactNode;
   lead?: React.ReactNode;
   onDark?: boolean;
 };
 
 /** セクションの見出し。PC 幅では見出しと説明文を左右に並べる */
-function SectionHeader({ label, title, lead, onDark = false }: SectionHeaderProps) {
+function SectionHeader({ title, lead, onDark = false }: SectionHeaderProps) {
   return (
     <div className="flex flex-col gap-3.5 lg:grid lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:items-end lg:gap-12">
-      <div className="flex flex-col gap-2.5">
-        <Label onDark={onDark}>{label}</Label>
-        <h2
-          className={`text-[28px] leading-[1.45] font-black tracking-[0.02em] lg:text-[44px] ${
-            onDark ? "text-white" : "text-slate-900"
-          }`}
-        >
-          {title}
-        </h2>
-      </div>
+      <h2
+        className={`text-[28px] leading-[1.45] font-black tracking-[0.02em] lg:text-[44px] ${
+          onDark ? "text-white" : "text-slate-900"
+        }`}
+      >
+        {title}
+      </h2>
       {lead && (
         <p
           className={`text-[15px] leading-loose lg:text-base ${onDark ? "text-brand-100" : "text-slate-600"}`}
@@ -370,7 +349,6 @@ function ForYou({ builtOn }: { builtOn: string }) {
         className={`${CONTAINER} flex flex-col gap-[22px] pt-14 pb-16 lg:gap-9 lg:pt-26 lg:pb-28`}
       >
         <SectionHeader
-          label="For you"
           title="あなたは、どちら？"
           lead="理工系だけのサークルではありません。統計データサイエンス学環の人にも、文系学部の人にも、それぞれの入り口があります。"
         />
@@ -394,7 +372,6 @@ function EveryWeek() {
     <section className="bg-brand-50">
       <div className={`${CONTAINER} flex flex-col gap-6 pb-16 lg:gap-10 lg:py-28`}>
         <SectionHeader
-          label="Every week"
           title={
             <>
               講義が終わったら、
@@ -495,7 +472,6 @@ function Roadmap({ builtOn }: { builtOn: string }) {
     <section id="roadmap" className="scroll-mt-16 bg-aoyama-ground">
       <div className={`${CONTAINER} flex flex-col gap-6 pt-16 pb-10 lg:gap-11 lg:pt-28 lg:pb-18`}>
         <SectionHeader
-          label="Roadmap"
           title={
             <>
               青山での1年目。
@@ -539,7 +515,6 @@ function TrackRecord() {
     <section id="track" className="bg-aoyama-ground">
       <div className={`${CONTAINER} flex flex-col gap-8 pt-16 pb-16 lg:gap-12 lg:pt-30 lg:pb-0`}>
         <SectionHeader
-          label="Track Record"
           title={
             <>
               相模原で7年。
@@ -570,16 +545,12 @@ function TrackRecord() {
               </div>
             ))}
           </dl>
-          <p className="flex flex-wrap items-baseline gap-x-4 gap-y-1.5 rounded-[18px] bg-white px-5 py-4 lg:px-[26px] lg:py-[18px]">
-            <span className="text-[13px] font-bold tracking-[0.06em] text-brand-800">Alumni</span>
-            <span className="text-[15px] font-black text-slate-900 lg:text-base">
-              {ALUMNI_NOTE}
-            </span>
+          <p className="rounded-[18px] bg-white px-5 py-4 text-[15px] font-black text-slate-900 lg:px-[26px] lg:py-[18px] lg:text-base">
+            {ALUMNI_NOTE}
           </p>
         </div>
         <div className="flex flex-col gap-5 rounded-[28px] bg-brand-50 p-4 lg:rounded-[36px] lg:p-9">
           <div className="flex flex-col gap-1.5">
-            <p className="text-sm font-semibold text-brand-800">Works</p>
             <h3 className="text-[22px] leading-normal font-black text-slate-900 lg:text-[26px]">
               メンバーがつくった作品
             </h3>
@@ -639,7 +610,6 @@ function Members() {
     <section id="senpai" className="scroll-mt-16 bg-aoyama-ground">
       <div className={`${CONTAINER} flex flex-col gap-6 py-16 lg:gap-8 lg:py-28`}>
         <SectionHeader
-          label="Members"
           title={
             <>
               こんな先輩が、
@@ -672,14 +642,11 @@ function FoundingMembers() {
             2027
           </span>
           <div className="relative flex flex-col gap-[18px]">
-            <div className="flex flex-col gap-2">
-              <Label>Founding members</Label>
-              <h2 className="text-[26px] leading-[1.45] font-black tracking-[0.02em] text-slate-900 lg:text-4xl">
-                青山支部を、
-                <br />
-                最初の数人で。
-              </h2>
-            </div>
+            <h2 className="text-[26px] leading-[1.45] font-black tracking-[0.02em] text-slate-900 lg:text-4xl">
+              青山支部を、
+              <br />
+              最初の数人で。
+            </h2>
             <p className="text-[15px] leading-loose text-slate-600 lg:text-base">
               2027年度、青山で最初の運営メンバーを数人探しています。週1回、青山の定例に来られる人なら、学部・学年・経験は問いません。
               <b className="text-slate-900">立ち上げに関われるのは、2027年度だけです。</b>
@@ -738,12 +705,9 @@ function FirstStep({ builtOn }: { builtOn: string }) {
       <div className={`${CONTAINER} py-16 lg:py-28`}>
         <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-14">
           <div className="flex flex-col gap-4">
-            <div className="flex flex-col gap-2.5">
-              <Label onDark>First step</Label>
-              <h2 className="text-[28px] leading-[1.45] font-black tracking-[0.02em] lg:text-[44px]">
-                <Phased builtOn={builtOn} render={({ joinTitle }) => joinTitle} />
-              </h2>
-            </div>
+            <h2 className="text-[28px] leading-[1.45] font-black tracking-[0.02em] lg:text-[44px]">
+              <Phased builtOn={builtOn} render={({ joinTitle }) => joinTitle} />
+            </h2>
             <p className="text-[15px] leading-loose text-brand-100 lg:text-[15.5px]">
               合格したら、仮入会フォームから Discord
               に参加できます。4月に大学のメールで在学を確認して、そのまま入会できます。体験会の日程は、決まりしだい
