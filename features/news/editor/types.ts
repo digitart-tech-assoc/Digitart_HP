@@ -29,3 +29,9 @@ export type PublishState = {
   success: boolean;
   prUrl: string | null;
 };
+
+/**
+ * 記事エディタのプレビューで、1 回に OGP を取得する URL の数の上限。
+ * Workers の Free プランは 1 リクエストで外部に送れるリクエストが 50 までで、リダイレクトも 1 回と数えるため、少なめにする
+ */
+export const MAX_LINK_PREVIEW_URLS = 10;
