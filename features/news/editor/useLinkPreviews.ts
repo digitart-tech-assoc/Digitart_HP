@@ -20,6 +20,8 @@ const DEBOUNCE_MS = 800;
 export function useLinkPreviews(content: string): LinkPreviews {
   const [previews, setPreviews] = useState<Record<string, LinkPreview>>({});
   const requested = useRef(new Set<string>());
+  // 取得が終わるたびに増やして、上限を超えて残った URL の取得を続けるためのきっかけにする
+  const [round, setRound] = useState(0);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -35,14 +37,17 @@ export function useLinkPreviews(content: string): LinkPreviews {
             (entry): entry is [string, LinkPreview] => entry[1] !== null,
           );
           if (found.length > 0) setPreviews((prev) => ({ ...prev, ...Object.fromEntries(found) }));
+          // 1 回に取得できる数を超えた URL があれば、本文を編集しなくても続けて取得する（下書きを復元したときなど）
+          setRound((value) => value + 1);
         })
         .catch(() => {
-          // 通信の失敗は一時的なことが多いので、次に本文を編集したときに取り直せるようにする
+          // 通信の失敗は一時的なことが多いので、次に本文を編集したときに取り直せるようにする。
+          // 失敗が続くときに問い合わせを繰り返さないよう、ここでは round を増やさない
           for (const url of urls) requested.current.delete(url);
         });
     }, DEBOUNCE_MS);
     return () => clearTimeout(timer);
-  }, [content]);
+  }, [content, round]);
 
   return previews;
 }
