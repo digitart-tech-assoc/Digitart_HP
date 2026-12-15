@@ -13,7 +13,7 @@ export const FLOW_STEPS = [
     label: "学ぶ",
     period: "4–5月",
     heading: "まずは楽しむところから",
-    image: "/images/events/welcome-lecture.jpg",
+    image: "/images/events/welcome-lecture.webp",
     imageAlt: "新入生向け講座の様子",
     // 新歓の予定は年度ごとにお知らせで告知する。新しい年度の告知を出したらリンク先を差し替える
     link: { href: "/news/2026-03-26-welcomeschedule", label: "4月の新歓イベントの情報を見る" },
@@ -23,7 +23,7 @@ export const FLOW_STEPS = [
     label: "つくる",
     period: "6–9月",
     heading: "はじめての制作と夏合宿",
-    image: "/images/events/wakaba-create.jpg",
+    image: "/images/events/wakaba-create.webp",
     imageAlt: "わかば創作会の様子",
   },
   {
@@ -31,7 +31,7 @@ export const FLOW_STEPS = [
     label: "見せる",
     period: "10–12月",
     heading: "自分の『好き』を発信",
-    image: "/images/events/aoyama-fes.jpg",
+    image: "/images/events/aoyama-fes.webp",
     imageAlt: "学園祭出展（青山祭）の様子",
     // 年ごとのページは /sagamihara-fes から最新年へリダイレクトされるので、年が変わってもリンクを直さなくてよい
     link: { href: "/sagamihara-fes", label: "相模原祭の特設ページへ" },
@@ -41,7 +41,7 @@ export const FLOW_STEPS = [
     label: "ふり返る",
     period: "1–2月",
     heading: "成長を通して迎える次の1年",
-    image: "/images/events/lt.jpg",
+    image: "/images/events/lt.webp",
     imageAlt: "LT会の様子",
   },
 ] as const;
@@ -147,19 +147,19 @@ export const FEATURED_EVENTS = [
     title: "夏合宿",
     lead: "サークル最大級の行事・9月",
     desc: "過去には伊豆半島で開催しました。",
-    image: "/images/events/summer-camp.jpg",
+    image: "/images/events/summer-camp.webp",
   },
   {
     title: "学園祭出展（相模原祭）",
     lead: "作品を発表する場・10月",
     desc: "VRゲームやオリジナルゲームなど、メンバーの作品を来場者に体験してもらいます。",
-    image: "/images/events/sagamihara-fes.jpg",
+    image: "/images/events/sagamihara-fes.webp",
   },
   {
     title: "ハッカソン",
     lead: "1か月でつくる・11–12月",
     desc: "テーマを決めて1か月で作品をつくります。過去のテーマは「circle」。",
-    image: "/images/events/hackathon.jpg",
+    image: "/images/events/hackathon.webp",
   },
 ];
 
@@ -175,9 +175,9 @@ export const HERO_FACTS = [
 
 /** ページ上部の写真（PC 幅で3枚を重ねて表示する） */
 export const HERO_PHOTOS = [
-  { src: "/images/events/welcome-event.jpg", alt: "新歓イベントの様子" },
-  { src: "/images/events/bbq.jpg", alt: "BBQの様子" },
-  { src: "/images/events/graduation.jpg", alt: "追い出し会の様子" },
+  { src: "/images/events/welcome-event.webp", alt: "新歓イベントの様子" },
+  { src: "/images/events/bbq.webp", alt: "BBQの様子" },
+  { src: "/images/events/graduation.webp", alt: "追い出し会の様子" },
 ];
 
 /** 定例活動。About の団体概要（features/about/data.ts）の定例活動・活動拠点と同じ内容にする */

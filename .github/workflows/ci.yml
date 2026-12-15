@@ -87,6 +87,27 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+  # 大きな画像が追加されたら警告を表示する（失敗にはしない）。比較元が必要なので PR のときだけ実行する
+  image-sizes:
+    name: 画像サイズの確認
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+
+      # 依存パッケージを使わないスクリプトなので、npm ci はしない
+      - name: 500KB を超える画像の確認
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: node scripts/check-image-sizes.mjs "origin/${BASE_REF}"
+
   secrets:
     name: 秘密情報の検出 (Gitleaks)
     runs-on: ubuntu-latest
