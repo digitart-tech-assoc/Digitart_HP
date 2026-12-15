@@ -190,13 +190,12 @@ function Hero({ builtOn }: { builtOn: string }) {
             {/* スマホ幅では、イラストに重ねる文字を減らすため短くする */}
             <p className="aoyama-lead text-sm leading-[1.85] font-medium text-slate-600 [transition-delay:1.05s] lg:max-w-[440px] lg:text-base lg:leading-[1.95]">
               <span className="lg:hidden">
-                2027年春、青山キャンパスで活動を始めます。
+                2027年春、青山キャンパスに活動を広げます。
                 <br />
-                プログラミング未経験の人も、文系の人も。
+                統計の人も、企画やデザインの人も。
               </span>
               <span className="hidden lg:inline">
-                授業で学ぶ統計・Pythonを、仲間と“動くもの”にする場所。2027年春、Digitart
-                テクノロジー愛好会は青山キャンパスで活動を始めます。プログラミング未経験の人も、文系の人も。
+                統計を学ぶ人も、企画やデザインで勝負したい人も。2027年春、青山キャンパスに「毎週つくる場所」ができます。コードを書く人、何をつくるか決める人、どう見せるかを考える人。全員でひとつの作品を、最後までつくりきる。
               </span>
             </p>
           </>
