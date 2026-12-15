@@ -237,7 +237,7 @@ export const FEATURED_WORKS = [
     creator: "SHIPPU",
     desc: "移動基地を守りながら、拠点を広げて生き延びるゲーム。",
     url: "https://unityroom.com/games/continuity_protocol_demo",
-    image: "/images/sagamihara-fes/2026/works/continuity-protocol.png",
+    image: "/images/sagamihara-fes/2026/works/continuity-protocol.webp",
     action: "遊ぶ",
   },
   {
@@ -246,7 +246,7 @@ export const FEATURED_WORKS = [
     creator: "りつき",
     desc: "Webカメラで手の動きを認識し、触れずにWebを操作できるアプリケーション。",
     url: "https://ritsuki-i.github.io/AirCursor/",
-    image: "/images/sagamihara-fes/2026/works/air-cursor.png",
+    image: "/images/sagamihara-fes/2026/works/air-cursor.webp",
     action: "開く",
   },
 ] as const;
