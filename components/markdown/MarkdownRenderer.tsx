@@ -8,6 +8,8 @@ import remarkMath from "remark-math";
 
 import "katex/dist/katex.min.css";
 import { CodeBlock } from "@/components/markdown/CodeBlock";
+import { LinkCard } from "@/components/markdown/LinkCard";
+import { type LinkPreviews, rehypeMarkLinkCards } from "@/components/markdown/linkPreview";
 import {
   IFRAME_ALLOW,
   markdownSanitizeSchema,
@@ -18,11 +20,15 @@ import {
 import type { Element, Root } from "hast";
 import type { ReactNode } from "react";
 
+/**
+ * 本文のリンクのクラス。
+ * 文章の中に書いた長い URL は区切れる位置がなく、スマホ幅で本文からはみ出すため、どこでも折り返せるようにする（wrap-anywhere）
+ */
 const LINK_CLASS = {
   article:
-    "font-bold text-brand-700 underline decoration-brand-200 underline-offset-4 transition-all hover:text-brand-800 hover:decoration-brand-500",
+    "font-bold text-brand-700 underline decoration-brand-200 underline-offset-4 transition-all wrap-anywhere hover:text-brand-800 hover:decoration-brand-500",
   document:
-    "text-slate-900 underline decoration-slate-300 underline-offset-4 transition-colors hover:decoration-slate-600",
+    "text-slate-900 underline decoration-slate-300 underline-offset-4 transition-colors wrap-anywhere hover:decoration-slate-600",
 };
 
 const HEADING_TAGS = ["h1", "h2", "h3", "h4", "h5", "h6"] as const;
@@ -84,6 +90,11 @@ type MarkdownRendererProps = {
    * - document: 規約などの文書。ブランドカラーや装飾を使わず、条文の見出し（h4）と番号付きリストを読みやすくする
    */
   variant?: "article" | "document";
+  /**
+   * URL だけを書いた段落をリンクカードにするための、URL ごとのリンク先の情報（OGP）。
+   * 情報のない URL（取得に失敗した・管理画面のプレビューで渡していない）は、文字のリンクのまま表示する。
+   */
+  linkPreviews?: LinkPreviews;
 };
 
 /**
@@ -95,6 +106,7 @@ export function MarkdownRenderer({
   openLinksInNewTab = false,
   resolveImageSrc,
   variant = "article",
+  linkPreviews,
 }: MarkdownRendererProps) {
   const linkClass = LINK_CLASS[variant];
 
@@ -126,6 +138,28 @@ export function MarkdownRenderer({
       );
     };
 
+  /**
+   * rehypeMarkLinkCards が印を付けた段落・項目なら、リンクカードを返す（リンク先の情報がなければ null）。
+   * 印の属性は HTML に出さないよう、取り除いた props も返す
+   */
+  function linkCardOf<P extends object>(node: Element | undefined, props: P) {
+    const {
+      "data-link-card": _linkCard,
+      "data-link-card-nested": _nested,
+      ...rest
+    } = props as P & { "data-link-card"?: unknown; "data-link-card-nested"?: unknown };
+    const url = node?.properties.dataLinkCard;
+    const card =
+      typeof url === "string" && linkPreviews && Object.hasOwn(linkPreviews, url) ? (
+        <LinkCard
+          url={url}
+          preview={linkPreviews[url]}
+          nested={node?.properties.dataLinkCardNested === true}
+        />
+      ) : null;
+    return { card, rest };
+  }
+
   const components: Components = {
     h1: heading(
       1,
@@ -144,9 +178,11 @@ export function MarkdownRenderer({
     h4: heading(4),
     h5: heading(5),
     h6: heading(6),
-    p: ({ node, ...props }) => (
-      <p className="mb-5 text-base leading-relaxed font-medium text-slate-700" {...props} />
-    ),
+    p: ({ node, ...props }) => {
+      const { card, rest } = linkCardOf(node, props);
+      if (card) return card;
+      return <p className="mb-5 text-base leading-relaxed font-medium text-slate-700" {...rest} />;
+    },
     a: ({ node, href, children, ...props }) => {
       if (!href) {
         return (
@@ -190,7 +226,15 @@ export function MarkdownRenderer({
         {...props}
       />
     ),
-    li: ({ node, ...props }) => <li className="pl-1 leading-relaxed" {...props} />,
+    li: ({ node, ...props }) => {
+      // 詰めて書いた箇条書きの「URL だけの項目」は、項目の中にカードを置く（箇条書きの記号は残す）
+      const { card, rest } = linkCardOf(node, props);
+      return (
+        <li className="pl-1 leading-relaxed" {...rest}>
+          {card ?? rest.children}
+        </li>
+      );
+    },
     blockquote: ({ node, ...props }) => (
       <blockquote
         className="my-4 rounded-r-xl border-l-4 border-brand-400 bg-brand-50/50 py-1.5 pl-4 font-medium text-slate-600 italic"
@@ -302,7 +346,7 @@ export function MarkdownRenderer({
         [rehypeSanitize, markdownSanitizeSchema],
         rehypePrefixFragmentLinks,
         rehypeAllowedIframes,
-        ...(variant === "article" ? [rehypeArticleHeadingLevels] : []),
+        ...(variant === "article" ? [rehypeArticleHeadingLevels, rehypeMarkLinkCards] : []),
         rehypeKatex,
       ]}
       components={components}

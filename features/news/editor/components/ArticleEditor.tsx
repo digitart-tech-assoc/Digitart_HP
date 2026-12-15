@@ -13,6 +13,7 @@ import { findUnloadableImageSrcs } from "@/features/news/editor/imagePaths";
 import type { ArticleFields, PublishState } from "@/features/news/editor/types";
 import { useArticleDraft } from "@/features/news/editor/useArticleDraft";
 import { useArticleImages } from "@/features/news/editor/useArticleImages";
+import { useLinkPreviews } from "@/features/news/editor/useLinkPreviews";
 import { todayInTokyo } from "@/lib/date";
 
 const initialState: PublishState = {
@@ -64,6 +65,8 @@ export function ArticleEditor() {
       setImages(draft.images);
     },
   });
+
+  const linkPreviews = useLinkPreviews(content);
 
   // 相対パスやデータ URL など表示できない画像は、プレビューでも公開後の記事ページでも表示されないため、書いた時点で知らせる
   const unloadableImageSrcs = findUnloadableImageSrcs(content);
@@ -272,6 +275,7 @@ export function ArticleEditor() {
             content={content || "*ここにプレビューが表示されます...*"}
             openLinksInNewTab
             resolveImageSrc={resolvePreviewImageSrc}
+            linkPreviews={linkPreviews}
           />
         </div>
       </fieldset>
