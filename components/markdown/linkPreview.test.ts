@@ -111,6 +111,42 @@ describe("extractStandaloneUrls", () => {
     ).toEqual(["https://ja.wikipedia.org/wiki/%E6%97%A5%E6%9C%AC", "https://xn--wgv71a119e.jp/"]);
   });
 
+  it("箇条書き・引用の中の、URL だけの行も取り出す", () => {
+    const markdown = [
+      "- https://example.com/list",
+      "* <https://example.com/star>",
+      "1. https://example.com/ordered",
+      "2) https://example.com/paren",
+      "> https://example.com/quote",
+      "> - https://example.com/quote-list",
+      "  - https://example.com/nested",
+      "- 参考: https://example.com/not-only-url",
+    ].join("\n");
+
+    expect(extractStandaloneUrls(markdown)).toEqual([
+      "https://example.com/list",
+      "https://example.com/star",
+      "https://example.com/ordered",
+      "https://example.com/paren",
+      "https://example.com/quote",
+      "https://example.com/quote-list",
+      "https://example.com/nested",
+    ]);
+  });
+
+  it("箇条書き・引用の中のコードブロックの URL は取り出さない", () => {
+    const markdown = [
+      "> ```",
+      "> https://example.com/in-code",
+      "> ```",
+      "- ```",
+      "  https://example.com/in-list-code",
+      "  ```",
+    ].join("\n");
+
+    expect(extractStandaloneUrls(markdown)).toEqual([]);
+  });
+
   it("コードブロックの中の URL は取り出さない", () => {
     const markdown = [
       "```",

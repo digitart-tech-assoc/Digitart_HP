@@ -36,14 +36,13 @@ export function normalizeUrl(value: string): string | undefined {
 }
 
 /**
- * 段落がリンクカードにする「URL だけを書いた段落」なら、その URL（normalizeUrl で正規化したもの）を返す。
+ * 段落（または箇条書きの項目）が「URL だけを書いたもの」なら、その URL（normalizeUrl で正規化したもの）を返す。
  * 中身がリンク 1 つだけで、リンクの文字が URL そのもの（`https://...` や `<https://...>` の自動リンク）のときに限る。
  * `[参考資料](https://...)` のように文字を付けたリンクは、書き手が文字のリンクとして置いたものなのでカードにしない。
- * 本文の最上位の段落かどうかはここでは見ない（rehypeMarkLinkCardParagraphs が決める）。
  */
-export function standaloneLinkOf(paragraph: Element | undefined): string | undefined {
-  if (!paragraph) return undefined;
-  const children = paragraph.children.filter(
+export function standaloneLinkOf(block: Element | undefined): string | undefined {
+  if (!block) return undefined;
+  const children = block.children.filter(
     (child) => !(child.type === "text" && child.value.trim() === ""),
   );
   if (children.length !== 1) return undefined;
@@ -60,41 +59,56 @@ export function standaloneLinkOf(paragraph: Element | undefined): string | undef
 }
 
 /**
- * 本文の最上位にある「URL だけを書いた段落」に、カードにする印（dataLinkCard）を付ける rehype プラグイン。
- * 箇条書きや引用の中の URL は、文章の一部として書かれていることが多く、中に大きなカードを置くと崩れるのでカードにしない
- * （OGP を取りに行く URL を決める extractStandaloneUrls も、行頭に URL がある行だけを拾うのでそろう）。
- * 記事の HTML で印を付けられないよう、サニタイズの後に通し、最上位以外に付いた印は消す。
+ * 「URL だけを書いた段落」と、詰めて書いた箇条書きの「URL だけの項目」（段落を作らず li の直下にリンクが入る）に、
+ * カードにする印を付ける rehype プラグイン。
+ * - dataLinkCard: 正規化した URL
+ * - dataLinkCardNested: 箇条書き・引用の中にあるとき true（カードの余白を小さくするため）
+ * 記事の HTML で印を付けられないよう、サニタイズの後に通し、先にすべての要素から印を消す。
  */
-export function rehypeMarkLinkCardParagraphs() {
-  const clear = (parent: Root | Element) => {
+export function rehypeMarkLinkCards() {
+  const mark = (parent: Root | Element, nested: boolean) => {
     for (const child of parent.children) {
       if (child.type !== "element") continue;
       delete child.properties.dataLinkCard;
-      clear(child);
+      delete child.properties.dataLinkCardNested;
+      if (child.tagName === "p" || child.tagName === "li") {
+        const url = standaloneLinkOf(child);
+        if (url !== undefined) {
+          child.properties.dataLinkCard = url;
+          if (nested || child.tagName === "li") child.properties.dataLinkCardNested = true;
+        }
+      }
+      mark(child, nested || child.tagName === "li" || child.tagName === "blockquote");
     }
   };
-  return (tree: Root) => {
-    clear(tree);
-    for (const child of tree.children) {
-      if (child.type !== "element" || child.tagName !== "p") continue;
-      const url = standaloneLinkOf(child);
-      if (url !== undefined) child.properties.dataLinkCard = url;
-    }
-  };
+  return (tree: Root) => mark(tree, false);
 }
 
-const FENCE = /^ {0,3}(`{3,}|~{3,})/;
-const URL_ONLY_LINE = /^ {0,3}<?(https?:\/\/[^\s<>]+?)>?\s*$/;
+const FENCE = /^\s*(`{3,}|~{3,})/;
+const URL_ONLY_LINE = /^\s*<?(https?:\/\/[^\s<>]+?)>?\s*$/;
+/** 行頭の引用（`>`）と箇条書きの記号（`-`・`*`・`+`・`1.`・`1)`）。入れ子のものも順に取り除く */
+const CONTAINER_MARKER = /^\s*(?:>\s?|(?:[-*+]|\d{1,9}[.)])\s+)/;
+
+/** 行頭の引用・箇条書きの記号を取り除き、中身だけにする */
+function stripContainerMarkers(line: string): string {
+  let rest = line;
+  for (let match = CONTAINER_MARKER.exec(rest); match; match = CONTAINER_MARKER.exec(rest)) {
+    rest = rest.slice(match[0].length);
+  }
+  return rest;
+}
 
 /**
- * Markdown から、URL だけを書いた行の URL を、normalizeUrl で正規化して重複なく取り出す（コードブロックの中は除く）。
+ * Markdown から、URL だけを書いた行（箇条書き・引用の中を含む）の URL を、normalizeUrl で正規化して重複なく取り出す（コードブロックの中は除く）。
  * OGP を取りに行く URL を決めるためのもので、実際にカードにするかは描画時に standaloneLinkOf で決める。
  * ここで多めに拾っても、カードにならない URL の OGP を取りに行くだけで表示は変わらない。
  */
 export function extractStandaloneUrls(markdown: string): string[] {
   const urls = new Set<string>();
   let fence: string | undefined;
-  for (const line of markdown.split(/\r?\n/)) {
+  for (const rawLine of markdown.split(/\r?\n/)) {
+    // 箇条書き・引用の中に書いた URL やコードブロックも拾えるよう、行頭の記号を外してから見る
+    const line = stripContainerMarkers(rawLine);
     const fenceMatch = FENCE.exec(line);
     if (fenceMatch) {
       const marker = fenceMatch[1];

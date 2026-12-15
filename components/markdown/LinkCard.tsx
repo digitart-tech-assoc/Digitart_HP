@@ -5,13 +5,15 @@ type LinkCardProps = {
   /** リンク先の URL（記事に書かれたもの） */
   url: string;
   preview: LinkPreview;
+  /** 箇条書き・引用の中に置くとき true。上下の余白を小さくする */
+  nested?: boolean;
 };
 
 /**
  * 記事本文に URL だけを書いた段落を、リンク先のタイトル・説明・画像をまとめたカードで表示する。
  * サイト名には、リンク先が名乗る og:site_name ではなく URL のホスト名を出す（実際の移動先が分かるように）。
  */
-export function LinkCard({ url, preview }: LinkCardProps) {
+export function LinkCard({ url, preview, nested = false }: LinkCardProps) {
   return (
     <a
       href={url}
@@ -20,7 +22,8 @@ export function LinkCard({ url, preview }: LinkCardProps) {
       className={cardClassName({
         padding: "none",
         interactive: true,
-        className: "my-6 flex overflow-hidden",
+        // 箇条書き・引用の中でも同じ見た目になるよう、親の太さ（font-medium）と斜体を打ち消す
+        className: `${nested ? "my-3" : "my-6"} flex overflow-hidden font-normal not-italic`,
       })}
     >
       <span className="flex min-w-0 flex-1 flex-col justify-center gap-1.5 p-4 md:p-5">

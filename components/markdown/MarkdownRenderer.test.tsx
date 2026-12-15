@@ -124,6 +124,8 @@ describe("MarkdownRenderer のリンクカード", () => {
   it("URL だけの段落は、情報があればカードにする", () => {
     const html = renderWithPreviews(`前の段落\n\n${url}\n\n<${url}>`);
 
+    expect(html).toContain("my-6");
+
     expect(html.match(/リンク先のタイトル/g)).toHaveLength(2);
     expect(html).toContain('src="https://example.com/og.png"');
     expect(html).toContain("example.com</span>");
@@ -156,11 +158,28 @@ describe("MarkdownRenderer のリンクカード", () => {
     expect(html.match(/<p/g)).toHaveLength(3);
   });
 
-  it("箇条書き（間を空けたものも）と引用の中の URL はカードにしない", () => {
-    const html = renderWithPreviews(`- ${url}\n\n- ${url}\n\n> ${url}`);
+  it("箇条書き（詰めたもの・間を空けたもの・番号付き）と引用の中の URL だけの項目もカードにする", () => {
+    const tight = renderWithPreviews(`- ${url}\n- 文章の項目`);
+    const loose = renderWithPreviews(`1. ${url}\n\n2. 文章の項目`);
+    const quote = renderWithPreviews(`> ${url}`);
+
+    // 詰めた箇条書きは、項目（li）の中にカードを置く
+    expect(tight).toMatch(/<li[^>]*><a[^>]*>.*リンク先のタイトル/);
+    expect(tight).toContain("文章の項目");
+    expect(loose).toContain("リンク先のタイトル");
+    expect(quote).toMatch(/<blockquote[^>]*>[\s\S]*リンク先のタイトル[\s\S]*<\/blockquote>/);
+    // 入れ子の中では余白を小さくし、引用の斜体を打ち消す
+    expect(quote).toContain("my-3");
+    expect(quote).toContain("not-italic");
+    for (const html of [tight, loose, quote]) {
+      expect(html).not.toContain("data-link-card");
+    }
+  });
+
+  it("箇条書き・引用の中でも、文章の中の URL や文字を付けたリンクはカードにしない", () => {
+    const html = renderWithPreviews(`- 参考: ${url}\n- [参考](${url})\n\n> 詳しくは ${url} へ`);
 
     expect(html).not.toContain("リンク先のタイトル");
-    expect(html).not.toContain("data-link-card");
   });
 
   it("記事の HTML からカードの印を付けられない", () => {
