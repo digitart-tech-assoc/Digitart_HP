@@ -132,6 +132,7 @@
 - カテゴリは `notice`（お知らせ）または `column`（コラム）とする
 - 記事本文はGitHub Flavored Markdown、HTML（許可リストにある要素・属性のみ。8章を参照）、数式、コードブロックに対応する
 - 外部リンクは新しいタブで開き、内部リンクはNext.jsのLinkを使用する
+- 本文にURLだけを書いた段落（`https://...` または `<https://...>` だけの段落）は、リンク先のOGP（タイトル・説明・画像）を使ったリンクカードで表示する。`[文字](URL)` のように文字を付けたリンクや、文章の中のURLはカードにしない。OGPは記事ページを作るビルドのときに取得し（`features/news/linkPreview.ts`）、取得できなかったURL（タイムアウト5秒・エラー・HTML以外・タイトルなし・内部のアドレス）は、ビルドを止めずに警告を出し、文字のリンクのまま表示する。サイト名にはリンク先が名乗る名前ではなくURLのホスト名を表示し、画像はhttpsのものだけを使う
 - 本文の画像は、1枚目も含めてすべて遅延読み込み（`loading="lazy"`）にする。lazyでない画像にはReactがプリロードを出力し、記事一覧のリンクが記事ページを先読みしたときに、開いていない記事の画像まで読み込まれるため
 - 存在しないslugは404とする
 - 記事ごとにタイトル、概要、画像、パスを使用してメタデータを生成する
@@ -166,6 +167,7 @@
    - 入力内容と画像はブラウザ（IndexedDB）に自動で下書き保存し、次に開いたときに復元する。投稿に成功したら削除する
    - 未送信の内容があるときは、ページを離れる前に確認を出す
    - 本文に相対パスなど表示できない画像があるときは、エディタの上部に警告を出し、プレビューでも読み込まない
+   - 本文にURLだけを書いた段落は、公開後のページと同じくプレビューでもリンクカードで表示する。ブラウザからは他のサイトのHTMLを読めない（CORS）ため、入力が0.8秒止まったら、Server Action（`fetchLinkPreviewsAction`。ログインしていなければ何も返さない）でOGPを取得する。1回に取得するURLは10件まで（Workers Freeプランは1リクエストで外部へのリクエストが50件までで、リダイレクトも1件と数えるため）。一度取りに行ったURLは、失敗したものも含めて取り直さない
 7. 投稿時にMarkdownファイルと画像をGitHub APIへ送信する
 8. 記事追加用ブランチとPull Requestを作成し、管理者の承認後に公開する
 
@@ -323,6 +325,7 @@ docs/                   ドキュメント
 - GitHub Actionsのワークフローは、必要な権限だけを `permissions` で指定する。秘密情報を扱うワークフローや CI で使うツールは、実行時に最新版を取得せず、`package-lock.json` や digest でバージョンと中身を固定したものを使う。アクション（`uses:`）は後から付け替えられるタグではなく、コミット SHA で指定する（バージョンは `# v7.0.1` のようにコメントで書く）。秘密情報を扱うワークフローでは、必要なツールだけを専用の lockfile から install スクリプトを実行せずに入れる
 - 記事のfrontmatterはYAMLだけを読み込む（`features/news/articles.ts`）。`gray-matter` は `---js` と書くとfrontmatterをJavaScriptとして実行するため、記事だけのPRでビルド中にコードを動かせないよう、JavaScript・JSONのエンジンを無効にしている
 - 記事本文のHTMLは、PRのレビューの見落としがそのままXSSにならないよう、許可リスト（`components/markdown/sanitizeSchema.ts`）にある要素・属性だけを描画する。`<script>`・`<style>`・`on*` 属性・`style` 属性・`javascript:` のURLなどは描画しない。iframeは許可したURL（現在はSpotifyの埋め込み）のものだけを表示し、新しいサービスを埋め込むときは許可リストに追加する。iframeの `allow` 属性は記事側の値を使わず、`sanitizeSchema.ts` の `IFRAME_ALLOW` を固定で付ける。id・name には既定どおり `user-content-` を付け（DOM clobbering対策）、ページ内リンク（`#...`）の飛び先もそれに合わせる
+- 記事のリンクカードのOGPの取得（`features/news/linkPreview.ts`）は、管理画面から任意のURLを取りに行かせられるため、`localhost`・`*.local`・`*.internal`・プライベートやループバックなどのIPv4アドレス・IPv6アドレスを直接書いたURLには接続しない。リダイレクトは自動で追わず、移動先を毎回同じ条件で確かめる（最大5回）。HTMLは `</head>` まで（最大1MB）しか読まない。名前解決の結果が内部のアドレスになるホスト名（DNSリバインディング）は防げないが、本番のWorkersからは内部のネットワークに届かない（推定）
 - 全ページに `X-Content-Type-Options: nosniff`、`Referrer-Policy: strict-origin-when-cross-origin`、`Content-Security-Policy: frame-ancestors 'none'`、`X-Frame-Options: DENY` を付け、他サイトのiframeに埋め込ませない（値は `lib/securityHeaders.ts`。`next.config.ts` の `headers()` で付ける）
 - 管理画面（`/admin` 配下）は `X-Robots-Tag: noindex, nofollow` とmetadataの `robots` で検索結果に載せない
 - Cloudflare の API トークンは、権限の範囲を「指定された Workers」で必要な Worker だけに絞り、広げない。プレビューのデプロイ用（Environment `preview`）は `digitart-hp-worker-preview` だけ、ローテーション用（Environment `production`）は `digitart-hp-worker` と `digitart-hp-worker-preview`（プレビューのパスワードも変えるため）だけにする。トークンが漏れたときの被害を、その Worker の書き換えまでに抑えるため
@@ -430,6 +433,7 @@ npm run test:e2e
 - `lib/adminSession.ts` のコメントは、Edge Runtimeで動かすためにWeb Cryptoを使うと説明しているが、Workersへの移行後は管理画面もNode.js互換の環境で動く（Web CryptoはNode.jsでも使えるので動作に影響はない）
 - 画面の幅に合わせた大きさの画像の配信（`next/image` とCloudflare Images）は行っておらず、スマートフォンにもPCと同じ画像を配信する。導入するかは、料金と効果を確認して判断する（#143）
 - ニュース投稿画面は画像をBase64としてServer Actionへ渡すため、画像サイズ・リクエストサイズの上限に注意する
+- 公開ページの記事のリンクカードのOGPはビルドのときにしか取得しないため、リンク先のタイトルや画像が変わっても、次にデプロイするまで古いままになる。また、管理画面のプレビューと公開後のページでは取得する環境（Workersとビルドのランナー）が違うため、リンク先によっては片方でだけカードにならないことがある
 - `app/api` に公開APIはないため、外部からのイベント取得や会員情報更新が必要になった場合はAPI設計を別途定義する
 - 統計値は `features/stats/data.ts` の定数であり、更新日時と集計根拠（ページ末尾の注記 `STATS_NOTES`）を合わせて更新する必要がある。見出し・リード文の「過半数が1・2年生」「理工・社情が多め」「100人を超える」などの文言は数値から作っていないため、構成比やメンバー数が大きく変わったときは文言も見直す
 - 活動データの注記には、メンバー数・活動回数の集計の定義（例：どこまでをメンバーと数えるか）を書いていない。定義を決めたら注記に追記する
