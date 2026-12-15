@@ -1,7 +1,9 @@
 "use server";
 
 import { cookies } from "next/headers";
+import { z } from "zod";
 
+import type { LinkPreview } from "@/components/markdown/linkPreview";
 import { buildArticleMarkdown } from "@/features/news/editor/articleFile";
 import {
   createPullRequestWithFiles,
@@ -12,7 +14,8 @@ import {
 } from "@/features/news/editor/github";
 import { parsePublishInput } from "@/features/news/editor/publishInput";
 import { buildPullRequestText } from "@/features/news/editor/pullRequestText";
-import type { PublishState } from "@/features/news/editor/types";
+import { MAX_LINK_PREVIEW_URLS, type PublishState } from "@/features/news/editor/types";
+import { fetchLinkPreview } from "@/features/news/linkPreview";
 import { ADMIN_SESSION_COOKIE, isAdminSession } from "@/lib/adminSession";
 import { ARTICLES_DIR } from "@/lib/contentPaths";
 
@@ -121,4 +124,33 @@ export async function publishArticleAction(
       prUrl: null,
     };
   }
+}
+
+const linkPreviewUrlsSchema = z
+  .array(z.url({ protocol: /^https?$/ }).max(2048))
+  .max(MAX_LINK_PREVIEW_URLS);
+
+/**
+ * 記事エディタのプレビューでリンクカードを表示するため、URL ごとのリンク先の情報（OGP）を取得する。
+ * ブラウザからは CORS で他のサイトの HTML を読めないので、サーバーで取得する。
+ * 取得できなかった URL は null にする（プレビューでは文字のリンクのまま表示される）。
+ */
+export async function fetchLinkPreviewsAction(
+  urls: string[],
+): Promise<Record<string, LinkPreview | null>> {
+  // 任意の URL を取りに行かせられるため、ログインしていなければ何もしない
+  const cookieStore = await cookies();
+  if (!(await isAdminSession(cookieStore.get(ADMIN_SESSION_COOKIE)?.value))) {
+    return {};
+  }
+  const parsed = linkPreviewUrlsSchema.safeParse(urls);
+  if (!parsed.success) return {};
+
+  const results = await Promise.allSettled(parsed.data.map((url) => fetchLinkPreview(url)));
+  return Object.fromEntries(
+    parsed.data.map((url, index) => {
+      const result = results[index];
+      return [url, result.status === "fulfilled" ? result.value : null];
+    }),
+  );
 }

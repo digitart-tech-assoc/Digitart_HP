@@ -84,7 +84,7 @@ export function EventsPage() {
               {/* スマホ・タブレットでは写真を1枚だけ表示する */}
               <div className="rotate-[1.5deg] overflow-hidden rounded-2xl border-[5px] border-white shadow-lg lg:hidden">
                 <ImageWithFallback
-                  src="/images/events/sagamihara-fes.jpg"
+                  src="/images/events/sagamihara-fes.webp"
                   alt="学園祭出展（相模原祭）の様子"
                   className="h-52 w-full object-cover md:h-80"
                 />
