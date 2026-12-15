@@ -574,35 +574,39 @@ function TrackRecord() {
             </h3>
             <p className="text-sm text-slate-600">ブラウザで、そのまま遊べます。</p>
           </div>
-          <div className="grid gap-3 lg:grid-cols-2 lg:gap-[18px]">
+          {/* 相模原の作品は「こういうものがつくれる」という参考なので、画像は小さくして2つを横に並べる。
+              PC 幅では、画像を左・説明を右に置いた横長のカードにする */}
+          <div className="grid grid-cols-2 gap-2.5 lg:gap-[18px]">
             {FEATURED_WORKS.map((work) => (
               <a
                 key={work.url}
                 href={work.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex flex-col gap-3.5 rounded-3xl bg-white px-3 pt-3 pb-5 transition-[translate,box-shadow] duration-300 hover:-translate-y-1.5 hover:shadow-[0_18px_40px_rgb(15_23_42/0.12)]"
+                className="flex flex-col gap-2.5 rounded-[18px] bg-white px-2 pt-2 pb-3.5 transition-[translate,box-shadow] duration-300 hover:-translate-y-1.5 hover:shadow-[0_18px_40px_rgb(15_23_42/0.12)] lg:flex-row lg:items-center lg:gap-5 lg:rounded-3xl lg:p-3 lg:pr-6"
               >
                 <ImageWithFallback
                   src={work.image}
                   alt={`${work.title}の画面`}
                   width={1280}
                   height={720}
-                  sizes="(min-width: 1024px) 600px, 100vw"
-                  className="aspect-video w-full rounded-2xl bg-aoyama-ground object-cover"
+                  sizes="(min-width: 1024px) 240px, 50vw"
+                  className="aspect-video w-full rounded-xl bg-aoyama-ground object-cover lg:w-60 lg:flex-none lg:rounded-2xl"
                 />
-                <span className="flex flex-col gap-1.5 px-2">
-                  <span className="text-xs font-semibold text-brand-800">
+                <span className="flex flex-1 flex-col gap-1 px-1 lg:gap-1.5 lg:px-0">
+                  <span className="text-[10.5px] font-semibold text-brand-800 lg:text-xs">
                     {work.kind} ／ {work.creator}
                   </span>
-                  <span className="text-lg leading-[1.45] font-black text-slate-900 lg:text-[22px]">
+                  <span className="text-sm leading-[1.45] font-black text-slate-900 lg:text-lg">
                     {work.title}
                   </span>
-                  <span className="text-sm leading-[1.8] text-slate-600">{work.desc}</span>
-                  <span className="mt-1 inline-flex items-center gap-2.5 text-sm font-bold text-brand-800">
+                  <span className="text-xs leading-[1.7] text-slate-600 lg:text-[13px]">
+                    {work.desc}
+                  </span>
+                  <span className="mt-auto inline-flex items-center gap-2 pt-1 text-[13px] font-bold text-brand-800 lg:text-sm">
                     {work.action}
                     <span className="sr-only">（新しいタブで開きます）</span>
-                    <ArrowCircle className="size-7 bg-brand-800 text-white" />
+                    <ArrowCircle className="size-6 bg-brand-800 text-white lg:size-7" />
                   </span>
                 </span>
               </a>
