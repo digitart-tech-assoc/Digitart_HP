@@ -20,11 +20,15 @@ import {
 import type { Element, Root } from "hast";
 import type { ReactNode } from "react";
 
+/**
+ * 本文のリンクのクラス。
+ * 文章の中に書いた長い URL は区切れる位置がなく、スマホ幅で本文からはみ出すため、どこでも折り返せるようにする（wrap-anywhere）
+ */
 const LINK_CLASS = {
   article:
-    "font-bold text-brand-700 underline decoration-brand-200 underline-offset-4 transition-all hover:text-brand-800 hover:decoration-brand-500",
+    "font-bold text-brand-700 underline decoration-brand-200 underline-offset-4 transition-all wrap-anywhere hover:text-brand-800 hover:decoration-brand-500",
   document:
-    "text-slate-900 underline decoration-slate-300 underline-offset-4 transition-colors hover:decoration-slate-600",
+    "text-slate-900 underline decoration-slate-300 underline-offset-4 transition-colors wrap-anywhere hover:decoration-slate-600",
 };
 
 const HEADING_TAGS = ["h1", "h2", "h3", "h4", "h5", "h6"] as const;
