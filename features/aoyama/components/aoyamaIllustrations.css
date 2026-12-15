@@ -214,6 +214,117 @@
   }
 }
 
+/* ── 放課後の定例までの時間割（features/aoyama/components/PopInRows.tsx）。スマホ幅だけ ── */
+
+/* data-armed は JS が動いてから付く。付くまでは、すべて見える状態にしておく */
+[data-armed] > :not([data-shown]) :is(.aoyama-pop, .aoyama-finale-card) {
+  opacity: 0;
+}
+
+/* 1限〜5限: その場で小さく弾んで出る */
+[data-shown] .aoyama-pop {
+  animation: aoyama-pop 0.45s var(--pop-delay, 0ms) both;
+}
+@keyframes aoyama-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(16px) scale(0.8);
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(-3px) scale(1.04);
+    animation-timing-function: ease-in-out;
+  }
+  100% {
+    transform: none;
+  }
+}
+
+/* 放課後: ひと呼吸おいてから、カードが大きく飛び出し、輪と四角が広がる */
+.aoyama-finale {
+  --finale-delay: calc(var(--pop-delay, 0ms) + 220ms);
+}
+.aoyama-finale[data-shown] .aoyama-pop {
+  animation-delay: var(--finale-delay);
+}
+.aoyama-finale[data-shown] .aoyama-finale-card {
+  animation: aoyama-finale-card 0.75s var(--finale-delay) both;
+}
+@keyframes aoyama-finale-card {
+  0% {
+    opacity: 0;
+    transform: scale(0.3) rotate(-5deg);
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
+  }
+  20% {
+    opacity: 1;
+  }
+  42% {
+    transform: scale(1.12) rotate(1.5deg);
+    animation-timing-function: ease-in-out;
+  }
+  68% {
+    transform: scale(0.97) rotate(-0.5deg);
+    animation-timing-function: ease-in-out;
+  }
+  100% {
+    transform: none;
+  }
+}
+
+/* 輪と四角は演出の間だけ見せる。広がり始めるのは、カードがいちばん大きくなるころ */
+.aoyama-finale-ring,
+.aoyama-finale-spark {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.aoyama-finale-ring {
+  inset: 0;
+  border: 3px solid var(--color-brand-400);
+  border-radius: 22px;
+}
+.aoyama-finale[data-shown] .aoyama-finale-ring {
+  animation: aoyama-finale-ring 0.8s calc(var(--finale-delay) + 220ms)
+    cubic-bezier(0.1, 0.7, 0.3, 1);
+}
+.aoyama-finale[data-shown] .aoyama-finale-ring + .aoyama-finale-ring {
+  animation-delay: calc(var(--finale-delay) + 360ms);
+}
+@keyframes aoyama-finale-ring {
+  from {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.22, 1.6);
+  }
+}
+.aoyama-finale-spark {
+  width: 10px;
+  height: 10px;
+  margin: -5px;
+}
+.aoyama-finale[data-shown] .aoyama-finale-spark {
+  animation: aoyama-finale-spark 0.85s calc(var(--finale-delay) + 200ms)
+    cubic-bezier(0.1, 0.7, 0.3, 1);
+}
+@keyframes aoyama-finale-spark {
+  0% {
+    opacity: 1;
+    transform: scale(0.4);
+  }
+  55% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--sx), var(--sy)) rotate(160deg) scale(1);
+  }
+}
+
 /* ── 先輩のカード（features/aoyama/components/SenpaiDeck.tsx）。PC 幅だけ（スマホ幅は名簿） ── */
 
 /* 中央で扇のように広げる。選ぶと左に寄せて重ね、右に紹介を開く */
@@ -289,6 +400,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .aoyama-ill *,
+  [data-shown] *,
   .aoyama-wiggle,
   .aoyama-panel-in,
   .aoyama-sheet-in {
