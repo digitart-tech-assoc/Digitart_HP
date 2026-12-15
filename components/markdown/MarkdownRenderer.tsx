@@ -9,7 +9,7 @@ import remarkMath from "remark-math";
 import "katex/dist/katex.min.css";
 import { CodeBlock } from "@/components/markdown/CodeBlock";
 import { LinkCard } from "@/components/markdown/LinkCard";
-import { type LinkPreviews, standaloneLinkOf } from "@/components/markdown/linkPreview";
+import { type LinkPreviews, rehypeMarkLinkCardParagraphs } from "@/components/markdown/linkPreview";
 import {
   IFRAME_ALLOW,
   markdownSanitizeSchema,
@@ -157,11 +157,15 @@ export function MarkdownRenderer({
     h5: heading(5),
     h6: heading(6),
     p: ({ node, ...props }) => {
-      const url = standaloneLinkOf(node);
-      if (url !== undefined && linkPreviews && Object.hasOwn(linkPreviews, url)) {
+      // rehypeMarkLinkCardParagraphs が付けた印（正規化した URL）。HTML には出さない
+      const { "data-link-card": _linkCard, ...rest } = props as typeof props & {
+        "data-link-card"?: unknown;
+      };
+      const url = node?.properties.dataLinkCard;
+      if (typeof url === "string" && linkPreviews && Object.hasOwn(linkPreviews, url)) {
         return <LinkCard url={url} preview={linkPreviews[url]} />;
       }
-      return <p className="mb-5 text-base leading-relaxed font-medium text-slate-700" {...props} />;
+      return <p className="mb-5 text-base leading-relaxed font-medium text-slate-700" {...rest} />;
     },
     a: ({ node, href, children, ...props }) => {
       if (!href) {
@@ -318,7 +322,9 @@ export function MarkdownRenderer({
         [rehypeSanitize, markdownSanitizeSchema],
         rehypePrefixFragmentLinks,
         rehypeAllowedIframes,
-        ...(variant === "article" ? [rehypeArticleHeadingLevels] : []),
+        ...(variant === "article"
+          ? [rehypeArticleHeadingLevels, rehypeMarkLinkCardParagraphs]
+          : []),
         rehypeKatex,
       ]}
       components={components}

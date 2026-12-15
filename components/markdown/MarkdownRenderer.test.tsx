@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
+import { extractStandaloneUrls } from "@/components/markdown/linkPreview";
 import { MarkdownRenderer } from "@/components/markdown/MarkdownRenderer";
 import { IFRAME_ALLOW } from "@/components/markdown/sanitizeSchema";
 
@@ -129,6 +130,23 @@ describe("MarkdownRenderer のリンクカード", () => {
     expect(html).not.toMatch(/<p[^>]*><a/);
   });
 
+  it("日本語を含む URL も、取り出した URL と同じキーでカードにする", () => {
+    const content = "https://ja.wikipedia.org/wiki/日本\n\n<https://日本語.jp/>";
+    const previews = Object.fromEntries(
+      extractStandaloneUrls(content).map((key, index) => [
+        key,
+        { title: `日本語のページ${index}` },
+      ]),
+    );
+    const html = renderToStaticMarkup(
+      <MarkdownRenderer content={content} linkPreviews={previews} />,
+    );
+
+    expect(html).toContain("日本語のページ0");
+    expect(html).toContain("日本語のページ1");
+    expect(html).not.toMatch(/<p[^>]*><a/);
+  });
+
   it("文字を付けたリンク・文章の中のリンク・情報のない URL はカードにしない", () => {
     const html = renderWithPreviews(
       `[参考](${url})\n\n詳しくは ${url} へ\n\nhttps://example.com/unknown`,
@@ -136,5 +154,21 @@ describe("MarkdownRenderer のリンクカード", () => {
 
     expect(html).not.toContain("リンク先のタイトル");
     expect(html.match(/<p/g)).toHaveLength(3);
+  });
+
+  it("箇条書き（間を空けたものも）と引用の中の URL はカードにしない", () => {
+    const html = renderWithPreviews(`- ${url}\n\n- ${url}\n\n> ${url}`);
+
+    expect(html).not.toContain("リンク先のタイトル");
+    expect(html).not.toContain("data-link-card");
+  });
+
+  it("記事の HTML からカードの印を付けられない", () => {
+    const html = renderWithPreviews(
+      `<p data-link-card="${url}">本文</p>\n\n- <p data-link-card="${url}">項目</p>`,
+    );
+
+    expect(html).not.toContain("リンク先のタイトル");
+    expect(html).not.toContain("data-link-card");
   });
 });

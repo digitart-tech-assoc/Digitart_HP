@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { extractStandaloneUrls, standaloneLinkOf } from "@/components/markdown/linkPreview";
+import {
+  extractStandaloneUrls,
+  normalizeUrl,
+  standaloneLinkOf,
+} from "@/components/markdown/linkPreview";
 
 import type { Element, ElementContent } from "hast";
 
@@ -17,6 +21,27 @@ function link(href: string, text: string): Element {
   };
 }
 
+describe("normalizeUrl", () => {
+  it("日本語のパスはパーセントエンコードに、日本語のドメインは punycode にそろえる", () => {
+    expect(normalizeUrl("https://ja.wikipedia.org/wiki/日本")).toBe(
+      "https://ja.wikipedia.org/wiki/%E6%97%A5%E6%9C%AC",
+    );
+    expect(normalizeUrl("https://ja.wikipedia.org/wiki/%E6%97%A5%E6%9C%AC")).toBe(
+      "https://ja.wikipedia.org/wiki/%E6%97%A5%E6%9C%AC",
+    );
+    expect(normalizeUrl("https://日本語.jp/")).toBe("https://xn--wgv71a119e.jp/");
+    expect(normalizeUrl("https://%E6%97%A5%E6%9C%AC%E8%AA%9E.jp/")).toBe(
+      "https://xn--wgv71a119e.jp/",
+    );
+  });
+
+  it("http・https 以外や、URL として読めないものは undefined", () => {
+    expect(normalizeUrl("www.example.com")).toBeUndefined();
+    expect(normalizeUrl("javascript:alert(1)")).toBeUndefined();
+    expect(normalizeUrl("https://exa mple.com/")).toBeUndefined();
+  });
+});
+
 describe("standaloneLinkOf", () => {
   it("URL の自動リンクだけの段落なら URL を返す", () => {
     const url = "https://example.com/a";
@@ -26,6 +51,24 @@ describe("standaloneLinkOf", () => {
         paragraph({ type: "text", value: "\n" }, link(url, url), { type: "text", value: " " }),
       ),
     ).toBe(url);
+  });
+
+  it("href だけがエンコードされた日本語を含む URL も、正規化した URL を返す", () => {
+    expect(
+      standaloneLinkOf(
+        paragraph(
+          link(
+            "https://ja.wikipedia.org/wiki/%E6%97%A5%E6%9C%AC",
+            "https://ja.wikipedia.org/wiki/日本",
+          ),
+        ),
+      ),
+    ).toBe("https://ja.wikipedia.org/wiki/%E6%97%A5%E6%9C%AC");
+    expect(
+      standaloneLinkOf(
+        paragraph(link("https://%E6%97%A5%E6%9C%AC%E8%AA%9E.jp/", "https://日本語.jp/")),
+      ),
+    ).toBe("https://xn--wgv71a119e.jp/");
   });
 
   it("文字を付けたリンク・文章の中のリンク・http(s) 以外はカードにしない", () => {
@@ -60,6 +103,12 @@ describe("extractStandaloneUrls", () => {
       "https://example.com/a",
       "https://example.com/b",
     ]);
+  });
+
+  it("日本語を含む URL は正規化して取り出す", () => {
+    expect(
+      extractStandaloneUrls("https://ja.wikipedia.org/wiki/日本\n\n<https://日本語.jp/>"),
+    ).toEqual(["https://ja.wikipedia.org/wiki/%E6%97%A5%E6%9C%AC", "https://xn--wgv71a119e.jp/"]);
   });
 
   it("コードブロックの中の URL は取り出さない", () => {
