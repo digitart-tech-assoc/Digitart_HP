@@ -202,6 +202,10 @@ async function fetchFollowingRedirects(url: string): Promise<{ response: Respons
       headers: { "User-Agent": USER_AGENT, Accept: "text/html,application/xhtml+xml" },
       redirect: "manual",
       signal,
+      // 記事ページは force-static なので、既定では Next.js が fetch の結果をキャッシュする。
+      // キャッシュするには本文を最後まで受信するため、</head> で読むのをやめても大きなページを全部読んでしまい、
+      // `.next/cache` が残る環境では古い OGP を使い続けることもあるので、キャッシュしない
+      cache: "no-store",
     });
     const location = response.headers.get("location");
     if (response.status < 300 || response.status >= 400 || location === null) {
