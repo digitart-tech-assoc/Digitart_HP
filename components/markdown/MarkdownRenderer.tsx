@@ -8,6 +8,8 @@ import remarkMath from "remark-math";
 
 import "katex/dist/katex.min.css";
 import { CodeBlock } from "@/components/markdown/CodeBlock";
+import { LinkCard } from "@/components/markdown/LinkCard";
+import { type LinkPreviews, standaloneLinkOf } from "@/components/markdown/linkPreview";
 import {
   IFRAME_ALLOW,
   markdownSanitizeSchema,
@@ -84,6 +86,11 @@ type MarkdownRendererProps = {
    * - document: 規約などの文書。ブランドカラーや装飾を使わず、条文の見出し（h4）と番号付きリストを読みやすくする
    */
   variant?: "article" | "document";
+  /**
+   * URL だけを書いた段落をリンクカードにするための、URL ごとのリンク先の情報（OGP）。
+   * 情報のない URL（取得に失敗した・管理画面のプレビューで渡していない）は、文字のリンクのまま表示する。
+   */
+  linkPreviews?: LinkPreviews;
 };
 
 /**
@@ -95,6 +102,7 @@ export function MarkdownRenderer({
   openLinksInNewTab = false,
   resolveImageSrc,
   variant = "article",
+  linkPreviews,
 }: MarkdownRendererProps) {
   const linkClass = LINK_CLASS[variant];
 
@@ -144,9 +152,13 @@ export function MarkdownRenderer({
     h4: heading(4),
     h5: heading(5),
     h6: heading(6),
-    p: ({ node, ...props }) => (
-      <p className="mb-5 text-base leading-relaxed font-medium text-slate-700" {...props} />
-    ),
+    p: ({ node, ...props }) => {
+      const url = standaloneLinkOf(node);
+      if (url !== undefined && linkPreviews && Object.hasOwn(linkPreviews, url)) {
+        return <LinkCard url={url} preview={linkPreviews[url]} />;
+      }
+      return <p className="mb-5 text-base leading-relaxed font-medium text-slate-700" {...props} />;
+    },
     a: ({ node, href, children, ...props }) => {
       if (!href) {
         return (

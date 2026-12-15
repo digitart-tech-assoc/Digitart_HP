@@ -6,6 +6,7 @@ import { ButtonLink } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { buildArticleJsonLd } from "@/features/news/articleJsonLd";
 import { getAllArticles, getArticle } from "@/features/news/articles";
+import { getLinkPreviews } from "@/features/news/linkPreview";
 import { getCustomMetadata } from "@/lib/metadata";
 
 export const dynamic = "force-static";
@@ -39,6 +40,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
   if (!article) {
     notFound();
   }
+  const linkPreviews = await getLinkPreviews(article.content);
 
   return (
     <div className="min-h-screen bg-slate-50 px-4 pt-24 pb-4 font-sans text-slate-900 selection:bg-brand-200 md:px-8 md:pt-28 md:pb-8 lg:px-16 lg:pt-32 lg:pb-16">
@@ -91,7 +93,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
         </header>
 
         <Card as="article" padding="lg">
-          <MarkdownRenderer content={article.content} />
+          <MarkdownRenderer content={article.content} linkPreviews={linkPreviews} />
         </Card>
 
         {/* Bottom Actions */}

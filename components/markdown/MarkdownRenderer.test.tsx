@@ -105,3 +105,36 @@ describe("MarkdownRenderer の画像", () => {
     expect(html).not.toContain("eager");
   });
 });
+
+describe("MarkdownRenderer のリンクカード", () => {
+  const url = "https://example.com/post";
+  const linkPreviews = {
+    [url]: {
+      title: "リンク先のタイトル",
+      description: "説明",
+      image: "https://example.com/og.png",
+    },
+  };
+
+  function renderWithPreviews(content: string) {
+    return renderToStaticMarkup(<MarkdownRenderer content={content} linkPreviews={linkPreviews} />);
+  }
+
+  it("URL だけの段落は、情報があればカードにする", () => {
+    const html = renderWithPreviews(`前の段落\n\n${url}\n\n<${url}>`);
+
+    expect(html.match(/リンク先のタイトル/g)).toHaveLength(2);
+    expect(html).toContain('src="https://example.com/og.png"');
+    expect(html).toContain("example.com</span>");
+    expect(html).not.toMatch(/<p[^>]*><a/);
+  });
+
+  it("文字を付けたリンク・文章の中のリンク・情報のない URL はカードにしない", () => {
+    const html = renderWithPreviews(
+      `[参考](${url})\n\n詳しくは ${url} へ\n\nhttps://example.com/unknown`,
+    );
+
+    expect(html).not.toContain("リンク先のタイトル");
+    expect(html.match(/<p/g)).toHaveLength(3);
+  });
+});
