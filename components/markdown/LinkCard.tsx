@@ -35,13 +35,15 @@ export function LinkCard({ url, preview }: LinkCardProps) {
         <span className="truncate text-xs font-medium text-slate-500">{new URL(url).hostname}</span>
       </span>
       {preview.image && (
-        <span className="w-28 shrink-0 border-l border-slate-100 bg-slate-50 md:w-52">
+        // 画像の比率はリンク先次第で選べないため、画像を枠に重ねて置き（absolute）、カードの高さは文字の側だけで決める。
+        // 縦長・正方形の画像でもカードが縦に伸びず、object-cover で枠に合わせて切り抜かれる
+        <span className="relative w-28 shrink-0 border-l border-slate-100 bg-slate-50 md:w-52">
           {/* 外部サイトの画像で大きさが不定のため next/image ではなく img を使う。タイトルと同じ内容なので alt は空にする */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={preview.image}
             alt=""
-            className="h-full w-full object-cover"
+            className="absolute inset-0 h-full w-full object-cover"
             // 本文の画像と同じく、記事ページの先読みで読み込まれないよう lazy にする
             loading="lazy"
             decoding="async"
