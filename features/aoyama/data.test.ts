@@ -4,6 +4,7 @@ import {
   ctaHref,
   getPhaseCopy,
   getRoadmapPosition,
+  getYearsSinceFounded,
   joinHref,
   parseDoor,
 } from "@/features/aoyama/data";
@@ -38,6 +39,13 @@ describe("getRoadmapPosition", () => {
 
   it("2028年以降は、最後の項目に留める", () => {
     expect(getRoadmapPosition("2028-02-01")).toEqual({ index: 5, label: "2028年2月" });
+  });
+});
+
+describe("getYearsSinceFounded", () => {
+  it("設立からの経過年数を返し、年が明けると1つ増える", () => {
+    expect(getYearsSinceFounded("2026-12-31")).toBe(7);
+    expect(getYearsSinceFounded("2027-01-01")).toBe(8);
   });
 });
 

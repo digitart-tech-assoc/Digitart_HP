@@ -10,6 +10,7 @@ import { DoorCards } from "@/features/aoyama/components/DoorCards";
 import { HeroStage } from "@/features/aoyama/components/HeroStage";
 import { RoadmapTimeline } from "@/features/aoyama/components/RoadmapTimeline";
 import { SenpaiDeck } from "@/features/aoyama/components/SenpaiDeck";
+import { YearsSinceFounded } from "@/features/aoyama/components/YearsSinceFounded";
 import {
   ALUMNI_NOTE,
   ctaHref,
@@ -24,6 +25,7 @@ import {
   FOUNDING_PROMISES,
   JOIN_AFFILIATIONS,
   joinHref,
+  MEMBER_COUNT,
   PHASE_COPY,
   type PhaseCopy,
   PLAN_IDEAS,
@@ -177,20 +179,12 @@ function Hero({ builtOn }: { builtOn: string }) {
         lead={
           <>
             <h1 className="aoyama-lead text-[34px] leading-[1.3] font-black tracking-[0.02em] text-slate-900 [transition-delay:0.85s] min-[390px]:text-[36px] lg:text-[54px]">
-              青山の、
+              好きなことを、
               <br />
-              <span className="text-brand-800">最初のメンバー</span>へ。
+              <span className="text-brand-800">青山で一緒に</span>。
             </h1>
-            {/* スマホ幅では、イラストに重ねる文字を減らすため短くする */}
             <p className="aoyama-lead text-sm leading-[1.85] font-medium text-slate-600 [transition-delay:1.05s] lg:max-w-[440px] lg:text-base lg:leading-[1.95]">
-              <span className="lg:hidden">
-                2027年春、青山キャンパスに活動を広げます。
-                <br />
-                統計の人も、企画やデザインの人も。
-              </span>
-              <span className="hidden lg:inline">
-                統計を学ぶ人も、企画やデザインで勝負したい人も。2027年春、青山キャンパスにも「毎週つくる場所」ができます。コードを書く人、何をつくるか決める人、どう見せるかを考える人。全員でひとつの作品を最後までつくりきる。
-              </span>
+              コードを書く人も、企画やデザインが好きな人も。2027年4月から、青山キャンパスでも毎週集まります。
             </p>
           </>
         }
@@ -303,27 +297,22 @@ function DoorPanel({ door, builtOn, svg }: { door: Door; builtOn: string; svg: s
       <div className="flex flex-col gap-4">
         {/* イラストは PC 幅だけ。スマホ幅では案内を短くするため出さない */}
         <InlineSvg svg={svg} className="hidden w-full max-w-[230px] self-center lg:block" />
-        <figure className="flex items-start gap-2.5 rounded-[14px] bg-white/55 px-3.5 py-3 lg:px-4 lg:py-3.5">
-          <span
-            aria-hidden="true"
-            className="flex-none text-[30px] leading-[0.9] font-bold text-(--door)"
-          >
-            “
-          </span>
-          <span className="flex flex-col gap-1">
-            <blockquote className="text-sm leading-[1.6] font-bold text-slate-900 lg:text-[15px]">
-              {voice.quote}
-            </blockquote>
-            <figcaption className="text-xs text-slate-600">
-              {voice.by}
-              {voice.provisional && (
-                <span className="ml-1 rounded-full bg-white px-2 py-px text-xs font-bold text-amber-700 lg:text-[10.5px]">
-                  仮の文面
-                </span>
-              )}
-            </figcaption>
-          </span>
-        </figure>
+        {!voice.provisional && (
+          <figure className="flex items-start gap-2.5 rounded-[14px] bg-white/55 px-3.5 py-3 lg:px-4 lg:py-3.5">
+            <span
+              aria-hidden="true"
+              className="flex-none text-[30px] leading-[0.9] font-bold text-(--door)"
+            >
+              “
+            </span>
+            <span className="flex flex-col gap-1">
+              <blockquote className="text-sm leading-[1.6] font-bold text-slate-900 lg:text-[15px]">
+                {voice.quote}
+              </blockquote>
+              <figcaption className="text-xs text-slate-600">{voice.by}</figcaption>
+            </span>
+          </figure>
+        )}
         <div className="flex flex-col gap-2.5">
           <PillLink
             href={joinHref("door", door)}
@@ -357,7 +346,7 @@ function ForYou({ builtOn }: { builtOn: string }) {
       <span id="for-gakkan" className="absolute top-0 scroll-mt-16" />
       <span id="for-bunkei" className="absolute top-0 scroll-mt-16" />
       <div
-        className={`${CONTAINER} flex flex-col gap-[22px] pt-16 pb-16 lg:gap-9 lg:pt-26 lg:pb-28`}
+        className={`${CONTAINER} flex flex-col gap-[22px] pt-16 pb-16 lg:gap-9 lg:pt-26 lg:pb-0`}
       >
         <SectionHeader
           title="あなたは、どちら？"
@@ -368,8 +357,21 @@ function ForYou({ builtOn }: { builtOn: string }) {
             gakkan: <DoorPanel door="gakkan" builtOn={builtOn} svg={doorSvgs.gakkan} />,
             bunkei: <DoorPanel door="bunkei" builtOn={builtOn} svg={doorSvgs.bunkei} />,
           }}
+          note={
+            <div className="flex flex-col items-start gap-2.5 sm:flex-row sm:items-center sm:gap-4">
+              <p className="text-sm font-bold text-slate-900 lg:text-base">
+                {CURRENT_STUDENTS_NOTE}
+              </p>
+              {/* 学部を問わない案内なので、所属を選ぶ欄に送る */}
+              <a
+                href={`#${JOIN_SECTION_ID}`}
+                className="inline-flex min-h-11 flex-none items-center rounded-full border-[1.5px] border-brand-800 bg-white px-5 text-sm font-bold text-brand-800 transition-colors duration-300 hover:bg-brand-100 focus-visible:ring-2 focus-visible:ring-brand-700 focus-visible:ring-offset-2 focus-visible:outline-none"
+              >
+                在学生として仮入会する →
+              </a>
+            </div>
+          }
         />
-        <p className="text-sm font-bold text-slate-900 lg:text-base">{CURRENT_STUDENTS_NOTE}</p>
       </div>
     </section>
   );
@@ -391,7 +393,7 @@ function EveryWeek() {
               そのまま青山で。
             </>
           }
-          lead="2027年4月から、青山の教室で毎週、対面で集まります。青山キャンパスでDigitart の活動に参加できます。曜日と時間は2027年度の時間割が公開されたあとに決めます。"
+          lead="2027年4月から、青山キャンパスで毎週、対面で集まります。曜日と時間は、2027年度の時間割が公開されたあとに決めます。"
         />
 
         {/* スマホ幅: 縦の時間割（5限の下に、放課後の定例が続く） */}
@@ -493,17 +495,15 @@ function Roadmap({ builtOn }: { builtOn: string }) {
               入学前から青山祭まで。
             </>
           }
-          lead="相模原で続けてきた「講座で学ぶ → チームでつくる → 学園祭で見せる」流れを青山でも。すべて予定で、内容は青山キャンパスに合わせて決めていきます。"
+          lead="参加したいものに、参加したいだけ。相模原で続けてきた行事を、青山でも開いていきます。"
         />
         {/* 6つの項目の上に横長のイラストを置く。縦に並ぶスマホ幅では合わないので出さない */}
         <InlineSvg svg={readRoadmapSvg()} className="-mb-6 hidden reveal lg:block" />
         <RoadmapTimeline builtOn={builtOn} />
         <div className="flex flex-col gap-3 rounded-[22px] bg-brand-50 px-5 py-5 lg:px-7 lg:py-6">
           <p className="text-sm font-black text-slate-900">
-            5月以降の企画案
-            <span className="ml-2.5 text-[12.5px] font-medium text-slate-600">
-              青山キャンパスに合わせて決めます
-            </span>
+            たとえばこんな案があります
+            <span className="ml-2.5 text-[12.5px] font-medium text-slate-600">5月の講座の案</span>
           </p>
           <ul className="flex flex-wrap gap-2">
             {PLAN_IDEAS.map((idea) => (
@@ -523,7 +523,7 @@ function Roadmap({ builtOn }: { builtOn: string }) {
 
 /* ── Track record（相模原での実績・作品・卒業生） ─────────── */
 
-function TrackRecord() {
+function TrackRecord({ builtOn }: { builtOn: string }) {
   const statSvgs = readStatSvgs();
   return (
     <section id="track" className="bg-aoyama-ground">
@@ -531,9 +531,9 @@ function TrackRecord() {
         <SectionHeader
           title={
             <>
-              相模原で7年。
+              5人の勉強会から、
               <br />
-              ゼロから作品まで。
+              {MEMBER_COUNT}人の集まりへ。
             </>
           }
           lead="2019年、5人の勉強会として始まりました。プログラミングがはじめての状態から、学び、作品をつくり、学園祭で展示する。その積み重ねを青山にも持ち込みます。"
@@ -549,7 +549,7 @@ function TrackRecord() {
                 <dt className="order-2 text-[15px] font-bold text-slate-900">{stat.label}</dt>
                 <dd className="order-1 flex items-baseline gap-1 text-brand-800">
                   <span className="text-[42px] leading-none font-semibold lg:text-[60px]">
-                    {stat.value}
+                    {"value" in stat ? stat.value : <YearsSinceFounded builtOn={builtOn} />}
                   </span>
                   <span className="text-base font-bold lg:text-[17px]">{stat.unit}</span>
                 </dd>
@@ -567,7 +567,7 @@ function TrackRecord() {
             <h3 className="text-xl leading-normal font-black text-slate-900 lg:text-[26px]">
               メンバーがつくった作品
             </h3>
-            <p className="text-sm text-slate-600">ブラウザでそのまま遊べます。</p>
+            <p className="text-sm text-slate-600">やりたい人は、ここまでつくっています。</p>
           </div>
           {/* 相模原の作品は「こういうものがつくれる」という参考なので、画像は小さくして2つを横に並べる。
               PC 幅では、画像を左・説明を右に置いた横長のカードにする */}
@@ -712,16 +712,17 @@ const JOIN_SECTION_ID = "join";
 
 function FirstStep() {
   return (
-    <section id={JOIN_SECTION_ID} className="bg-brand-800 text-white">
+    <section id={JOIN_SECTION_ID} className="scroll-mt-16 bg-brand-800 text-white">
       <div className={`${CONTAINER} py-16 lg:py-28`}>
         <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-14">
           <div className="flex flex-col gap-4">
             <h2 className="text-[28px] leading-[1.45] font-black tracking-[0.02em] lg:text-[44px]">
-              Discord に参加する。
+              まずは
+              <br />
+              のぞいてみる。
             </h2>
             <p className="text-[14.5px] leading-loose text-brand-100 lg:text-[15.5px]">
-              合格したら仮入会フォームから Discord
-              に参加できます。4月に大学のメールで在学を確認して、そのまま入会できます。体験会の日程は決まりしだい
+              在学生は今日から、合格した人は入学前から、仮入会フォームでDiscordに参加できます。仮入会したら、すぐに先輩に相談できます。4月に大学のメールで在学を確認して、そのまま入会できます。体験会の日程は決まりしだい
               Discord でお知らせします。
             </p>
             <p className="text-[13px] text-brand-200">入会費1,000円のみ・年会費なし・掛け持ちOK</p>
@@ -776,7 +777,7 @@ export function AoyamaPage() {
       <ForYou builtOn={builtOn} />
       <EveryWeek />
       <Roadmap builtOn={builtOn} />
-      <TrackRecord />
+      <TrackRecord builtOn={builtOn} />
       <Members />
       <FoundingMembers />
       <FirstStep />

@@ -111,7 +111,7 @@ export function SenpaiDeck({ avatar, askHref }: SenpaiDeckProps) {
                 <span className="text-[12.5px] leading-[1.45] font-bold text-(--senpai-text)">
                   {s.role}
                 </span>
-                <span className="text-xs text-slate-600">得意：{s.skill}</span>
+                {s.skill && <span className="text-xs text-slate-600">得意：{s.skill}</span>}
               </span>
             </button>
           ))}
@@ -150,8 +150,12 @@ export function SenpaiDeck({ avatar, askHref }: SenpaiDeckProps) {
             <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3.5 gap-y-1.5 text-sm leading-[1.7]">
               <dt className="font-bold text-slate-600">所属</dt>
               <dd>{senpai.faculty}</dd>
-              <dt className="font-bold text-slate-600">得意</dt>
-              <dd>{senpai.skill}</dd>
+              {senpai.skill && (
+                <>
+                  <dt className="font-bold text-slate-600">得意</dt>
+                  <dd>{senpai.skill}</dd>
+                </>
+              )}
               <dt className="font-bold text-slate-600">作品</dt>
               <dd>
                 {senpai.work ? (

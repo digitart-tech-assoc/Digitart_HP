@@ -7,6 +7,8 @@ import { type Door, DOORS, parseDoor } from "@/features/aoyama/data";
 type DoorCardsProps = {
   /** 所属ごとのパネルの中身 */
   panels: Record<Door, React.ReactNode>;
+  /** カードのすぐ下に置く補足。案内の下に置くと、高さをそろえるための余白で離れて見えるため、ここに入れる */
+  note: React.ReactNode;
 };
 
 const CARDS: Record<
@@ -26,7 +28,7 @@ const CARDS: Record<
       <>
         上級生ゼロの学環で、
         <br />
-        7年分の開発基盤を使い倒す。
+        相模原の先輩とつながる。
       </>
     ),
     label: "学環の人へ",
@@ -67,7 +69,7 @@ function useHydrated() {
  * 「あなたは、どちら？」の所属のカード。押すとカードが裏返り、その所属の案内が開く。もう一度押すと閉じる。
  * ヒーローの「学環の人へ」などのリンク（#for-<所属>）と、外部からのリンク（?door=<所属>）で、最初に開く所属を選べる
  */
-export function DoorCards({ panels }: DoorCardsProps) {
+export function DoorCards({ panels, note }: DoorCardsProps) {
   const [door, setDoor] = useState<Door | null>(null);
   const hydrated = useHydrated();
 
@@ -143,6 +145,8 @@ export function DoorCards({ panels }: DoorCardsProps) {
           );
         })}
       </div>
+
+      {note}
 
       <div className={stacked ? "grid" : "flex flex-col gap-5"}>
         {DOORS.map((d) => {
