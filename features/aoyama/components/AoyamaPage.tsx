@@ -660,7 +660,7 @@ function FoundingMembers() {
             </h2>
             <p className="text-[15px] leading-loose text-slate-600 lg:text-base">
               2027年度、青山で最初の運営メンバーを探しています。週1回、青山の定例に来られる人なら、学部・学年・経験は問いません。
-              <b className="text-slate-900">立ち上げに関われるのは今年だけです。</b>
+              <b className="text-slate-900">立ち上げに関われるのは2027年度だけです。</b>
             </p>
           </div>
           <div className="relative flex flex-col gap-7 lg:pt-[72px]">
