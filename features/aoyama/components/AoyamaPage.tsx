@@ -357,21 +357,17 @@ function ForYou({ builtOn }: { builtOn: string }) {
             gakkan: <DoorPanel door="gakkan" builtOn={builtOn} svg={doorSvgs.gakkan} />,
             bunkei: <DoorPanel door="bunkei" builtOn={builtOn} svg={doorSvgs.bunkei} />,
           }}
-          note={
-            <div className="flex flex-col items-start gap-2.5 sm:flex-row sm:items-center sm:gap-4">
-              <p className="text-sm font-bold text-slate-900 lg:text-base">
-                {CURRENT_STUDENTS_NOTE}
-              </p>
-              {/* 学部を問わない案内なので、所属を選ぶ欄に送る */}
-              <a
-                href={`#${JOIN_SECTION_ID}`}
-                className="inline-flex min-h-11 flex-none items-center rounded-full border-[1.5px] border-brand-800 bg-white px-5 text-sm font-bold text-brand-800 transition-colors duration-300 hover:bg-brand-100 focus-visible:ring-2 focus-visible:ring-brand-700 focus-visible:ring-offset-2 focus-visible:outline-none"
-              >
-                在学生として仮入会する →
-              </a>
-            </div>
-          }
         />
+        <div className="flex flex-col items-start gap-2.5 sm:flex-row sm:items-center sm:gap-4">
+          <p className="text-sm font-bold text-slate-900 lg:text-base">{CURRENT_STUDENTS_NOTE}</p>
+          {/* 学部を問わない案内なので、所属を選ぶ欄に送る */}
+          <a
+            href={`#${JOIN_SECTION_ID}`}
+            className="inline-flex min-h-11 flex-none items-center rounded-full border-[1.5px] border-brand-800 bg-white px-5 text-sm font-bold text-brand-800 transition-colors duration-300 hover:bg-brand-100 focus-visible:ring-2 focus-visible:ring-brand-700 focus-visible:ring-offset-2 focus-visible:outline-none"
+          >
+            仮入会する →
+          </a>
+        </div>
       </div>
     </section>
   );

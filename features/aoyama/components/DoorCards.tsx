@@ -7,8 +7,6 @@ import { type Door, DOORS, parseDoor } from "@/features/aoyama/data";
 type DoorCardsProps = {
   /** 所属ごとのパネルの中身 */
   panels: Record<Door, React.ReactNode>;
-  /** カードのすぐ下に置く補足。案内の下に置くと、高さをそろえるための余白で離れて見えるため、ここに入れる */
-  note: React.ReactNode;
 };
 
 const CARDS: Record<
@@ -69,7 +67,7 @@ function useHydrated() {
  * 「あなたは、どちら？」の所属のカード。押すとカードが裏返り、その所属の案内が開く。もう一度押すと閉じる。
  * ヒーローの「学環の人へ」などのリンク（#for-<所属>）と、外部からのリンク（?door=<所属>）で、最初に開く所属を選べる
  */
-export function DoorCards({ panels, note }: DoorCardsProps) {
+export function DoorCards({ panels }: DoorCardsProps) {
   const [door, setDoor] = useState<Door | null>(null);
   const hydrated = useHydrated();
 
@@ -86,6 +84,7 @@ export function DoorCards({ panels, note }: DoorCardsProps) {
   // 片方を開いている間は、2つのパネルを同じ場所に重ね、開いていないほうは見えないまま高さだけを残す。
   // カードを切り替えても、下に続く内容の位置が動かないようにするため
   const stacked = hydrated && door !== null;
+  const closed = hydrated && door === null;
 
   return (
     <div className="flex flex-col gap-3.5 lg:gap-5">
@@ -146,9 +145,8 @@ export function DoorCards({ panels, note }: DoorCardsProps) {
         })}
       </div>
 
-      {note}
-
-      <div className={stacked ? "grid" : "flex flex-col gap-5"}>
+      {/* パネルを閉じているときはラッパーごと隠し、扉の下に余分な gap が入らないようにする */}
+      <div hidden={closed} className={stacked ? "grid" : "flex flex-col gap-5"}>
         {DOORS.map((d) => {
           const ghost = stacked && door !== d;
           return (
@@ -157,7 +155,6 @@ export function DoorCards({ panels, note }: DoorCardsProps) {
               id={`panel-${d}`}
               role="region"
               aria-label={CARDS[d].label}
-              hidden={hydrated && door === null}
               inert={ghost}
               className={`${stacked ? "[grid-area:1/1]" : ""} ${
                 ghost ? "invisible" : "aoyama-panel-in"
