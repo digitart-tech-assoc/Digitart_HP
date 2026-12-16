@@ -299,6 +299,12 @@
   }
 }
 
+/* 画面外にあるイラスト・カードの無限アニメーションを止め、見えない部分の再描画を防ぐ（PauseOffscreenAnimations） */
+.aoyama-ill[data-offscreen] *,
+.aoyama-wiggle[data-offscreen] {
+  animation-play-state: paused !important;
+}
+
 @media (scripting: enabled) {
   .aoyama-door-panels[data-closed] {
     display: none;

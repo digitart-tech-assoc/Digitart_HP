@@ -8,6 +8,7 @@ import { ByPhase } from "@/features/aoyama/components/ByPhase";
 import { CampusIllustration } from "@/features/aoyama/components/CampusIllustration";
 import { DoorCards } from "@/features/aoyama/components/DoorCards";
 import { HeroStage } from "@/features/aoyama/components/HeroStage";
+import { PauseOffscreenAnimations } from "@/features/aoyama/components/PauseOffscreenAnimations";
 import { RoadmapTimeline } from "@/features/aoyama/components/RoadmapTimeline";
 import { SenpaiDeck } from "@/features/aoyama/components/SenpaiDeck";
 import { YearsSinceFounded } from "@/features/aoyama/components/YearsSinceFounded";
@@ -581,6 +582,8 @@ function TrackRecord({ builtOn }: { builtOn: string }) {
                   alt={`${work.title}の画面`}
                   width={1280}
                   height={720}
+                  loading="lazy"
+                  decoding="async"
                   sizes="(min-width: 1024px) 240px, 50vw"
                   className="aspect-video w-full rounded-xl bg-aoyama-ground object-cover lg:w-60 lg:flex-none lg:rounded-2xl"
                 />
@@ -769,6 +772,7 @@ export function AoyamaPage() {
 
   return (
     <div className="overflow-x-clip bg-white [word-break:auto-phrase] text-slate-900">
+      <PauseOffscreenAnimations />
       <Hero builtOn={builtOn} />
       <ForYou builtOn={builtOn} />
       <EveryWeek />
