@@ -11,16 +11,22 @@ type DoorCardsProps = {
 
 const CARDS: Record<
   Door,
-  { title: string; question: string; promise: React.ReactNode; label: string; tone: string }
+  {
+    title: string;
+    question: React.ReactNode;
+    promise: React.ReactNode;
+    label: string;
+    tone: string;
+  }
 > = {
   gakkan: {
     title: "学環の1期生へ",
-    question: "上級生がいなくても、大丈夫？",
+    question: "統計を、課題の提出で終わらせない。",
     promise: (
       <>
-        上級生がいなくても、
+        上級生ゼロの学環で、
         <br />
-        先輩がいる。
+        7年分の開発基盤を使い倒す。
       </>
     ),
     label: "学環の人へ",
@@ -28,12 +34,18 @@ const CARDS: Record<
   },
   bunkei: {
     title: "文系学部のあなたへ",
-    question: "理系じゃなくても、大丈夫？",
+    question: (
+      <>
+        アイデアはある。
+        <br />
+        つくり方をまだ知らないだけ。
+      </>
+    ),
     promise: (
       <>
-        未経験から作品づくりまで、
+        「知らない」から、
         <br />
-        支えます。
+        一緒に始めます。
       </>
     ),
     label: "文系学部の人へ",
@@ -88,7 +100,7 @@ export function DoorCards({ panels }: DoorCardsProps) {
               aria-expanded={hydrated ? open : true}
               aria-controls={`panel-${d}`}
               onClick={() => setDoor(open ? null : d)}
-              className={`group h-[104px] min-w-0 flex-1 cursor-pointer rounded-[20px] transition-[opacity,filter] duration-350 perspective-[1200px] focus-visible:ring-2 focus-visible:ring-brand-700 focus-visible:ring-offset-4 focus-visible:outline-none lg:h-60 lg:rounded-[28px] ${card.tone} ${
+              className={`group h-[104px] min-w-0 flex-1 cursor-pointer rounded-[20px] transition-[opacity,filter] duration-350 perspective-[1200px] focus-visible:ring-2 focus-visible:ring-brand-700 focus-visible:ring-offset-4 focus-visible:outline-none max-[389px]:h-36 lg:h-60 lg:rounded-[28px] ${card.tone} ${
                 dimmed ? "opacity-50 grayscale-50 hover:opacity-80" : ""
               }`}
             >
