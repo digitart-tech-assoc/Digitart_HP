@@ -298,3 +298,9 @@
     transition: none;
   }
 }
+
+@media (scripting: enabled) {
+  .aoyama-door-panels[data-closed] {
+    display: none;
+  }
+}

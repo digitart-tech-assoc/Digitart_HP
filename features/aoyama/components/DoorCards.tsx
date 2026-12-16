@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useState } from "react";
 
 import { type Door, DOORS, parseDoor } from "@/features/aoyama/data";
 
@@ -53,23 +53,13 @@ const CARDS: Record<
   },
 };
 
-// ハイドレーションが終わったか。終わるまでは（JS が動かないときも）両方のパネルを縦に並べて見せる
-const subscribe = () => () => {};
-function useHydrated() {
-  return useSyncExternalStore(
-    subscribe,
-    () => true,
-    () => false,
-  );
-}
-
 /**
  * 「あなたは、どちら？」の所属のカード。押すとカードが裏返り、その所属の案内が開く。もう一度押すと閉じる。
- * ヒーローの「学環の人へ」などのリンク（#for-<所属>）と、外部からのリンク（?door=<所属>）で、最初に開く所属を選べる
+ * ヒーローの「学環の人へ」などのリンク（#for-<所属>）と、外部からのリンク（?door=<所属>）で、最初に開く所属を選べる。
+ * JS が動かないときは、CSS の @media (scripting: enabled) が外れて両方のパネルが縦に並んで表示される（aoyamaIllustrations.css）
  */
 export function DoorCards({ panels }: DoorCardsProps) {
   const [door, setDoor] = useState<Door | null>(null);
-  const hydrated = useHydrated();
 
   useEffect(() => {
     const sync = () => {
@@ -83,8 +73,7 @@ export function DoorCards({ panels }: DoorCardsProps) {
 
   // 片方を開いている間は、2つのパネルを同じ場所に重ね、開いていないほうは見えないまま高さだけを残す。
   // カードを切り替えても、下に続く内容の位置が動かないようにするため
-  const stacked = hydrated && door !== null;
-  const closed = hydrated && door === null;
+  const stacked = door !== null;
 
   return (
     <div className="flex flex-col gap-3.5 lg:gap-5">
@@ -98,7 +87,7 @@ export function DoorCards({ panels }: DoorCardsProps) {
             <button
               key={d}
               type="button"
-              aria-expanded={hydrated ? open : true}
+              aria-expanded={open}
               aria-controls={`panel-${d}`}
               onClick={() => setDoor(open ? null : d)}
               className={`group h-[104px] min-w-0 flex-1 cursor-pointer rounded-[20px] transition-[opacity,filter] duration-350 perspective-[1200px] focus-visible:ring-2 focus-visible:ring-brand-700 focus-visible:ring-offset-4 focus-visible:outline-none max-[389px]:h-36 lg:h-60 lg:rounded-[28px] ${card.tone} ${
@@ -146,7 +135,10 @@ export function DoorCards({ panels }: DoorCardsProps) {
       </div>
 
       {/* パネルを閉じているときはラッパーごと隠し、扉の下に余分な gap が入らないようにする */}
-      <div hidden={closed} className={stacked ? "grid" : "flex flex-col gap-5"}>
+      <div
+        data-closed={door === null ? "" : undefined}
+        className={`aoyama-door-panels ${stacked ? "grid" : "flex flex-col gap-5"}`}
+      >
         {DOORS.map((d) => {
           const ghost = stacked && door !== d;
           return (
