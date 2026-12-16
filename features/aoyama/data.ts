@@ -313,15 +313,15 @@ export const SENPAI: Senpai[] = [
   {
     name: "みぎ",
     role: "青山の定例で講座を担当",
-    faculty: "理系学部",
+    faculty: "理工学部",
     skill: "Web制作・デザイン",
     work: { title: "AGU Drink Finder", href: "/about/works" },
     tone: "teal",
     quote: NOT_CONTRIBUTED,
   },
   {
-    name: "（依頼中）",
-    role: "青山のメンバー",
+    name: "Raito",
+    role: "青山キャンパスの先輩",
     faculty: "青山キャンパス・文系学部",
     skill: "（本人に確認）",
     tone: "bunkei",
