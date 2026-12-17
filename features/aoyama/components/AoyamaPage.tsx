@@ -1,6 +1,6 @@
 import "./aoyamaIllustrations.css";
 
-import { ArrowRight } from "lucide-react";
+import { ArrowDown, ArrowRight } from "lucide-react";
 import Link from "next/link";
 
 import { ImageWithFallback } from "@/components/ui/ImageWithFallback";
@@ -9,6 +9,7 @@ import { CampusIllustration } from "@/features/aoyama/components/CampusIllustrat
 import { DoorCards } from "@/features/aoyama/components/DoorCards";
 import { HeroStage } from "@/features/aoyama/components/HeroStage";
 import { PauseOffscreenAnimations } from "@/features/aoyama/components/PauseOffscreenAnimations";
+import { PopInRows } from "@/features/aoyama/components/PopInRows";
 import { RoadmapTimeline } from "@/features/aoyama/components/RoadmapTimeline";
 import { SenpaiDeck } from "@/features/aoyama/components/SenpaiDeck";
 import { YearsSinceFounded } from "@/features/aoyama/components/YearsSinceFounded";
@@ -378,6 +379,17 @@ function ForYou({ builtOn }: { builtOn: string }) {
 
 const PERIODS = ["1限", "2限", "3限", "4限", "5限"];
 
+/** 放課後の定例のカードが出るときに、後ろから飛び散る四角。置く場所（left・top）と飛ぶ向き（--sx・--sy） */
+const FINALE_SPARKS = [
+  "top-0 left-[8%] bg-brand-400 [--sx:-26px] [--sy:-44px]",
+  "top-0 left-[34%] bg-brand-logo [--sx:-10px] [--sy:-58px]",
+  "top-0 left-[62%] bg-brand-300 [--sx:12px] [--sy:-52px]",
+  "top-0 left-[88%] bg-brand-500 [--sx:24px] [--sy:-40px]",
+  "top-full left-[12%] bg-brand-300 [--sx:-22px] [--sy:34px]",
+  "top-full left-[44%] bg-brand-500 [--sx:-4px] [--sy:44px]",
+  "top-full left-[84%] bg-brand-logo [--sx:24px] [--sy:36px]",
+];
+
 function EveryWeek() {
   return (
     <section className="bg-brand-50">
@@ -393,45 +405,54 @@ function EveryWeek() {
           lead="2027年4月から、青山キャンパスで毎週、対面で集まります。曜日と時間は、2027年度の時間割が公開されたあとに決めます。"
         />
 
-        {/* スマホ幅: 縦の時間割（5限の下に、放課後の定例が続く） */}
-        <div className="flex reveal flex-col gap-2.5 lg:hidden">
-          {PERIODS.map((period, i) => (
+        {/* スマホ幅: 縦の時間割（5限の下に、放課後の定例が続く）。スクロールに合わせて1限から順に出し、最後に定例を大きく出す */}
+        <PopInRows className="flex flex-col gap-2.5 lg:hidden">
+          {PERIODS.map((period) => (
             <div key={period} className="grid grid-cols-[44px_minmax(0,1fr)] items-center gap-3">
-              <span className="text-right text-[13px] font-bold text-slate-500">{period}</span>
-              {i < PERIODS.length - 1 ? (
-                <span className="flex h-7 items-center rounded-lg bg-slate-200 pl-3 text-xs font-bold text-slate-600">
-                  講義
-                </span>
-              ) : (
-                <span className="flex h-11 items-center rounded-xl border-2 border-slate-300 bg-white px-3.5 text-sm font-bold text-slate-600">
-                  5限の講義
-                </span>
-              )}
+              <span className="aoyama-pop text-right text-[13px] font-bold text-slate-500">
+                {period}
+              </span>
+              <span className="aoyama-pop flex h-7 items-center rounded-lg bg-slate-200 pl-3 text-xs font-bold text-slate-600">
+                講義
+              </span>
             </div>
           ))}
           <div className="grid grid-cols-[44px_minmax(0,1fr)] gap-3">
             <span />
             <span
               aria-hidden="true"
-              className="flex items-center gap-2 pl-3.5 text-[13px] font-bold text-brand-800"
+              className="aoyama-pop flex items-center gap-2 pl-3.5 text-[13px] font-bold text-brand-800"
             >
-              <span className="h-[26px] w-0.5 bg-brand-logo" />
+              <ArrowDown className="size-5 shrink-0" strokeWidth={3} />
               講義が終わったらそのまま
             </span>
           </div>
-          <div className="grid grid-cols-[44px_minmax(0,1fr)] items-center gap-3">
-            <span className="text-right text-[13px] font-black text-brand-800">放課後</span>
-            <div className="flex flex-col gap-1 rounded-[18px] bg-brand-800 p-5 text-white shadow-[0_10px_28px_rgb(67_96_29/0.3)]">
-              <span className="text-xs font-semibold tracking-[0.06em] text-brand-200">
-                After class
-              </span>
-              <span className="text-xl font-black">対面活動</span>
-              <span className="text-xs text-brand-200">
-                週1回・放課後（曜日は調整中）・青山キャンパスの教室
-              </span>
+          <div className="aoyama-finale grid grid-cols-[44px_minmax(0,1fr)] items-center gap-3">
+            <span className="aoyama-pop text-right text-[13px] font-black text-brand-800">
+              放課後
+            </span>
+            <div className="relative">
+              <span aria-hidden="true" className="aoyama-finale-ring" />
+              <span aria-hidden="true" className="aoyama-finale-ring" />
+              {FINALE_SPARKS.map((spark) => (
+                <span
+                  key={spark}
+                  aria-hidden="true"
+                  className={`aoyama-finale-spark rounded-[3px] ${spark}`}
+                />
+              ))}
+              <div className="aoyama-finale-card relative flex flex-col gap-1.5 rounded-[22px] bg-brand-800 px-5 py-7 text-white shadow-[0_14px_34px_rgb(67_96_29/0.38)]">
+                <span className="text-[13px] font-semibold tracking-[0.06em] text-brand-200">
+                  After class
+                </span>
+                <span className="text-2xl leading-tight font-black">対面活動</span>
+                <span className="text-xs leading-relaxed text-brand-200">
+                  週1回・放課後（曜日は調整中）・青山キャンパスの教室
+                </span>
+              </div>
             </div>
           </div>
-        </div>
+        </PopInRows>
 
         {/* PC 幅: 横の時間割 */}
         <div className="hidden reveal grid-cols-[repeat(5,minmax(0,1fr))_40px_minmax(0,2.6fr)] items-center gap-3 lg:grid">
