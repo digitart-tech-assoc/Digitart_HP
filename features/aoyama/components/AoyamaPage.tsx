@@ -437,7 +437,7 @@ function EveryWeek() {
                   className={`aoyama-finale-spark rounded-[3px] ${spark}`}
                 />
               ))}
-              <div className="aoyama-finale-card relative flex flex-col gap-1.5 rounded-[22px] bg-brand-800 px-5 py-7 text-white shadow-[0_14px_34px_rgb(67_96_29/0.38)]">
+              <div className="aoyama-finale-card relative flex flex-col gap-1.5 rounded-[22px] bg-brand-800 px-5 py-5 text-white shadow-[0_14px_34px_rgb(67_96_29/0.38)]">
                 <span className="text-[13px] font-semibold tracking-[0.06em] text-brand-200">
                   After class
                 </span>
