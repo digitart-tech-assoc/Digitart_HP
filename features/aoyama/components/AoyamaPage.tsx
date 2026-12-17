@@ -745,12 +745,7 @@ function FirstStep() {
             <InlineSvg svg={readJoinSvg()} className="mt-2 w-full max-w-[260px] lg:max-w-80" />
           </div>
           <div className="flex flex-col gap-2.5">
-            <p className="text-sm font-black">
-              あなたの所属を選んで、仮入会
-              <span className="mt-1 block text-[12.5px] font-medium text-brand-100">
-                選んだ所属は、入会案内のページに伝わります
-              </span>
-            </p>
+            <p className="text-sm font-black">あなたの所属を選んで、仮入会</p>
             {JOIN_AFFILIATIONS.map(({ aff, label }) => (
               <Link
                 key={aff}
