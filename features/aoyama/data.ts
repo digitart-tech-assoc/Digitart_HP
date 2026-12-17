@@ -1,3 +1,5 @@
+import { JOIN_DEPARTMENTS, type JoinDepartment, joinPageHref } from "@/lib/joinQuery";
+
 /**
  * 青山強化宣言のページ（/aoyama-initiative）の文言とデータ。
  * 2027年度の青山キャンパスでの活動は計画の段階なので、決まっていないことは約束として書かない。
@@ -16,24 +18,29 @@ export function getPhase(today: string): Phase {
 
 /** 入学前（3月まで）か、4月以降かで変わる文言とリンク */
 export type PhaseCopy = {
-  /** ヒーローと画面の下のボタン。path は行き先（ctaHref でクエリを付ける） */
-  cta: { main: string; path: "/join" | "/about/events" };
+  /** ヒーローのボタン */
+  cta: { main: string; href: string };
+};
+
+/**
+ * 入会のボタンで選んだ所属を、入会案内のページ（/join）の `?d=` に付けて、仮入会フォームへ引き継ぐ。
+ * 学環は青山の理系、その他の学部は相模原として扱う
+ */
+export const JOIN_DEPARTMENT_OF: Record<Door | "other", JoinDepartment> = {
+  gakkan: JOIN_DEPARTMENTS.aoyamaScience,
+  bunkei: JOIN_DEPARTMENTS.aoyamaHumanities,
+  other: JOIN_DEPARTMENTS.other,
 };
 
 /** 4月からは体験会に来てほしいので、ヒーローのボタンの行き先を年間行事（体験会の日程）に変える */
 export const PHASE_COPY: Record<Phase, PhaseCopy> = {
   before: {
-    cta: { main: "仮入会する", path: "/join" },
+    cta: { main: "仮入会する", href: joinPageHref() },
   },
   after: {
-    cta: { main: "体験会の日程を見る", path: "/about/events" },
+    cta: { main: "体験会の日程を見る", href: "/about/events" },
   },
 };
-
-/** ヒーロー・画面の下のボタンのリンク。どのボタンから来たかを from に付ける */
-export function ctaHref(cta: PhaseCopy["cta"], from: string): string {
-  return `${cta.path}?${new URLSearchParams({ from }).toString()}`;
-}
 
 /** 今日（YYYY-MM-DD）に合わせた文言を返す */
 export function getPhaseCopy(today: string): PhaseCopy {
@@ -69,14 +76,6 @@ export function parseDoor(search: string, hash: string): Door | undefined {
   const fromHash = hash.match(/^#for-(\w+)$/)?.[1];
   const fromQuery = new URLSearchParams(search).get("door");
   return DOORS.find((door) => door === fromHash) ?? DOORS.find((door) => door === fromQuery);
-}
-
-/** 入会のリンク。どこから来たかと所属を、入会案内のページへのアクセスから区別できるよう、クエリに付ける */
-export function joinHref(from: string, aff?: Door | "other"): string {
-  const params = new URLSearchParams();
-  if (aff) params.set("aff", aff);
-  params.set("from", from);
-  return `/join?${params.toString()}`;
 }
 
 /** 立ち上げメンバーの募集の、話を聞く申し込み先。オンライン相談の日程を個別に決めるため、問い合わせフォームにする */

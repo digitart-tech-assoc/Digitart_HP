@@ -1,11 +1,10 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  ctaHref,
   getPhaseCopy,
   getRoadmapPosition,
   getYearsSinceFounded,
-  joinHref,
+  JOIN_DEPARTMENT_OF,
   parseDoor,
 } from "@/features/aoyama/data";
 
@@ -13,13 +12,13 @@ describe("getPhaseCopy", () => {
   it("3月までは、入学前の仮入会に案内する", () => {
     const copy = getPhaseCopy("2027-03-31");
     expect(copy.cta.main).toBe("仮入会する");
-    expect(ctaHref(copy.cta, "hero")).toBe("/join?from=hero");
+    expect(copy.cta.href).toBe("/join");
   });
 
   it("4月1日からは、体験会の日程に案内する", () => {
     const copy = getPhaseCopy("2027-04-01");
     expect(copy.cta.main).toBe("体験会の日程を見る");
-    expect(ctaHref(copy.cta, "hero")).toBe("/about/events?from=hero");
+    expect(copy.cta.href).toBe("/about/events");
   });
 });
 
@@ -69,13 +68,8 @@ describe("parseDoor", () => {
   });
 });
 
-describe("joinHref", () => {
-  it("どこから来たかを from に付ける", () => {
-    expect(joinHref("hero")).toBe("/join?from=hero");
-  });
-
-  it("所属があれば aff に付ける", () => {
-    expect(joinHref("door", "gakkan")).toBe("/join?aff=gakkan&from=door");
-    expect(joinHref("join", "other")).toBe("/join?aff=other&from=join");
+describe("JOIN_DEPARTMENT_OF", () => {
+  it("学環は 01（青山の理系）、文系は 00（青山の文系）、その他は 1（相模原）", () => {
+    expect(JOIN_DEPARTMENT_OF).toEqual({ gakkan: "01", bunkei: "00", other: "1" });
   });
 });

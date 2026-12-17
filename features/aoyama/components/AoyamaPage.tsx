@@ -15,7 +15,6 @@ import { SenpaiDeck } from "@/features/aoyama/components/SenpaiDeck";
 import { YearsSinceFounded } from "@/features/aoyama/components/YearsSinceFounded";
 import {
   ALUMNI_NOTE,
-  ctaHref,
   type Door,
   CURRENT_STUDENTS_NOTE,
   DOOR_FAQ,
@@ -26,7 +25,7 @@ import {
   FOUNDING_APPLY_URL,
   FOUNDING_PROMISES,
   JOIN_AFFILIATIONS,
-  joinHref,
+  JOIN_DEPARTMENT_OF,
   MEMBER_COUNT,
   PHASE_COPY,
   type PhaseCopy,
@@ -46,6 +45,7 @@ import {
 } from "@/features/aoyama/illustrations";
 import { HERO_MODE_SCRIPT } from "@/features/aoyama/opening";
 import { todayInTokyo } from "@/lib/date";
+import { joinPageHref } from "@/lib/joinQuery";
 
 /* ── このページの中で繰り返し使う部品 ─────────────────── */
 
@@ -196,11 +196,7 @@ function Hero({ builtOn }: { builtOn: string }) {
               <Phased
                 builtOn={builtOn}
                 render={({ cta }) => (
-                  <PillLink
-                    href={ctaHref(cta, "hero")}
-                    main={cta.main}
-                    className="w-full lg:w-auto"
-                  />
+                  <PillLink href={cta.href} main={cta.main} className="w-full lg:w-auto" />
                 )}
               />
             </div>
@@ -317,7 +313,7 @@ function DoorPanel({ door, builtOn, svg }: { door: Door; builtOn: string; svg: s
         )}
         <div className="flex flex-col gap-2.5">
           <PillLink
-            href={joinHref("door", door)}
+            href={joinPageHref(JOIN_DEPARTMENT_OF[door])}
             main={DOOR_JOIN_LABELS[door]}
             tone="door"
             className="w-full lg:w-auto lg:self-start"
@@ -650,7 +646,7 @@ function Members() {
           title={<>先輩紹介</>}
           lead="青山の対面活動に来る先輩たちです。他にも様々な経験をもつ先輩がいます。オンラインで相談することもできます。"
         />
-        <SenpaiDeck avatar={<InlineSvg svg={readSenpaiSvg()} />} askHref={joinHref("senpai")} />
+        <SenpaiDeck avatar={<InlineSvg svg={readSenpaiSvg()} />} askHref={joinPageHref()} />
       </div>
     </section>
   );
@@ -758,7 +754,7 @@ function FirstStep() {
             {JOIN_AFFILIATIONS.map(({ aff, label }) => (
               <Link
                 key={aff}
-                href={joinHref("join", aff)}
+                href={joinPageHref(JOIN_DEPARTMENT_OF[aff])}
                 className="flex min-h-15 items-center justify-between gap-3 rounded-[18px] bg-white py-2 pr-2 pl-[22px] text-[15px] font-black text-slate-900 transition-transform duration-300 hover:-translate-y-0.5"
               >
                 {label}
