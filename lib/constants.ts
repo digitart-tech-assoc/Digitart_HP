@@ -79,7 +79,7 @@ export const SAGAMIHARA_FES_2026_PATH = "/sagamihara-fes/2026";
 /** 青山強化宣言のページのパス。ナビゲーションには載せていないため、サイトマップ・パンくずリストはここから参照する */
 export const AOYAMA_INITIATIVE_PATH = "/aoyama-initiative";
 
-/** 青山強化宣言のページのタイトル（ページの title とパンくずリストで使う） */
+/** 青山強化宣言のページの名前（パンくずリストで使う。検索結果に出す title は、内容が伝わるようページ側で別に書く） */
 export const AOYAMA_INITIATIVE_TITLE = "青山強化宣言";
 
 /** NAV_LINKS のうちサイト内のページを、子ページも含めて平らに並べて返す（外部サイトへのリンクは除く） */

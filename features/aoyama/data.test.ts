@@ -4,6 +4,7 @@ import {
   ctaHref,
   getPhaseCopy,
   getRoadmapPosition,
+  getYearsSinceFounded,
   joinHref,
   parseDoor,
 } from "@/features/aoyama/data";
@@ -11,15 +12,14 @@ import {
 describe("getPhaseCopy", () => {
   it("3月までは、入学前の仮入会に案内する", () => {
     const copy = getPhaseCopy("2027-03-31");
-    expect(copy.cta.main).toBe("入学前から Discord に参加する");
+    expect(copy.cta.main).toBe("仮入会する");
     expect(ctaHref(copy.cta, "hero")).toBe("/join?from=hero");
   });
 
   it("4月1日からは、体験会の日程に案内する", () => {
     const copy = getPhaseCopy("2027-04-01");
-    expect(copy.cta.main).toBe("体験会の日程を見て、申し込む");
+    expect(copy.cta.main).toBe("体験会の日程を見る");
     expect(ctaHref(copy.cta, "hero")).toBe("/about/events?from=hero");
-    expect(getPhaseCopy("2027-05-10").joinTitle).toBe("Discord に参加して、体験会へ。");
   });
 });
 
@@ -39,6 +39,13 @@ describe("getRoadmapPosition", () => {
 
   it("2028年以降は、最後の項目に留める", () => {
     expect(getRoadmapPosition("2028-02-01")).toEqual({ index: 5, label: "2028年2月" });
+  });
+});
+
+describe("getYearsSinceFounded", () => {
+  it("設立からの経過年数を返し、年が明けると1つ増える", () => {
+    expect(getYearsSinceFounded("2026-12-31")).toBe(7);
+    expect(getYearsSinceFounded("2027-01-01")).toBe(8);
   });
 });
 

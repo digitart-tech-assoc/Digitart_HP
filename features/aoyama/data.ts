@@ -1,6 +1,7 @@
 /**
  * 青山強化宣言のページ（/aoyama-initiative）の文言とデータ。
- * 2027年度の青山キャンパスでの活動は計画の段階なので、日程・内容は「予定」として書き、決まったらここを直す。
+ * 2027年度の青山キャンパスでの活動は計画の段階なので、決まっていないことは約束として書かない。
+ * 未確定だと書くのは5月の講座（ROADMAP）にまとめる。
  */
 
 /** 体験会・仮入会の案内を「入学前」から「4月以降」の表示に切り替える日（日本時間） */
@@ -13,34 +14,19 @@ export function getPhase(today: string): Phase {
   return today >= APRIL_SWITCH_DATE ? "after" : "before";
 }
 
-/** 1行目を大きく、2行目を小さく書く案内 */
-type TwoLines = { main: string; sub: string };
-
 /** 入学前（3月まで）か、4月以降かで変わる文言とリンク */
 export type PhaseCopy = {
-  /** ヒーローと画面の下のボタン。sub はボタンの上の小さな補足。path は行き先（ctaHref でクエリを付ける） */
-  cta: TwoLines & { path: "/join" | "/about/events" };
-  /** 最後の入会案内のセクションの見出し */
-  joinTitle: string;
-  /** 所属ごとの案内の、仮入会のボタンの上の小さな補足 */
-  doorJoinSub: string;
+  /** ヒーローと画面の下のボタン。path は行き先（ctaHref でクエリを付ける） */
+  cta: { main: string; path: "/join" | "/about/events" };
 };
 
 /** 4月からは体験会に来てほしいので、ヒーローのボタンの行き先を年間行事（体験会の日程）に変える */
 export const PHASE_COPY: Record<Phase, PhaseCopy> = {
   before: {
-    cta: { sub: "仮入会・合格後からOK", main: "入学前から Discord に参加する", path: "/join" },
-    joinTitle: "入学前から、Discord に参加する。",
-    doorJoinSub: "所属は入力済み・合格後からOK",
+    cta: { main: "仮入会する", path: "/join" },
   },
   after: {
-    cta: {
-      sub: "4月の体験会・仮入会はここから",
-      main: "体験会の日程を見て、申し込む",
-      path: "/about/events",
-    },
-    joinTitle: "Discord に参加して、体験会へ。",
-    doorJoinSub: "所属は入力済み・日程は Discord で",
+    cta: { main: "体験会の日程を見る", path: "/about/events" },
   },
 };
 
@@ -93,8 +79,28 @@ export function joinHref(from: string, aff?: Door | "other"): string {
   return `/join?${params.toString()}`;
 }
 
-/** 立ち上げメンバーの募集の、話を聞く申し込み先。説明会の日程を個別に相談するため、問い合わせフォームにする */
+/** 立ち上げメンバーの募集の、話を聞く申し込み先。オンライン相談の日程を個別に決めるため、問い合わせフォームにする */
 export const FOUNDING_APPLY_URL = "https://auth.digitart.jp/contact";
+
+/** 所属ごとの案内の先頭に書く文章。byPhase は text と rest の間に入る、入学前（3月まで）か4月からかで変わる一文 */
+type DoorLead = { text: string; byPhase?: Record<Phase, string>; rest?: string };
+
+export const DOOR_LEADS: Record<Door, DoorLead> = {
+  gakkan: {
+    text: "統計や機械学習で気になることは、Discordで相模原の先輩に相談できます。",
+    byPhase: {
+      before: "4月からは青山の定例で直接話せます。",
+      after: "青山の定例活動では直接話せます。",
+    },
+    rest: "講義で扱った手法を実データやアプリで動かす応用会も予定しています。上の学年がいない分、学び方も集まり方も、1期生が自分たちで決められます。",
+  },
+  bunkei: {
+    text: "何をつくるか決める人。どう見せるかを設計する人。人前で伝える人。チームには企画・デザイン・発表の担当も必要です。コードを書きたくなったら新入生講座の1行目から始められます。",
+  },
+};
+
+/** 「あなたは、どちら？」の下に書く、すでに青山に在学している人への案内 */
+export const CURRENT_STUDENTS_NOTE = "青山の2〜3年生は、今日からDiscordに参加できます。";
 
 /** 所属ごとの入り口に書く Q&A。founding が true の答えの下に、立ち上げメンバーの募集への案内を付ける */
 type DoorQa = {
@@ -110,7 +116,7 @@ export const DOOR_FAQ: Record<Door, DoorQa[]> = {
   gakkan: [
     {
       q: "上級生がいないけど、相談できる人はいる？",
-      a: "統計や機械学習の質問には、相模原の先輩がDiscordで答えます。",
+      a: "統計や機械学習のことを、Discordで相模原の先輩に相談できます。",
       aByPhase: {
         before: "4月からは、青山の定例でも先輩と直接話せます。",
         after: "青山の定例でも、先輩と直接話せます。",
@@ -118,22 +124,22 @@ export const DOOR_FAQ: Record<Door, DoorQa[]> = {
       senpaiLink: true,
     },
     {
-      q: "数学やプログラミングが、まだ不安。",
-      a: "高校までの数学で始められます。プログラミングは新入生講座で、ゼロから一緒に書いていきます。",
+      q: "プログラミングはどこから始める？",
+      a: "書いたことがなければ新入生講座の1行目から。もう書けるなら最初からチーム制作へ。",
     },
     {
       q: "授業の勉強とつながる？",
-      a: "講義で扱った手法を、実データやアプリで試す応用会を開く予定です。自分の手で確かめながら、理解を深められます。",
+      a: "講義で扱った手法を実データやアプリで試す応用会を開く予定です。自分の手で確かめながら理解を深められます。",
     },
     {
       q: "1期生として、何ができる？",
-      a: "先輩のいない課程で、学び方や集まり方を自分たちで決められます。青山支部の立ち上げに加わることもできます。",
+      a: "先輩のいない課程で学び方や集まり方を自分たちで決められます。青山支部の立ち上げに加わることもできます。",
     },
   ],
   bunkei: [
     {
-      q: "理系じゃないけど、大丈夫？",
-      a: "大丈夫です。新入生の多くがプログラミング未経験から始めていて、いろいろな学部のメンバーがいます。",
+      q: "プログラミングが初めての人は？",
+      a: "全く問題ないです。新入生の多くがプログラミング未経験から始めていて、いろいろな学部のメンバーがいます。",
       senpaiLink: true,
     },
     {
@@ -142,18 +148,18 @@ export const DOOR_FAQ: Record<Door, DoorQa[]> = {
     },
     {
       q: "何がつくれるようになる？",
-      a: "生成AIを使ったアプリや、自分のWebページなど。体験会では、1回でひとつ完成させて持ち帰れます（予定）。",
+      a: "生成AIを使ったアプリや、自分のWebページなど。体験会や講座で、実際に手を動かして試す機会を用意します。",
     },
     {
       q: "入って、何が得られる？",
-      a: "仲間とひとつのものを最後までつくりきった経験です。自分の役割と工夫を具体的に話せるので、面接でも語れるエピソードになります。",
+      a: "仲間と一緒に何かをつくる経験です。やりたい人は、チームでひとつの作品を最後までつくることもできます。",
     },
   ],
 };
 
 /**
  * 所属ごとの案内に載せる、先輩のひとこと。
- * どちらも本人に確認する前の仮の文面なので、ページに「仮の文面」と表示する。決まったら差し替え、provisional を外す
+ * どちらも本人に確認する前の仮の文面なので、provisional の間はページに表示しない。決まったら差し替え、provisional を false にする
  */
 export const DOOR_VOICES: Record<Door, { quote: string; by: string; provisional: boolean }> = {
   gakkan: { quote: "（未定）", by: "相模原の先輩", provisional: true },
@@ -179,13 +185,13 @@ export const WEEKLY_FACTS = [
   { label: "費用", value: "入会費1,000円のみ", note: "年会費なし・掛け持ちOK" },
 ] as const;
 
-/** 青山での1年目の流れ（すべて予定） */
+/** 青山での1年目の流れ */
 export const ROADMAP = [
   {
     when: "12〜3月",
     tag: "入学前",
     title: "仮入会して、Discordへ",
-    desc: "合格したら、入学前から仮入会できます。2〜3月には、合格者向けのオンラインPython入門・質問会を予定しています。",
+    desc: "合格したら入学前から仮入会できます。仮入会したらすぐにDiscordで先輩に相談できます。",
   },
   {
     when: "4月",
@@ -197,19 +203,19 @@ export const ROADMAP = [
     when: "5月",
     tag: "学ぶ",
     title: "青山版の新入生講座",
-    desc: "統計・Pythonの授業とつながる内容で開く予定です。",
+    desc: "AIや統計を学ぶ講座を開く予定です。何を扱うかは、参加するみなさんの興味を聞きながら一緒に決めていきます。",
   },
   {
     when: "6〜7月",
     tag: "つくる",
     title: "わかば創作会",
-    desc: "学環生と文系学部生がまざったチームで、作品をつくります。6月のBBQでは相模原のメンバーとも交流します。",
+    desc: "学環生と文系学部生がまざったチームで、作品をつくります。BBQでは相模原のメンバーとも交流します。",
   },
   {
     when: "8〜9月",
     tag: "話す",
     title: "夏季輪講・夏合宿",
-    desc: "オンラインの輪講で、青山の新入生も発表します。",
+    desc: "オンラインの輪講や合宿で、青山・相模原を問わず発表や交流に参加できます。",
   },
   {
     when: "11月",
@@ -219,10 +225,10 @@ export const ROADMAP = [
   },
 ] as const;
 
-/** 5月以降の企画案 */
+/** 5月の講座で何を扱うかの案 */
 export const PLAN_IDEAS = [
   "AIでアプリをつくる",
-  "機械学習で分類をする",
+  "機械学習で法則を見つける",
   "JS・Web開発講習（相模原で実施中）",
 ] as const;
 
@@ -237,7 +243,7 @@ export const FEATURED_WORKS = [
     creator: "SHIPPU",
     desc: "移動基地を守りながら、拠点を広げて生き延びるゲーム。",
     url: "https://unityroom.com/games/continuity_protocol_demo",
-    image: "/images/sagamihara-fes/2026/works/continuity-protocol.png",
+    image: "/images/sagamihara-fes/2026/works/continuity-protocol.webp",
     action: "遊ぶ",
   },
   {
@@ -246,14 +252,28 @@ export const FEATURED_WORKS = [
     creator: "りつき",
     desc: "Webカメラで手の動きを認識し、触れずにWebを操作できるアプリケーション。",
     url: "https://ritsuki-i.github.io/AirCursor/",
-    image: "/images/sagamihara-fes/2026/works/air-cursor.png",
+    image: "/images/sagamihara-fes/2026/works/air-cursor.webp",
     action: "開く",
   },
 ] as const;
 
-/** 相模原での実績。features/stats/data.ts と同じ値を書いているので、あちらを直したらここも直す */
+/** 団体を設立した年 */
+const FOUNDED_YEAR = 2019;
+
+/** 設立からの経過年数（2026年は7。「○年目」ではない）。today は YYYY-MM-DD */
+export function getYearsSinceFounded(today: string): number {
+  return Number(today.slice(0, 4)) - FOUNDED_YEAR;
+}
+
+/** 現在のメンバー数。実績の見出しと数字の両方に使う */
+export const MEMBER_COUNT = "105";
+
+/**
+ * 相模原での実績。features/stats/data.ts と同じ値を書いているので、あちらを直したらここも直す。
+ * value がない「歴史」は、設立からの年数（getYearsSinceFounded）を表示する
+ */
 export const TRACK_RECORD = [
-  { value: "105", unit: "名", label: "メンバー", note: "2026年5月時点", icon: "members" },
+  { value: MEMBER_COUNT, unit: "名", label: "メンバー", note: "2026年5月時点", icon: "members" },
   { value: "54", unit: "回", label: "対面で集まった回数", note: "2025年度", icon: "meetings" },
   {
     value: "4.1",
@@ -263,7 +283,6 @@ export const TRACK_RECORD = [
     icon: "discord",
   },
   {
-    value: "7",
     unit: "年",
     label: "相模原での歴史",
     note: "2019年、5人の勉強会から",
@@ -278,7 +297,8 @@ export type Senpai = {
   name: string;
   role: string;
   faculty: string;
-  skill: string;
+  /** 得意なこと。本人に確認できるまでは書かず、行ごと表示しない */
+  skill?: string;
   /** 作品。まだないときは「—」を表示する */
   work?: { title: string; href: string };
   /** 本人から寄稿してもらった一言。まだのときは NOT_CONTRIBUTED */
@@ -292,13 +312,12 @@ export const NOT_CONTRIBUTED = "未寄稿";
 
 /**
  * 青山の定例で講座を担当する先輩。氏名は出さず、サイトで公開しているハンドルネームだけを書く。
- * 3人目は、青山のメンバーに依頼中のため仮置き
  */
 export const SENPAI: Senpai[] = [
   {
     name: "くろむ",
     role: "青山の定例で講座を担当",
-    faculty: "文理融合の学部",
+    faculty: "社会情報学部",
     skill: "Webアプリ開発・サーバー構築",
     work: { title: "hit & blow", href: "/about/works" },
     tone: "green",
@@ -308,17 +327,16 @@ export const SENPAI: Senpai[] = [
   {
     name: "みぎ",
     role: "青山の定例で講座を担当",
-    faculty: "理系学部",
+    faculty: "理工学部",
     skill: "Web制作・デザイン",
     work: { title: "AGU Drink Finder", href: "/about/works" },
     tone: "teal",
     quote: NOT_CONTRIBUTED,
   },
   {
-    name: "（依頼中）",
-    role: "青山のメンバー",
+    name: "Raito",
+    role: "青山キャンパスの先輩",
     faculty: "青山キャンパス・文系学部",
-    skill: "（本人に確認）",
     tone: "bunkei",
     quote: NOT_CONTRIBUTED,
   },
@@ -326,8 +344,8 @@ export const SENPAI: Senpai[] = [
 
 /** 立ち上げメンバーになると、できること */
 export const FOUNDING_PROMISES = [
-  "企画を自分たちで決められる",
-  "組織をゼロから立ち上げた経験になる",
+  "何をやるかを自分たちで決める",
+  "組織を立ち上げた経験になる",
   "相模原の先輩が伴走します",
 ] as const;
 
