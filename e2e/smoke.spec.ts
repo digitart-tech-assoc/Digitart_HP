@@ -9,6 +9,7 @@ const PAGES = [
   { path: "/bylaws", h1: /規約/ },
   // 見出しはキャッチコピーで、文言を変えることが多いため、空でないことだけを確かめる
   { path: "/about/works", h1: /.+/ },
+  { path: "/aoyama-initiative", h1: /好きなことを/ },
 ];
 
 for (const { path, h1 } of PAGES) {
@@ -81,3 +82,26 @@ test("記事一覧を開いても、記事の画像とヒーローの画像を�
   expect(preloads.filter((href) => otherPageImages.test(href))).toEqual([]);
   expect(requested).toEqual([]);
 });
+
+/*
+ * 青山強化宣言のヒーローのイラストは、PC 用とスマホ用を分けている。
+ * 両方を読み込むと、分けた意味がなくなる
+ */
+for (const { name, width, file } of [
+  { name: "PC 幅", width: 1440, file: "campus-wide.svg" },
+  { name: "スマホ幅", width: 390, file: "campus.svg" },
+]) {
+  test(`青山強化宣言のイラストは、${name}では ${file} だけを 1 回読み込む`, async ({ page }) => {
+    const requested: string[] = [];
+    page.on("request", (request) => {
+      const match = /\/images\/aoyama-initiative\/(campus[^?]*)/.exec(request.url());
+      if (match) requested.push(match[1]);
+    });
+
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/aoyama-initiative");
+    await expect(page.locator(".aoyama-kv .campus-building").first()).toBeAttached();
+    await page.waitForLoadState("networkidle");
+    expect(requested).toEqual([file]);
+  });
+}
