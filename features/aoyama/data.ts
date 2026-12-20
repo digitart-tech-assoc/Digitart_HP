@@ -98,8 +98,8 @@ export const DOOR_LEADS: Record<Door, DoorLead> = {
   },
 };
 
-/** 「あなたは、どちら？」の下に書く、すでに青山に在学している人への案内 */
-export const CURRENT_STUDENTS_NOTE = "青山の2〜3年生は、今日からDiscordに参加できます。";
+/** 「あなたは、どちら？」の下に書く、すでに在学している人（新2年生以上）への案内 */
+export const CURRENT_STUDENTS_NOTE = "新2年生以上の方は、今日からDiscordに参加できます。";
 
 /** 所属ごとの入り口に書く Q&A。founding が true の答えの下に、立ち上げメンバーの募集への案内を付ける */
 type DoorQa = {
