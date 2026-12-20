@@ -145,7 +145,7 @@ export function SenpaiDeck({ avatar, askHref }: SenpaiDeckProps) {
               {senpai.name}から、ひとこと
             </p>
             <p className="text-sm leading-[1.85] font-bold text-slate-900 lg:text-base">
-              「{senpai.quote}」
+              {senpai.quote}
             </p>
             <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3.5 gap-y-1.5 text-sm leading-[1.7]">
               <dt className="font-bold text-slate-600">所属</dt>
