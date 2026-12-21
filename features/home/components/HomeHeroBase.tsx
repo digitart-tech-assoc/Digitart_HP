@@ -152,15 +152,11 @@ export function HomeHeroBase({ notice }: { notice: HeroNotice | null }) {
 
         {/* ── Overlay ── */}
         <div
-          className="absolute inset-0 z-10"
-          style={{
-            background: "linear-gradient(170deg, rgba(15,30,10,0.28) 0%, rgba(8,20,5,0.50) 100%)",
-          }}
+          className="absolute inset-0 z-10 bg-linear-170/srgb from-hero-overlay-top/28 to-hero-overlay-bottom/50"
           aria-hidden="true"
         />
         <div
-          className="absolute inset-x-0 bottom-0 z-10 h-2/3"
-          style={{ background: "linear-gradient(to top, rgba(4,12,3,0.65) 0%, transparent 100%)" }}
+          className="absolute inset-x-0 bottom-0 z-10 h-2/3 bg-linear-to-t/srgb from-hero-overlay-edge/65 to-transparent"
           aria-hidden="true"
         />
 
@@ -189,11 +185,7 @@ export function HomeHeroBase({ notice }: { notice: HeroNotice | null }) {
               className="flex h-8 w-6 items-center justify-center rounded-full focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none"
             >
               <span
-                className="block h-1.5 w-1.5 rounded-full transition-all duration-300"
-                style={{
-                  background: i === current ? "var(--color-brand)" : "rgba(255,255,255,0.35)",
-                  transform: i === current ? "scale(1.6)" : "scale(1)",
-                }}
+                className={`block h-1.5 w-1.5 rounded-full transition-all duration-300 ${i === current ? "scale-160 bg-brand" : "bg-white/35"}`}
               />
             </button>
           ))}

@@ -19,7 +19,7 @@ export function CodeBlock({ language, children }: CodeBlockProps) {
         customStyle={{
           margin: 0,
           padding: "1.2rem",
-          background: "#0f172a",
+          background: "var(--color-slate-900)",
         }}
         codeTagProps={{
           style: {

@@ -2,6 +2,8 @@
 
 import { Send } from "lucide-react";
 
+import { buttonClassName } from "@/components/ui/Button";
+
 type PublishSuccessProps = {
   /** 作成されたプルリクエストの URL */
   prUrl: string | null;
@@ -35,7 +37,7 @@ export function PublishSuccess({ prUrl }: PublishSuccessProps) {
         )}
         <button
           onClick={() => window.location.reload()}
-          className="mt-6 rounded-2xl bg-brand-700 px-8 py-3 font-bold text-white shadow-lg shadow-brand-200 transition-all hover:-translate-y-0.5 hover:bg-brand-600"
+          className={buttonClassName({ variant: "solid", size: "md", className: "mt-6" })}
         >
           続けて別の記事を書く
         </button>

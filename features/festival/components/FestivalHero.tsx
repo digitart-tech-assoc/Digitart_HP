@@ -30,15 +30,11 @@ export function FestivalHero({ festival, image, isOver }: FestivalHeroProps) {
         aria-hidden="true"
       />
       <div
-        className="absolute inset-0"
-        style={{
-          background: "linear-gradient(170deg, rgba(15,30,10,0.45) 0%, rgba(8,20,5,0.68) 100%)",
-        }}
+        className="absolute inset-0 bg-linear-170/srgb from-hero-overlay-top/45 to-hero-overlay-bottom/68"
         aria-hidden="true"
       />
       <div
-        className="absolute inset-x-0 bottom-0 h-2/3"
-        style={{ background: "linear-gradient(to top, rgba(4,12,3,0.7) 0%, transparent 100%)" }}
+        className="absolute inset-x-0 bottom-0 h-2/3 bg-linear-to-t/srgb from-hero-overlay-edge/70 to-transparent"
         aria-hidden="true"
       />
 

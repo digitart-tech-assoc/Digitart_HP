@@ -44,6 +44,14 @@
   --color-brand-800: #43601d;
   --color-brand-900: #364d1a;
   --color-brand-950: #1d2c0a;
+  /*
+   * ヒーローの写真に重ねる暗い緑（トップ・相模原祭）。白い文字を読みやすくするためのもので、
+   * 濃さは from-hero-overlay-top/28 のように、写真の明るさに合わせて不透明度で調整する。
+   * top・bottom は全体に重ねるグラデーションの上側と下側、edge は下端をさらに暗くするグラデーションの色
+   */
+  --color-hero-overlay-top: #0f1e0a;
+  --color-hero-overlay-bottom: #081405;
+  --color-hero-overlay-edge: #040c03;
   /* Instagram のブランドカラー */
   --color-instagram: #e1306c;
   /*
