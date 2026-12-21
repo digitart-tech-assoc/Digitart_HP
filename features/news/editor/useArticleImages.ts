@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 
 import { prepareImage } from "@/features/news/editor/imageCompression";
 import { isLoadableImageSrc } from "@/features/news/editor/imagePaths";
@@ -90,12 +90,16 @@ export function useArticleImages({ date, textareaRef, setContent }: UseArticleIm
   };
 
   // まだアップロードしていない画像は、手元にある base64 データでプレビューする。
-  // 相対パスなど表示できない画像は、プレビューで 404 になったりサニタイズで消えたりするため読み込まない（エディタで警告を出す）
-  const resolvePreviewImageSrc = (src: string) => {
-    if (!isLoadableImageSrc(src)) return undefined;
-    const pendingImage = images.find((img) => img.path === "public" + src);
-    return pendingImage ? `data:${pendingImage.mimeType};base64,${pendingImage.content}` : src;
-  };
+  // 相対パスなど表示できない画像は、プレビューで 404 になったりサニタイズで消えたりするため読み込まない（エディタで警告を出す）。
+  // 描画のたびに新しい関数になると、プレビューの MarkdownRenderer が部品を作り直し、X の埋め込みが読み込み直されるため固定する
+  const resolvePreviewImageSrc = useCallback(
+    (src: string) => {
+      if (!isLoadableImageSrc(src)) return undefined;
+      const pendingImage = images.find((img) => img.path === "public" + src);
+      return pendingImage ? `data:${pendingImage.mimeType};base64,${pendingImage.content}` : src;
+    },
+    [images],
+  );
 
   return {
     images,
