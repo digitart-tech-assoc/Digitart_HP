@@ -58,6 +58,26 @@ export function standaloneLinkOf(block: Element | undefined): string | undefined
   return url !== undefined && url === normalizeUrl(text.value) ? url : undefined;
 }
 
+/** URL だけの段落・項目が X の投稿 URL なら、公式ウィジェットに渡す投稿 URL を返す */
+export function xPostUrlOf(block: Element | undefined): string | undefined {
+  const url = standaloneLinkOf(block);
+  if (!url) return undefined;
+
+  const parsed = new URL(url);
+  if (
+    parsed.protocol !== "https:" ||
+    !["x.com", "www.x.com", "twitter.com", "www.twitter.com"].includes(parsed.hostname) ||
+    parsed.port !== "" ||
+    parsed.username !== "" ||
+    parsed.password !== ""
+  ) {
+    return undefined;
+  }
+
+  const postId = /^\/[^/]+\/status\/(\d+)(?:\/.*)?$/.exec(parsed.pathname)?.[1];
+  return postId ? `https://x.com/i/status/${postId}` : undefined;
+}
+
 /**
  * 「URL だけを書いた段落」と、詰めて書いた箇条書きの「URL だけの項目」（段落を作らず li の直下にリンクが入る）に、
  * カードにする印を付ける rehype プラグイン。
@@ -82,6 +102,22 @@ export function rehypeMarkLinkCards() {
     }
   };
   return (tree: Root) => mark(tree, false);
+}
+
+/** URL だけの段落・項目に、X の公式埋め込みを描画する印を付ける */
+export function rehypeMarkXPostEmbeds() {
+  const mark = (parent: Root | Element) => {
+    for (const child of parent.children) {
+      if (child.type !== "element") continue;
+      delete child.properties.dataXPostEmbed;
+      if (child.tagName === "p" || child.tagName === "li") {
+        const url = xPostUrlOf(child);
+        if (url !== undefined) child.properties.dataXPostEmbed = url;
+      }
+      mark(child);
+    }
+  };
+  return (tree: Root) => mark(tree);
 }
 
 const FENCE = /^\s*(`{3,}|~{3,})/;

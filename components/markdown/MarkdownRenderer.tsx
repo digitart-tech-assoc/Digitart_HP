@@ -9,13 +9,18 @@ import remarkMath from "remark-math";
 import "katex/dist/katex.min.css";
 import { CodeBlock } from "@/components/markdown/CodeBlock";
 import { LinkCard } from "@/components/markdown/LinkCard";
-import { type LinkPreviews, rehypeMarkLinkCards } from "@/components/markdown/linkPreview";
+import {
+  type LinkPreviews,
+  rehypeMarkLinkCards,
+  rehypeMarkXPostEmbeds,
+} from "@/components/markdown/linkPreview";
 import {
   IFRAME_ALLOW,
   markdownSanitizeSchema,
   rehypeAllowedIframes,
   rehypePrefixFragmentLinks,
 } from "@/components/markdown/sanitizeSchema";
+import { XPostEmbed } from "@/components/markdown/XPostEmbed";
 
 import type { Element, Root } from "hast";
 import type { ReactNode } from "react";
@@ -146,8 +151,13 @@ export function MarkdownRenderer({
     const {
       "data-link-card": _linkCard,
       "data-link-card-nested": _nested,
+      "data-x-post-embed": _xPostEmbed,
       ...rest
-    } = props as P & { "data-link-card"?: unknown; "data-link-card-nested"?: unknown };
+    } = props as P & {
+      "data-link-card"?: unknown;
+      "data-link-card-nested"?: unknown;
+      "data-x-post-embed"?: unknown;
+    };
     const url = node?.properties.dataLinkCard;
     const card =
       typeof url === "string" && linkPreviews && Object.hasOwn(linkPreviews, url) ? (
@@ -180,6 +190,8 @@ export function MarkdownRenderer({
     h6: heading(6),
     p: ({ node, ...props }) => {
       const { card, rest } = linkCardOf(node, props);
+      const xPostUrl = node?.properties.dataXPostEmbed;
+      if (typeof xPostUrl === "string") return <XPostEmbed url={xPostUrl} />;
       if (card) return card;
       return <p className="mb-5 text-base leading-relaxed font-medium text-slate-700" {...rest} />;
     },
@@ -229,9 +241,10 @@ export function MarkdownRenderer({
     li: ({ node, ...props }) => {
       // 詰めて書いた箇条書きの「URL だけの項目」は、項目の中にカードを置く（箇条書きの記号は残す）
       const { card, rest } = linkCardOf(node, props);
+      const xPostUrl = node?.properties.dataXPostEmbed;
       return (
         <li className="pl-1 leading-relaxed" {...rest}>
-          {card ?? rest.children}
+          {typeof xPostUrl === "string" ? <XPostEmbed url={xPostUrl} /> : (card ?? rest.children)}
         </li>
       );
     },
@@ -346,7 +359,9 @@ export function MarkdownRenderer({
         [rehypeSanitize, markdownSanitizeSchema],
         rehypePrefixFragmentLinks,
         rehypeAllowedIframes,
-        ...(variant === "article" ? [rehypeArticleHeadingLevels, rehypeMarkLinkCards] : []),
+        ...(variant === "article"
+          ? [rehypeArticleHeadingLevels, rehypeMarkLinkCards, rehypeMarkXPostEmbeds]
+          : []),
         rehypeKatex,
       ]}
       components={components}

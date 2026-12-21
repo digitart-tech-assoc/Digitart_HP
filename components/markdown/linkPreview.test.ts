@@ -3,10 +3,12 @@ import { describe, expect, it } from "vitest";
 import {
   extractStandaloneUrls,
   normalizeUrl,
+  rehypeMarkXPostEmbeds,
   standaloneLinkOf,
+  xPostUrlOf,
 } from "@/components/markdown/linkPreview";
 
-import type { Element, ElementContent } from "hast";
+import type { Element, ElementContent, Root } from "hast";
 
 function paragraph(...children: ElementContent[]): Element {
   return { type: "element", tagName: "p", properties: {}, children };
@@ -80,6 +82,50 @@ describe("standaloneLinkOf", () => {
     expect(standaloneLinkOf(paragraph(link("/join", "/join")))).toBeUndefined();
     expect(standaloneLinkOf(paragraph())).toBeUndefined();
     expect(standaloneLinkOf(undefined)).toBeUndefined();
+  });
+});
+
+describe("xPostUrlOf", () => {
+  it("URL だけの X 投稿リンクを公式ウィジェット用 URL に正規化する", () => {
+    const url = "https://x.com/claudeai/status/2132534213522149429";
+    expect(xPostUrlOf(paragraph(link(url, url)))).toBe(
+      "https://x.com/i/status/2132534213522149429",
+    );
+    const oldDomainUrl = "https://twitter.com/claudeai/status/2132534213522149429?ref_src=twsrc";
+    expect(xPostUrlOf(paragraph(link(oldDomainUrl, oldDomainUrl)))).toBe(
+      "https://x.com/i/status/2132534213522149429",
+    );
+  });
+
+  it("通常リンク・投稿以外のURL・別ホストは埋め込まない", () => {
+    const post = "https://x.com/claudeai/status/2132534213522149429";
+    expect(xPostUrlOf(paragraph(link(post, "Claudeの投稿")))).toBeUndefined();
+    expect(xPostUrlOf(paragraph(link("https://x.com/claudeai", "https://x.com/claudeai")))).toBe(
+      undefined,
+    );
+    const lookalike = "https://x.com.example.com/claudeai/status/2132534213522149429";
+    expect(xPostUrlOf(paragraph(link(lookalike, lookalike)))).toBeUndefined();
+    const nonstandardPort = "https://x.com:444/claudeai/status/2132534213522149429";
+    expect(xPostUrlOf(paragraph(link(nonstandardPort, nonstandardPort)))).toBeUndefined();
+  });
+});
+
+describe("rehypeMarkXPostEmbeds", () => {
+  it("単独の投稿リンクにだけ埋め込み用マーカーを付ける", () => {
+    const url = "https://x.com/claudeai/status/2132534213522149429";
+    const tree: Root = {
+      type: "root",
+      children: [paragraph(link(url, url)), paragraph(link(url, "Claudeの投稿"))],
+    };
+
+    rehypeMarkXPostEmbeds()(tree);
+
+    expect(tree.children[0].type === "element" && tree.children[0].properties.dataXPostEmbed).toBe(
+      "https://x.com/i/status/2132534213522149429",
+    );
+    expect(tree.children[1].type === "element" && tree.children[1].properties.dataXPostEmbed).toBe(
+      undefined,
+    );
   });
 });
 

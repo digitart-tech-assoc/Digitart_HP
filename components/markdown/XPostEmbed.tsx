@@ -1,0 +1,77 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+
+type XWidgets = {
+  widgets: {
+    load: (element?: HTMLElement) => void;
+  };
+};
+
+declare global {
+  interface Window {
+    twttr?: XWidgets;
+  }
+}
+
+let xWidgetsPromise: Promise<XWidgets> | undefined;
+
+function loadXWidgets(): Promise<XWidgets> {
+  if (window.twttr) return Promise.resolve(window.twttr);
+  if (xWidgetsPromise) return xWidgetsPromise;
+
+  xWidgetsPromise = new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = "https://platform.twitter.com/widgets.js";
+    script.async = true;
+    script.onload = () => {
+      if (window.twttr) {
+        resolve(window.twttr);
+      } else {
+        xWidgetsPromise = undefined;
+        reject(new Error("X の埋め込みウィジェットを初期化できませんでした"));
+      }
+    };
+    script.onerror = () => {
+      xWidgetsPromise = undefined;
+      script.remove();
+      reject(new Error("X の埋め込みウィジェットを読み込めませんでした"));
+    };
+    document.head.appendChild(script);
+  });
+
+  return xWidgetsPromise;
+}
+
+type XPostEmbedProps = {
+  url: string;
+};
+
+export function XPostEmbed({ url }: XPostEmbedProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    let active = true;
+    void loadXWidgets()
+      .then((widgets) => {
+        if (active && containerRef.current) widgets.widgets.load(containerRef.current);
+      })
+      .catch((error: unknown) => {
+        console.error("X の投稿を埋め込めませんでした", error);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  return (
+    <div ref={containerRef} className="my-6 flex w-full justify-center">
+      <blockquote className="twitter-tweet">
+        <a href={url} target="_blank" rel="noopener noreferrer">
+          X で投稿を表示
+        </a>
+      </blockquote>
+    </div>
+  );
+}

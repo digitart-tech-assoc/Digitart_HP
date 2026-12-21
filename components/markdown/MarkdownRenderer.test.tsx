@@ -191,3 +191,24 @@ describe("MarkdownRenderer のリンクカード", () => {
     expect(html).not.toContain("data-link-card");
   });
 });
+
+describe("MarkdownRenderer の X 投稿埋め込み", () => {
+  it("OGP 情報があっても、単独の X 投稿 URL は公式ウィジェットで表示する", () => {
+    const url = "https://x.com/claudeai/status/2132534213522149429";
+    const html = renderToStaticMarkup(
+      <MarkdownRenderer content={url} linkPreviews={{ [url]: { title: "X OGP のタイトル" } }} />,
+    );
+
+    expect(html).toContain('class="twitter-tweet"');
+    expect(html).toContain('href="https://x.com/i/status/2132534213522149429"');
+    expect(html).toContain("X で投稿を表示");
+    expect(html).not.toContain("X OGP のタイトル");
+  });
+
+  it("文字付きの X リンクは埋め込みに変換しない", () => {
+    const html = render("[Claudeの投稿](https://x.com/claudeai/status/2132534213522149429)");
+
+    expect(html).not.toContain("twitter-tweet");
+    expect(html).toContain("Claudeの投稿");
+  });
+});
