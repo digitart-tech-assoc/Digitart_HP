@@ -72,7 +72,8 @@ export function XPostEmbed({ url, linkClass }: XPostEmbedProps) {
 
   return (
     <div ref={containerRef} className="my-6 flex w-full justify-center">
-      <blockquote className="twitter-tweet">
+      {/* 記事を開くだけで X への通信が発生するため、閲覧情報を X のパーソナライズに使わないよう求める */}
+      <blockquote className="twitter-tweet" data-dnt="true">
         <a href={url} className={linkClass} target="_blank" rel="noopener noreferrer">
           X で投稿を表示
         </a>
