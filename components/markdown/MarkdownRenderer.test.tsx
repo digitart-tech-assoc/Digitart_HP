@@ -39,14 +39,19 @@ describe("MarkdownRenderer のサニタイズ", () => {
     const html = render(
       [
         '<iframe src="https://open.spotify.com/embed/track/abc" allow="camera; geolocation"></iframe>',
+        '<iframe src="https://www.youtube.com/embed/_VRyQ2zrrik" width="315" height="504"></iframe>',
         '<iframe src="https://example.com/embed/"></iframe>',
         // 接頭辞が一致するように見せかけた別のホスト
         '<iframe src="https://open.spotify.com.example.com/embed/"></iframe>',
+        '<iframe src="https://www.youtube.com.example.com/embed/video"></iframe>',
       ].join("\n\n"),
     );
 
-    expect(html.match(/<iframe/g)).toHaveLength(1);
+    expect(html.match(/<iframe/g)).toHaveLength(2);
     expect(html).toContain('src="https://open.spotify.com/embed/track/abc"');
+    expect(html).toContain('src="https://www.youtube.com/embed/_VRyQ2zrrik"');
+    expect(html).toContain('width="315"');
+    expect(html).toContain('height="504"');
     expect(html).toContain(`allow="${IFRAME_ALLOW}"`);
     expect(html).not.toContain("camera");
     expect(html).not.toContain("example.com");
