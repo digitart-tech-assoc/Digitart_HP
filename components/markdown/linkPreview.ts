@@ -58,6 +58,29 @@ export function standaloneLinkOf(block: Element | undefined): string | undefined
   return url !== undefined && url === normalizeUrl(text.value) ? url : undefined;
 }
 
+/** URL（normalizeUrl で正規化したもの）が X の投稿 URL なら、公式ウィジェットに渡す投稿 URL を返す */
+export function xPostUrlFromUrl(url: string): string | undefined {
+  const parsed = new URL(url);
+  if (
+    parsed.protocol !== "https:" ||
+    !["x.com", "www.x.com", "twitter.com", "www.twitter.com"].includes(parsed.hostname) ||
+    parsed.port !== "" ||
+    parsed.username !== "" ||
+    parsed.password !== ""
+  ) {
+    return undefined;
+  }
+
+  const postId = /^\/[^/]+\/status\/(\d+)(?:\/.*)?$/.exec(parsed.pathname)?.[1];
+  return postId ? `https://x.com/i/status/${postId}` : undefined;
+}
+
+/** URL だけの段落・項目が X の投稿 URL なら、公式ウィジェットに渡す投稿 URL を返す */
+export function xPostUrlOf(block: Element | undefined): string | undefined {
+  const url = standaloneLinkOf(block);
+  return url ? xPostUrlFromUrl(url) : undefined;
+}
+
 /**
  * 「URL だけを書いた段落」と、詰めて書いた箇条書きの「URL だけの項目」（段落を作らず li の直下にリンクが入る）に、
  * カードにする印を付ける rehype プラグイン。
@@ -84,6 +107,22 @@ export function rehypeMarkLinkCards() {
   return (tree: Root) => mark(tree, false);
 }
 
+/** URL だけの段落・項目に、X の公式埋め込みを描画する印を付ける */
+export function rehypeMarkXPostEmbeds() {
+  const mark = (parent: Root | Element) => {
+    for (const child of parent.children) {
+      if (child.type !== "element") continue;
+      delete child.properties.dataXPostEmbed;
+      if (child.tagName === "p" || child.tagName === "li") {
+        const url = xPostUrlOf(child);
+        if (url !== undefined) child.properties.dataXPostEmbed = url;
+      }
+      mark(child);
+    }
+  };
+  return (tree: Root) => mark(tree);
+}
+
 const FENCE = /^\s*(`{3,}|~{3,})/;
 const URL_ONLY_LINE = /^\s*<?(https?:\/\/[^\s<>]+?)>?\s*$/;
 /** 行頭の引用（`>`）と箇条書きの記号（`-`・`*`・`+`・`1.`・`1)`）。入れ子のものも順に取り除く */
@@ -102,6 +141,8 @@ function stripContainerMarkers(line: string): string {
  * Markdown から、URL だけを書いた行（箇条書き・引用の中を含む）の URL を、normalizeUrl で正規化して重複なく取り出す（コードブロックの中は除く）。
  * OGP を取りに行く URL を決めるためのもので、実際にカードにするかは描画時に standaloneLinkOf で決める。
  * ここで多めに拾っても、カードにならない URL の OGP を取りに行くだけで表示は変わらない。
+ * ただし X の投稿 URL はカードにせず公式ウィジェットで表示するため、OGP を取りに行かない
+ * （管理画面で 1 回に取得する件数の枠を使わず、取得の結果でプレビューの埋め込みが読み込み直されないようにする）。
  */
 export function extractStandaloneUrls(markdown: string): string[] {
   const urls = new Set<string>();
@@ -122,7 +163,7 @@ export function extractStandaloneUrls(markdown: string): string[] {
     if (fence !== undefined) continue;
     const written = URL_ONLY_LINE.exec(line)?.[1];
     const url = written === undefined ? undefined : normalizeUrl(written);
-    if (url) urls.add(url);
+    if (url && xPostUrlFromUrl(url) === undefined) urls.add(url);
   }
   return [...urls];
 }
