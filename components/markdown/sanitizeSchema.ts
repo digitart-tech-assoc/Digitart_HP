@@ -7,12 +7,15 @@ import type { Element, Root } from "hast";
  * iframe は中で任意のページを開けるため、使っているサービスの埋め込み用 URL だけに絞る。
  * 新しいサービスを埋め込みたいときは、ここに追加する。
  */
-const ALLOWED_IFRAME_SRC_PREFIXES = ["https://open.spotify.com/embed/"];
+const ALLOWED_IFRAME_SRC_PREFIXES = [
+  "https://open.spotify.com/embed/",
+  "https://www.youtube.com/embed/",
+];
 
 /**
  * 記事本文の iframe に渡す権限（allow 属性）。
  * 記事側で書いた allow はサニタイズで消し、ここで決めた値だけを渡す（カメラや位置情報などを埋め込み先に渡さないため）。
- * 値は Spotify の埋め込みコードに付いているもの。新しいサービスで別の権限が要るときは、ここに追加する。
+ * 値は埋め込みで使う権限だけに限定する。新しいサービスで別の権限が要るときは、ここに追加する。
  */
 export const IFRAME_ALLOW =
   "autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
