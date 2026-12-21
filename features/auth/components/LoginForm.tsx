@@ -3,6 +3,7 @@
 import { KeyRound } from "lucide-react";
 import { useActionState } from "react";
 
+import { buttonClassName } from "@/components/ui/Button";
 import { loginAction, type LoginState } from "@/features/auth/actions";
 
 const initialState: LoginState = {
@@ -54,7 +55,11 @@ export function LoginForm() {
             <button
               type="submit"
               disabled={isPending}
-              className="group flex w-full items-center justify-center gap-2 rounded-2xl bg-brand-700 px-6 py-4 font-bold text-white shadow-lg shadow-brand-200 transition-all hover:-translate-y-0.5 hover:bg-brand-600 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-70"
+              className={buttonClassName({
+                variant: "solid",
+                size: "lg",
+                className: "group w-full",
+              })}
             >
               {isPending ? (
                 <>

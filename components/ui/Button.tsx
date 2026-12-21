@@ -3,12 +3,14 @@ import Link from "next/link";
 /**
  * ボタンの見た目の種類。
  * - primary: 最も押してほしい操作（入会するなど）。ブランドカラーの塗り
+ * - solid: 管理画面の送信など、作業の中の主な操作。白い文字を読みやすくするため、primary より濃い緑の塗り
  * - outline: 白・薄い背景の上の通常の操作。ブランドカラーの枠線
  * - outline-dark: 白・薄い背景の上で、ブランドカラーを使わない操作（詳しく見るなど）
  * - outline-light: 写真や濃い色の背景の上の操作。白の枠線
  * - neutral: 戻るなど、目立たせなくてよい操作
  */
-export type ButtonVariant = "primary" | "outline" | "outline-dark" | "outline-light" | "neutral";
+export type ButtonVariant =
+  "primary" | "solid" | "outline" | "outline-dark" | "outline-light" | "neutral";
 
 export type ButtonSize = "sm" | "md" | "lg";
 
@@ -17,7 +19,9 @@ const BASE =
 
 const VARIANTS: Record<ButtonVariant, string> = {
   primary:
-    "bg-brand text-white shadow-[0_0_24px_rgba(140,198,63,0.45)] hover:-translate-y-0.5 hover:bg-brand-hover",
+    "bg-brand text-white shadow-[0_0_24px] shadow-brand/45 hover:-translate-y-0.5 hover:bg-brand-hover",
+  solid:
+    "bg-brand-700 text-white shadow-lg shadow-brand-200 hover:-translate-y-0.5 hover:bg-brand-600",
   outline: "border-2 border-brand text-brand-strong hover:bg-brand hover:text-white",
   "outline-dark":
     "border-2 border-slate-900 bg-white text-slate-900 hover:bg-slate-900 hover:text-white",
