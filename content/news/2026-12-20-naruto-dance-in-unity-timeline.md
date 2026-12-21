@@ -83,7 +83,7 @@ bpy.ops.nla.bake(frame_start=0, frame_end=1305, visual_keying=True,
 
 > Blender4.4以降では、アクション（アニメーション）に`action.slots`という、どのオブジェクト用のデータかを示すデータが生成されます。<br>
 > 複数のアクションをまとめてFBXに書き出すとき、この名前が一致していないとそのアクションだけ静止状態として書き出されることがあります。書き出す前に `slot.name_display` で全ての名前をそろえれば直ります。
-> ```py
+> ```python
 > for action in bpy.data.actions:
 >    for slot in action.slots:
 >        slot.name_display = 'ShobonArmature'
@@ -108,7 +108,7 @@ bpy.ops.nla.bake(frame_start=0, frame_end=1305, visual_keying=True,
 仕草を並べるだけだとロボットっぽくなるので、さらに重心の左右移動、拍に合わせた軽いジャンピング、よそ見などを入れています。これらは周期の違うsin波を3つ重ねた値で動かし、人ごとに周波数は$0.17〜0.29$Hz、$0.43〜0.61$Hz、$0.95〜1.25$Hz、からランダムに選び、位相もランダムとなっています。
 
 3つの波を合わせた後、$[-1,1]$で正規化を行っています。
-```py
+```python
 class Noise:
     def __init__(self, rng):
         self.terms = [(rng.uniform(0.17, 0.29), rng.uniform(0, 6.3), 1.0),
@@ -119,7 +119,7 @@ class Noise:
         return sum(a * math.sin(2 * math.pi * f * t + p) for f, p, a in self.terms) / 1.9
 ```
 8人分のこれらの動きは、事前に4種類の動きの組み合わせを定義しておき、これらから均等に種類を割り当て、左右反転・遅延などでさらにばらつきを持たせています。
-```py
+```python
 BASE = {
     0: dict(R=[(2.55, 'point'), (3.6, 'pump'), (4.9, 'hang'), (5.6, 'shake'), (6.4, 'one_up'), (7.3, 'up_v'), (8.4, 'loose'), (READY, 'hang')],
             L=[(2.55, 'hang'), (3.6, 'hips'), (4.9, 'hang'), (5.6, 'shake'), (6.6, 'loose'), (7.3, 'up_v'), (8.4, 'loose'), (READY, 'hang')],
@@ -155,7 +155,7 @@ Timelineには、8人分のアニメーション、カメラ、曲、画面の�
 ### 拍に合わせてカメラを傾ける
 [元動画](https://www.youtube.com/shorts/3gutcQn0mcs)は、メインメロディーが始まるとカメラがリズムに合わせて左右に傾きます。これを実現するため、Cinemachineの拡張（`CinemachineExtension`）を継承して、カメラのダッチ角（視線を軸にした傾き）に値を足しています。Chinemachineはプログラムからこうしたカスタマイズができるようにこのようなクラスを用意してくれています。便利～
 
-```cs
+```csharp
 double t = director.time; 
 float beats = (float)((t - firstBeat) * bpm / 60.0);       // 何拍目か
 float c = Mathf.Cos(Mathf.PI * beats);                     // 拍の頭で+1と-1を行き来する
