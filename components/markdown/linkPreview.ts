@@ -58,11 +58,8 @@ export function standaloneLinkOf(block: Element | undefined): string | undefined
   return url !== undefined && url === normalizeUrl(text.value) ? url : undefined;
 }
 
-/** URL だけの段落・項目が X の投稿 URL なら、公式ウィジェットに渡す投稿 URL を返す */
-export function xPostUrlOf(block: Element | undefined): string | undefined {
-  const url = standaloneLinkOf(block);
-  if (!url) return undefined;
-
+/** URL（normalizeUrl で正規化したもの）が X の投稿 URL なら、公式ウィジェットに渡す投稿 URL を返す */
+export function xPostUrlFromUrl(url: string): string | undefined {
   const parsed = new URL(url);
   if (
     parsed.protocol !== "https:" ||
@@ -76,6 +73,12 @@ export function xPostUrlOf(block: Element | undefined): string | undefined {
 
   const postId = /^\/[^/]+\/status\/(\d+)(?:\/.*)?$/.exec(parsed.pathname)?.[1];
   return postId ? `https://x.com/i/status/${postId}` : undefined;
+}
+
+/** URL だけの段落・項目が X の投稿 URL なら、公式ウィジェットに渡す投稿 URL を返す */
+export function xPostUrlOf(block: Element | undefined): string | undefined {
+  const url = standaloneLinkOf(block);
+  return url ? xPostUrlFromUrl(url) : undefined;
 }
 
 /**
@@ -138,6 +141,8 @@ function stripContainerMarkers(line: string): string {
  * Markdown から、URL だけを書いた行（箇条書き・引用の中を含む）の URL を、normalizeUrl で正規化して重複なく取り出す（コードブロックの中は除く）。
  * OGP を取りに行く URL を決めるためのもので、実際にカードにするかは描画時に standaloneLinkOf で決める。
  * ここで多めに拾っても、カードにならない URL の OGP を取りに行くだけで表示は変わらない。
+ * ただし X の投稿 URL はカードにせず公式ウィジェットで表示するため、OGP を取りに行かない
+ * （管理画面で 1 回に取得する件数の枠を使わず、取得の結果でプレビューの埋め込みが読み込み直されないようにする）。
  */
 export function extractStandaloneUrls(markdown: string): string[] {
   const urls = new Set<string>();
@@ -158,7 +163,7 @@ export function extractStandaloneUrls(markdown: string): string[] {
     if (fence !== undefined) continue;
     const written = URL_ONLY_LINE.exec(line)?.[1];
     const url = written === undefined ? undefined : normalizeUrl(written);
-    if (url) urls.add(url);
+    if (url && xPostUrlFromUrl(url) === undefined) urls.add(url);
   }
   return [...urls];
 }

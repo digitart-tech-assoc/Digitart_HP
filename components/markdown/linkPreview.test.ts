@@ -193,6 +193,24 @@ describe("extractStandaloneUrls", () => {
     expect(extractStandaloneUrls(markdown)).toEqual([]);
   });
 
+  it("X の投稿 URL は、ウィジェットで表示するため取り出さない", () => {
+    const markdown = [
+      "https://x.com/claudeai/status/2132534213522149429",
+      "",
+      "- <https://twitter.com/claudeai/status/2132534213522149429>",
+      "",
+      "https://x.com/claudeai",
+      "",
+      "https://example.com/after",
+    ].join("\n");
+
+    // 投稿ではない X のページはカードにするので、OGP を取りに行く
+    expect(extractStandaloneUrls(markdown)).toEqual([
+      "https://x.com/claudeai",
+      "https://example.com/after",
+    ]);
+  });
+
   it("コードブロックの中の URL は取り出さない", () => {
     const markdown = [
       "```",
