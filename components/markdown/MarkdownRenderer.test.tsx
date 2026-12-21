@@ -210,6 +210,15 @@ describe("MarkdownRenderer の X 投稿埋め込み", () => {
     expect(html).not.toContain("X OGP のタイトル");
   });
 
+  it("ウィジェットを読み込めないときの投稿へのリンクは、本文のリンクと同じ見た目にする", () => {
+    const html = render("https://x.com/claudeai/status/2132534213522149429");
+
+    // Tailwind の preflight で色と下線が消えないよう、本文のリンクのクラスを付ける
+    expect(html).toMatch(
+      /<a href="https:\/\/x\.com\/i\/status\/2132534213522149429" class="(?=[^"]*\btext-brand-700\b)(?=[^"]*\bunderline\b)/,
+    );
+  });
+
   it("文字付きの X リンクは埋め込みに変換しない", () => {
     const html = render("[Claudeの投稿](https://x.com/claudeai/status/2132534213522149429)");
 

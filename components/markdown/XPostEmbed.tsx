@@ -45,9 +45,14 @@ function loadXWidgets(): Promise<XWidgets> {
 
 type XPostEmbedProps = {
   url: string;
+  /**
+   * ウィジェットを読み込めないときに表示する、投稿へのリンクのクラス。
+   * このリンクは MarkdownRenderer の a を通らず、Tailwind の preflight で色と下線が消えるため、本文のリンクと同じクラスを渡す
+   */
+  linkClass: string;
 };
 
-export function XPostEmbed({ url }: XPostEmbedProps) {
+export function XPostEmbed({ url, linkClass }: XPostEmbedProps) {
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -68,7 +73,7 @@ export function XPostEmbed({ url }: XPostEmbedProps) {
   return (
     <div ref={containerRef} className="my-6 flex w-full justify-center">
       <blockquote className="twitter-tweet">
-        <a href={url} target="_blank" rel="noopener noreferrer">
+        <a href={url} className={linkClass} target="_blank" rel="noopener noreferrer">
           X で投稿を表示
         </a>
       </blockquote>

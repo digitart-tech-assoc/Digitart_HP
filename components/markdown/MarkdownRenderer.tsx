@@ -170,7 +170,7 @@ function createComponents({
   }
 
   /** X の公式ウィジェットを表示する。部品は URL ごとに作り直し、URL を書き換えたときに前の投稿が残らないようにする */
-  const xPostEmbed = (url: string) => <XPostEmbed key={url} url={url} />;
+  const xPostEmbed = (url: string) => <XPostEmbed key={url} url={url} linkClass={linkClass} />;
 
   const components: Components = {
     h1: heading(
