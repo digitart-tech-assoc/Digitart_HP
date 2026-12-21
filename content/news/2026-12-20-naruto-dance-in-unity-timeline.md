@@ -2,7 +2,7 @@
 title: "【Unity Timeline × Blender】MMDで自作モデルにナルトダンスを踊らせてみた"
 date: "2026-12-20"
 author: "みみすけ"
-excerpt: "カメラワークからナルトダンスのミーム動画を完全再現しました"
+excerpt: "ナルトダンスをカメラワークから完全再現しました"
 category: "column"
 ---
 
@@ -17,7 +17,9 @@ category: "column"
 
 ## 完成したもの
 50秒のMVです。[元ネタ](https://www.youtube.com/shorts/3gutcQn0mcs)の動画と同じく、遠くから駆け寄ってきて顔の前で印を結び、しばらく好き勝手に動いた後、曲のメロディーが始まるところで全員が踊り出します。
+
 <iframe width="315" height="504" src="https://www.youtube.com/embed/_VRyQ2zrrik" title="しょぼんのナルトダンス" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+
 ![02_mv_intro.jpg](/images/articles/2026-12-20/1797763048218-0-02_mv_intro.webp)
 
 ### Requirements
