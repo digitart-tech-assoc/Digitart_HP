@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 
+import { ImageWithFallback } from "@/components/ui/ImageWithFallback";
 import { type Senpai, SENPAI } from "@/features/aoyama/data";
 
 const TONES: Record<Senpai["tone"], string> = {
@@ -53,10 +54,22 @@ export function SenpaiDeck({ avatar, askHref }: SenpaiDeckProps) {
                 }`}
               >
                 <span className="flex-none rounded-full bg-(--senpai) p-1">
-                  <span className="flex size-14 items-center justify-center rounded-full bg-(--senpai-soft)">
-                    <span aria-hidden="true" className="block w-[33px]">
-                      {avatar}
-                    </span>
+                  <span className="flex size-14 items-center justify-center overflow-hidden rounded-full bg-(--senpai-soft)">
+                    {s.icon ? (
+                      <ImageWithFallback
+                        src={s.icon}
+                        alt=""
+                        width={256}
+                        height={256}
+                        loading="lazy"
+                        decoding="async"
+                        className="size-full object-cover"
+                      />
+                    ) : (
+                      <span aria-hidden="true" className="block w-[33px]">
+                        {avatar}
+                      </span>
+                    )}
                   </span>
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col gap-1">
@@ -97,10 +110,22 @@ export function SenpaiDeck({ avatar, askHref }: SenpaiDeckProps) {
               className={`aoyama-deck-card flex h-[316px] w-[230px] flex-none cursor-pointer flex-col overflow-hidden rounded-3xl bg-white text-left shadow-[0_16px_30px_-18px_rgb(15_23_42/0.55)] focus-visible:ring-2 focus-visible:ring-brand-700 focus-visible:ring-offset-2 focus-visible:outline-none ${TONES[s.tone]}`}
             >
               <span className="relative flex h-[56%] flex-none items-center justify-center bg-(--senpai) bg-[radial-gradient(circle_at_18%_22%,rgb(255_255_255/0.13)_0_16%,transparent_17%),radial-gradient(circle_at_84%_82%,rgb(255_255_255/0.1)_0_24%,transparent_25%)]">
-                <span className="flex size-28 items-center justify-center rounded-full bg-(--senpai-soft)">
-                  <span aria-hidden="true" className="block w-[69px]">
-                    {avatar}
-                  </span>
+                <span className="flex size-28 items-center justify-center overflow-hidden rounded-full bg-(--senpai-soft)">
+                  {s.icon ? (
+                    <ImageWithFallback
+                      src={s.icon}
+                      alt=""
+                      width={256}
+                      height={256}
+                      loading="lazy"
+                      decoding="async"
+                      className="size-full object-cover"
+                    />
+                  ) : (
+                    <span aria-hidden="true" className="block w-[69px]">
+                      {avatar}
+                    </span>
+                  )}
                 </span>
                 <span className="absolute top-2.5 left-3 text-[13px] font-bold text-white/80">
                   No.{String(i + 1).padStart(2, "0")}
@@ -156,19 +181,6 @@ export function SenpaiDeck({ avatar, askHref }: SenpaiDeckProps) {
                   <dd>{senpai.skill}</dd>
                 </>
               )}
-              <dt className="font-bold text-slate-600">作品</dt>
-              <dd>
-                {senpai.work ? (
-                  <Link
-                    href={senpai.work.href}
-                    className="font-bold text-brand-800 underline underline-offset-4"
-                  >
-                    {senpai.work.title}
-                  </Link>
-                ) : (
-                  "—"
-                )}
-              </dd>
             </dl>
             <Link
               href={askHref}

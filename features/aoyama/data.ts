@@ -86,12 +86,12 @@ type DoorLead = { text: string; byPhase?: Record<Phase, string>; rest?: string }
 
 export const DOOR_LEADS: Record<Door, DoorLead> = {
   gakkan: {
-    text: "統計や機械学習で気になることは、Discordで相模原の先輩に相談できます。",
+    text: "統計や機械学習で気になることはDiscordで相模原の先輩に相談できます。",
     byPhase: {
       before: "4月からは青山の定例で直接話せます。",
       after: "青山の定例活動では直接話せます。",
     },
-    rest: "講義で扱った手法を実データやアプリで動かす応用会も予定しています。上の学年がいない分、学び方も集まり方も、1期生が自分たちで決められます。",
+    rest: "講義で扱った手法を実データやアプリで動かす応用会も予定しています。上の学年がいない分、学び方も集まり方も1期生が自分たちで決められます。",
   },
   bunkei: {
     text: "何をつくるか決める人。どう見せるかを設計する人。人前で伝える人。チームには企画・デザイン・発表の担当も必要です。コードを書きたくなったら新入生講座の1行目から始められます。",
@@ -228,7 +228,7 @@ export const ROADMAP = [
 export const PLAN_IDEAS = [
   "AIでアプリをつくる",
   "機械学習で法則を見つける",
-  "JS・Web開発講習（相模原で実施中）",
+  "JS・Web開発講習（相模原で実施予定）",
 ] as const;
 
 /**
@@ -298,8 +298,8 @@ export type Senpai = {
   faculty: string;
   /** 得意なこと。本人に確認できるまでは書かず、行ごと表示しない */
   skill?: string;
-  /** 作品。まだないときは「—」を表示する */
-  work?: { title: string; href: string };
+  /** アイコン画像のパス（/images/...）。まだないときは仮のイラストを表示する */
+  icon?: string;
   /** 本人から寄稿してもらった一言。まだのときは NOT_CONTRIBUTED */
   quote: string;
   /** カードと紹介の色。先輩ごとに変えて、どのカードの紹介かを見分けやすくする */
@@ -318,7 +318,7 @@ export const SENPAI: Senpai[] = [
     role: "青山の定例で講座を担当",
     faculty: "社会情報学部",
     skill: "Webアプリ開発・サーバー構築",
-    work: { title: "hit & blow", href: "/about/works" },
+    icon: "/images/aoyama-initiative/senpai-chrom.webp",
     tone: "green",
     quote:
       "「これ作ってみたい」を形にするのが好きで、Webアプリ開発やサーバー構築などをやっています。自分で色々試しながら、気づいたことや面白かったことを気軽に共有し合えるのがDigitartの魅力です。青山キャンパスで会えるのを楽しみにしています！",
@@ -328,7 +328,6 @@ export const SENPAI: Senpai[] = [
     role: "青山の定例で講座を担当",
     faculty: "理工学部",
     skill: "Web制作・デザイン",
-    work: { title: "AGU Drink Finder", href: "/about/works" },
     tone: "teal",
     quote: NOT_CONTRIBUTED,
   },
