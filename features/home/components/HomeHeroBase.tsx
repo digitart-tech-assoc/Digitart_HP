@@ -265,7 +265,7 @@ export function HomeHeroBase({ notice }: { notice: HeroNotice | null }) {
             </ButtonLink>
           </div>
 
-          {/* 期間限定のお知らせ（学園祭の出展など） */}
+          {/* お知らせ（特設ページや学園祭の出展など） */}
           {notice && (
             <Link
               href={notice.href}
