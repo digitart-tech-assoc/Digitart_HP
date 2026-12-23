@@ -23,6 +23,23 @@ export const OPENING_TIMELINE = { draw: 250, live: 3392, end: 4642 } as const;
 const KEY = JSON.stringify(OPENING_SEEN_STORAGE_KEY);
 
 /**
+ * サイト内の移動で開いたときの HeroMode を決め、表示済みの印を残す。演出を出さないとき（視差効果を減らす設定）は undefined。
+ * 移動してきたときは、React が描画したインラインスクリプトが実行されないため、HeroStage から呼ぶ。
+ * 判定は HERO_MODE_SCRIPT と同じにする（opening.test.ts で両方を確かめている）
+ */
+export function decideHeroMode(): HeroMode | undefined {
+  // lib/reducedMotion.ts は React のフックを含み、このファイルを読み込むサーバーコンポーネント（AoyamaPage）では使えない
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
+  try {
+    const seen = sessionStorage.getItem(OPENING_SEEN_STORAGE_KEY);
+    sessionStorage.setItem(OPENING_SEEN_STORAGE_KEY, "1");
+    return seen ? "kv" : "opening";
+  } catch {
+    return "opening";
+  }
+}
+
+/**
  * ヒーローの直前で実行するスクリプト。HeroMode を決めて <html> に付け、表示済みの印を残す。
  * 視差効果を減らす設定のときは何も付けない（完成形を表示する）。
  * sessionStorage が使えない（プライベートブラウズの一部など）ときは、毎回オープニングを再生する

@@ -3,10 +3,10 @@
 import "./aoyamaHero.css";
 
 import { Play } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { LG_QUERY } from "@/features/aoyama/components/CampusIllustration";
-import { OPENING_TIMELINE } from "@/features/aoyama/opening";
+import { decideHeroMode, OPENING_TIMELINE } from "@/features/aoyama/opening";
 import { prefersReducedMotion } from "@/lib/reducedMotion";
 
 /** 段階の意味は aoyamaHero.css を参照 */
@@ -28,7 +28,8 @@ const PLATEAU_DATASET_URL = "https://www.geospatial.jp/ckan/dataset/plateau-1311
 
 /**
  * ヒーローの演出を進める。描画の切り替えは data-stage と CSS で行い、ここでは段階とタイトルの位置だけを管理する。
- * 最初に再生するかどうかは、ヒーローの直前のスクリプトが付けた <html data-aoyama-hero> で決める（features/aoyama/opening.ts）
+ * 最初に再生するかどうかは、ヒーローの直前のスクリプトが付けた <html data-aoyama-hero> で決める。
+ * サイト内の移動で開いたときは、スクリプトが実行されないので、ここで同じ印を付ける（features/aoyama/opening.ts）
  */
 export function HeroStage({ title, illustration, lead, actions }: HeroStageProps) {
   const [stage, setStage] = useState<Stage>("static");
@@ -84,11 +85,12 @@ export function HeroStage({ title, illustration, lead, actions }: HeroStageProps
   }, [centerTitle, clearTimers]);
 
   // 最初の段階は、サーバーの HTML と合わせて static から始め、ヒーローの直前のスクリプトが付けた印を見て決める。
-  // 印が付いている間は CSS が static を「再生前」として描画するので、ここで段階を変えるまでの間もちらつかない
-  useEffect(() => {
+  // 印が付いている間は CSS が static を「再生前」として描画するので、ここで段階を変えるまでの間もちらつかない。
+  // サイト内の移動で開いたときに完成形が一瞬見えないよう、印は画面に描かれる前（useLayoutEffect）に付ける
+  useLayoutEffect(() => {
     const root = document.documentElement;
     // 開発時の StrictMode で effect が 2 回実行されても、最初に読んだ印を使う
-    modeRef.current ??= root.dataset.aoyamaHero ?? "none";
+    modeRef.current ??= root.dataset.aoyamaHero ?? decideHeroMode() ?? "none";
     const mode = modeRef.current;
     // StrictMode の 1 回目の後片付けで印が消えると、再生前なのに完成形として描画され、校舎が建つ前に色づいてしまうので、付け直す
     if (mode !== "none") root.dataset.aoyamaHero = mode;
@@ -98,7 +100,7 @@ export function HeroStage({ title, illustration, lead, actions }: HeroStageProps
     }, 0);
     return () => {
       window.clearTimeout(id);
-      // ページ内の移動で戻ってきたときに再生し直さないよう、ページを離れたら印を消す
+      // 次に開いたときに前の印を使わず判定し直すよう、ページを離れたら印を消す
       delete root.dataset.aoyamaHero;
     };
   }, [playOpening]);

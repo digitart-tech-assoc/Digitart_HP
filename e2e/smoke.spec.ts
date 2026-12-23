@@ -105,3 +105,20 @@ for (const { name, width, file } of [
     expect(requested).toEqual([file]);
   });
 }
+
+test("サイト内の移動で青山強化宣言を開いても、オープニングと「もう一度再生」が出る", async ({
+  page,
+}) => {
+  await page.goto("/aoyama-initiative");
+  await page.locator('#join a[href="/join"]').click();
+  await expect(page).toHaveURL(/\/join$/);
+  // ナビゲーションにこのページへのリンクがないので、表示済みの印を消してから戻り、初めて移動してきた状態を作る
+  await page.evaluate(() => sessionStorage.clear());
+  await page.goBack();
+
+  const hero = page.locator(".aoyama-hero");
+  await expect(hero).toHaveAttribute("data-stage", "1");
+  await expect(page.getByRole("button", { name: "スキップ" })).toBeVisible();
+  await expect(hero).toHaveAttribute("data-stage", "3", { timeout: 10_000 });
+  await expect(page.getByRole("button", { name: "もう一度再生" })).toBeVisible();
+});
