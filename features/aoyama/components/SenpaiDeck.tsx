@@ -166,9 +166,7 @@ export function SenpaiDeck({ avatar, askHref }: SenpaiDeckProps) {
             aria-label={`${senpai.name}の紹介`}
             className={`aoyama-sheet-in flex flex-col gap-3.5 rounded-3xl bg-(--senpai-soft) px-[18px] py-5 lg:w-[calc(100cqw-528px)] lg:rounded-[32px] lg:px-9 lg:py-8 ${TONES[senpai.tone]}`}
           >
-            <p className="text-[13px] font-black text-(--senpai-text)">
-              {senpai.name}からコメント
-            </p>
+            <p className="text-[13px] font-black text-(--senpai-text)">{senpai.name}からコメント</p>
             <p className="text-sm leading-[1.85] font-bold text-slate-900 lg:text-base">
               {senpai.quote}
             </p>
