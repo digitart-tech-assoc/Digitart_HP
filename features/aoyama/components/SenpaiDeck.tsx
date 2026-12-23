@@ -152,7 +152,7 @@ export function SenpaiDeck({ avatar, askHref }: SenpaiDeckProps) {
             </button>
           ) : (
             <p className="text-[13.5px] font-bold text-slate-600">
-              気になる先輩を、1枚引いてみてください
+              気になる先輩を選んでみてください
             </p>
           )}
         </div>
@@ -167,7 +167,7 @@ export function SenpaiDeck({ avatar, askHref }: SenpaiDeckProps) {
             className={`aoyama-sheet-in flex flex-col gap-3.5 rounded-3xl bg-(--senpai-soft) px-[18px] py-5 lg:w-[calc(100cqw-528px)] lg:rounded-[32px] lg:px-9 lg:py-8 ${TONES[senpai.tone]}`}
           >
             <p className="text-[13px] font-black text-(--senpai-text)">
-              {senpai.name}から、ひとこと
+              {senpai.name}からコメント
             </p>
             <p className="text-sm leading-[1.85] font-bold text-slate-900 lg:text-base">
               {senpai.quote}
