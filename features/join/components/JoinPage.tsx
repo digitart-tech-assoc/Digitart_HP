@@ -5,10 +5,8 @@ import { ContactLinkCard } from "@/components/ui/ContactLinkCard";
 import { Eyebrow } from "@/components/ui/Eyebrow";
 import { InstagramIcon, MailIcon, XIcon } from "@/components/ui/SocialIcons";
 import { JoinFaq } from "@/features/join/components/JoinFaq";
+import { JoinFormButton, JoinFormTextLink } from "@/features/join/components/JoinFormLink";
 import { SOCIAL_LINKS } from "@/lib/constants";
-
-/** 仮入会フォーム（AuthWebApp）。1 画面目と手順 01 の両方から開く */
-const JOIN_FORM_URL = "https://auth.digitart.jp/join/form";
 
 export function JoinPage() {
   return (
@@ -34,10 +32,10 @@ export function JoinPage() {
             </p>
             {/* 入会したい人がスクロールせずにすぐ申し込めるよう、1 画面目に置く */}
             <div className="mt-10 flex justify-center">
-              <ButtonLink href={JOIN_FORM_URL} variant="primary" size="md">
+              <JoinFormButton variant="primary" size="md">
                 仮入会フォームへ
                 <ExternalLink className="h-4 w-4 md:h-5 md:w-5" />
-              </ButtonLink>
+              </JoinFormButton>
             </div>
           </div>
         </div>
@@ -67,21 +65,14 @@ export function JoinPage() {
                   仮入会フォームよりDiscordに参加
                 </h3>
                 <p className="mb-4 text-lg leading-relaxed text-slate-600">
-                  <a
-                    href={JOIN_FORM_URL}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="border-b-2 border-brand/30 font-bold text-brand transition-colors hover:border-brand hover:text-brand-logo"
-                  >
-                    仮入会フォーム
-                  </a>
+                  <JoinFormTextLink>仮入会フォーム</JoinFormTextLink>
                   より必要事項を入力し、Discordへの招待リンクを取得してください。
                 </p>
                 {/* 本文中のテキストリンクだけでは見落としやすいため、手順の中にもボタンを置く */}
-                <ButtonLink href={JOIN_FORM_URL} variant="outline" size="sm" className="mb-6">
+                <JoinFormButton variant="outline" size="sm" className="mb-6">
                   仮入会フォームを開く
                   <ExternalLink className="h-4 w-4" />
-                </ButtonLink>
+                </JoinFormButton>
                 <div className="border-l-4 border-brand bg-slate-50 p-5 text-sm text-slate-600">
                   <p>
                     <a

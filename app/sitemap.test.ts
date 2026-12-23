@@ -33,6 +33,7 @@ describe("sitemap", () => {
     expect(byUrl.has(`${SITE_URL}/`)).toBe(true);
     expect(byUrl.has(`${SITE_URL}/about/works`)).toBe(true);
     expect(byUrl.has(`${SITE_URL}/sagamihara-fes/2026`)).toBe(true);
+    expect(byUrl.has(`${SITE_URL}/aoyama-initiative`)).toBe(true);
     expect(byUrl.has(`${SITE_URL}/news/2026-09-01-a`)).toBe(true);
     expect(byUrl.has(`${SITE_URL}/news/2026-08-01-b`)).toBe(true);
     // URL は SITE_URL + パスで作るため、外部リンクが混ざると SITE_URL の後ろが "/" 以外になる

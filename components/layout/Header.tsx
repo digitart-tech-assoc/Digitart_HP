@@ -46,13 +46,15 @@ export default function Header() {
   const pointerDownOnBackdropRef = useRef(false);
 
   useEffect(() => {
+    // スクロール位置でヘッダーの透過を切り替えるのはトップページだけ。下層ページでは scroll リスナーを張らない
+    if (pathname !== "/") return;
     const onScroll = () => {
       setIsScrolled(window.scrollY > 80);
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     onScroll();
     return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  }, [pathname]);
 
   // ブラウザの戻る操作など、ドロワーのリンク以外でページを移動したときも閉じる
   useEffect(() => {

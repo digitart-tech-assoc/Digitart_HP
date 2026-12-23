@@ -1,18 +1,17 @@
 import type { PickupItem } from "@/features/home/components/PickupPages";
 import type { DisplayPeriod } from "@/features/home/displayPeriod";
-import { SAGAMIHARA_FES_2026_PATH } from "@/lib/constants";
+import { AOYAMA_INITIATIVE_PATH, AOYAMA_INITIATIVE_TITLE } from "@/lib/constants";
 
 export type HeroNotice = DisplayPeriod & { href: string; label: string; detail: string };
 
 /**
- * トップページのヒーローに出す期間限定のお知らせ（学園祭の出展など）。
- * 出さないときは null にする。`until` を過ぎると、次のビルドから表示されなくなる
+ * トップページのヒーローに出すお知らせ（特設ページや学園祭の出展など）。
+ * 出さないときは null にする。期間限定のものは `until` を付けると、期限を過ぎたあとのビルドから表示されなくなる
  */
 export const HERO_NOTICE: HeroNotice | null = {
-  href: SAGAMIHARA_FES_2026_PATH,
-  label: "相模原祭 2026 に出展します",
-  detail: "10/10(土)・10/11(日) D210教室",
-  until: "2026-10-11",
+  href: AOYAMA_INITIATIVE_PATH,
+  label: AOYAMA_INITIATIVE_TITLE,
+  detail: "2027年4月、青山キャンパスでも対面活動がスタート",
 };
 
 /**
@@ -21,14 +20,13 @@ export const HERO_NOTICE: HeroNotice | null = {
  */
 export const PICKUP_ITEMS: PickupItem[] = [
   {
-    href: SAGAMIHARA_FES_2026_PATH,
-    en: "Sagamihara Festival 2026",
-    ja: "相模原祭 2026 展示案内",
-    desc: "10/10(土)・10/11(日)の相模原祭に出展します。展示場所や作品一覧はこちら。",
-    image: "/images/events/sagamihara-fes.webp",
+    href: AOYAMA_INITIATIVE_PATH,
+    en: "Aoyama Initiative",
+    ja: AOYAMA_INITIATIVE_TITLE,
+    desc: "講義が終わったらそのまま青山キャンパスで。2027年4月の対面活動スタートに向け、1年目の予定や先輩の声をお届けします。",
+    image: "/images/events/aoyama-fes.webp",
     imagePosition: "bg-center",
     wide: true,
-    until: "2026-10-11",
   },
   {
     href: "/about",
