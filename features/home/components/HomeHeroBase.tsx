@@ -193,7 +193,10 @@ export function HomeHeroBase({ notice }: { notice: HeroNotice | null }) {
 
         {/* ── Main content ── */}
         <div className="relative z-20 mx-auto flex max-w-5xl flex-col items-center px-6 py-10 text-center">
-          {/* Logo above eyebrow — always centred, all screen sizes */}
+          {/*
+            Logo above eyebrow — always centred, all screen sizes
+            高さの低い画面では、下のお知らせがスライドの操作ボタンに重ならないよう、ロゴを小さくする
+          */}
           <div className="mb-5 md:mb-6">
             <div className="relative inline-block">
               <div
@@ -203,7 +206,7 @@ export function HomeHeroBase({ notice }: { notice: HeroNotice | null }) {
               <Logo
                 size={160}
                 alt={`${SITE_NAME} ロゴ`}
-                className="relative block h-auto w-40 drop-shadow-2xl"
+                className="relative block h-auto w-40 drop-shadow-2xl [@media(max-height:779px)]:w-28"
                 preload
               />
             </div>
