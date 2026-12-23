@@ -74,6 +74,15 @@
   --color-aoyama-bunkei-muted: #d9c98a;
   --color-aoyama-teal: #41695a;
   --color-aoyama-teal-soft: #dceae4;
+  /*
+   * 同じページのイラスト（public/images/aoyama-initiative/*.svg）の色を、CSS の演出から参照するための名前。
+   * SVG の中にも同じ値を直接書いているので、変えるときは SVG と合わせて変える。
+   * town-left・town-right は街並みの白い建物の左右の面（上の面は white）、ripple は校舎から広がる波紋、door-glow は入口の光
+   */
+  --color-aoyama-town-left: #e4e9f0;
+  --color-aoyama-town-right: #cbd4e1;
+  --color-aoyama-ripple: #93ba63;
+  --color-aoyama-door-glow: #e2f0a8;
 }
 
 body {

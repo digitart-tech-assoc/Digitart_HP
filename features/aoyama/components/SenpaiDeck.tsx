@@ -47,7 +47,7 @@ export function SenpaiDeck({ avatar, askHref }: SenpaiDeckProps) {
                 onClick={() => toggle(i)}
                 className={`flex min-h-20 w-full cursor-pointer items-center gap-4 rounded-2xl bg-white py-3 pr-4 pl-3 text-left transition-[opacity,filter,box-shadow] duration-300 focus-visible:ring-2 focus-visible:ring-brand-700 focus-visible:ring-offset-2 focus-visible:outline-none motion-reduce:transition-none ${TONES[s.tone]} ${
                   isOpen
-                    ? "shadow-[inset_0_0_0_2px_var(--color-brand-800),0_14px_30px_-18px_rgb(15_23_42/0.5)]"
+                    ? "shadow-[inset_0_0_0_2px_var(--color-brand-800),0_14px_30px_-18px_--alpha(var(--color-slate-900)/50%)]"
                     : senpai
                       ? "opacity-55 grayscale-40"
                       : ""
@@ -107,9 +107,9 @@ export function SenpaiDeck({ avatar, askHref }: SenpaiDeckProps) {
               aria-expanded={selected === i}
               aria-controls="senpai-sheet"
               onClick={() => toggle(i)}
-              className={`aoyama-deck-card flex h-[316px] w-[230px] flex-none cursor-pointer flex-col overflow-hidden rounded-3xl bg-white text-left shadow-[0_16px_30px_-18px_rgb(15_23_42/0.55)] focus-visible:ring-2 focus-visible:ring-brand-700 focus-visible:ring-offset-2 focus-visible:outline-none ${TONES[s.tone]}`}
+              className={`aoyama-deck-card flex h-[316px] w-[230px] flex-none cursor-pointer flex-col overflow-hidden rounded-3xl bg-white text-left shadow-[0_16px_30px_-18px_--alpha(var(--color-slate-900)/55%)] focus-visible:ring-2 focus-visible:ring-brand-700 focus-visible:ring-offset-2 focus-visible:outline-none ${TONES[s.tone]}`}
             >
-              <span className="relative flex h-[56%] flex-none items-center justify-center bg-(--senpai) bg-[radial-gradient(circle_at_18%_22%,rgb(255_255_255/0.13)_0_16%,transparent_17%),radial-gradient(circle_at_84%_82%,rgb(255_255_255/0.1)_0_24%,transparent_25%)]">
+              <span className="relative flex h-[56%] flex-none items-center justify-center bg-(--senpai) bg-[radial-gradient(circle_at_18%_22%,--alpha(var(--color-white)/13%)_0_16%,transparent_17%),radial-gradient(circle_at_84%_82%,--alpha(var(--color-white)/10%)_0_24%,transparent_25%)]">
                 <span className="flex size-28 items-center justify-center overflow-hidden rounded-full bg-(--senpai-soft)">
                   {s.icon ? (
                     <ImageWithFallback

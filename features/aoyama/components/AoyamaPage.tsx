@@ -74,9 +74,9 @@ function PillLink({ href, main, tone = "dark", className = "" }: PillLinkProps) 
   const isExternal = /^https?:\/\//.test(href);
   const classes = `inline-flex min-h-15 items-center justify-between gap-4 rounded-full py-2 pr-2 pl-6 transition-transform duration-300 hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-brand-700 focus-visible:ring-offset-2 focus-visible:outline-none ${
     {
-      dark: "bg-brand-800 text-white shadow-[0_8px_22px_rgb(67_96_29/0.25)]",
+      dark: "bg-brand-800 text-white shadow-[0_8px_22px_--alpha(var(--color-brand-800)/25%)]",
       light: "border-[1.5px] border-brand-200 bg-white text-brand-800",
-      door: "bg-(--door) text-white shadow-[0_8px_22px_rgb(15_23_42/0.18)]",
+      door: "bg-(--door) text-white shadow-[0_8px_22px_--alpha(var(--color-slate-900)/18%)]",
     }[tone]
   } ${className}`;
   const content = (
@@ -437,7 +437,7 @@ function EveryWeek() {
                   className={`aoyama-finale-spark rounded-[3px] ${spark}`}
                 />
               ))}
-              <div className="aoyama-finale-card relative flex flex-col gap-1.5 rounded-[22px] bg-brand-800 px-5 py-5 text-white shadow-[0_14px_34px_rgb(67_96_29/0.38)]">
+              <div className="aoyama-finale-card relative flex flex-col gap-1.5 rounded-[22px] bg-brand-800 px-5 py-5 text-white shadow-[0_14px_34px_--alpha(var(--color-brand-800)/38%)]">
                 <span className="text-[13px] font-semibold tracking-[0.06em] text-brand-200">
                   After class
                 </span>
@@ -463,7 +463,7 @@ function EveryWeek() {
           <div aria-hidden="true" className="text-center text-[22px] font-black text-brand-800">
             →
           </div>
-          <div className="flex h-26 items-center justify-between gap-4 rounded-[20px] bg-brand-800 px-7 text-white shadow-[0_10px_30px_rgb(67_96_29/0.3)]">
+          <div className="flex h-26 items-center justify-between gap-4 rounded-[20px] bg-brand-800 px-7 text-white shadow-[0_10px_30px_--alpha(var(--color-brand-800)/30%)]">
             <div className="flex flex-col gap-1">
               <p className="text-[13px] font-semibold tracking-[0.08em] text-brand-200">
                 After class
@@ -592,7 +592,7 @@ function TrackRecord({ builtOn }: { builtOn: string }) {
                 href={work.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex flex-col gap-2.5 rounded-[18px] bg-white px-2 pt-2 pb-3.5 transition-[translate,box-shadow] duration-300 hover:-translate-y-1.5 hover:shadow-[0_18px_40px_rgb(15_23_42/0.12)] lg:flex-row lg:items-center lg:gap-5 lg:rounded-3xl lg:p-3 lg:pr-6"
+                className="flex flex-col gap-2.5 rounded-[18px] bg-white px-2 pt-2 pb-3.5 transition-[translate,box-shadow] duration-300 hover:-translate-y-1.5 hover:shadow-[0_18px_40px_--alpha(var(--color-slate-900)/12%)] lg:flex-row lg:items-center lg:gap-5 lg:rounded-3xl lg:p-3 lg:pr-6"
               >
                 <ImageWithFallback
                   src={work.image}

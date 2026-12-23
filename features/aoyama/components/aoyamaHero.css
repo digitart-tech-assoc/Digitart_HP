@@ -9,20 +9,20 @@
  * - 2: 幕が上がり、校舎が色づく
  * - 3: 再生が終わり、「もう一度再生」を出す
  *
- * 色は、イラストの中の色なのでブランドカラーのトークンではなく、イラストの色をそのまま書いている。
+ * 色は、イラストの SVG と同じ値を app/globals.css の @theme に置いたトークン（--color-aoyama-town-left など）で参照する。
  */
 
 /* ── 校舎のイラスト ─────────────────────────────── */
 
 /* 色づく前の、街並みと同じ白。色づいたあとの色は SVG の fill 属性に書いてある */
 .aoyama-kv .campus-building .t {
-  --from: #ffffff;
+  --from: var(--color-white);
 }
 .aoyama-kv .campus-building .l {
-  --from: #e4e9f0;
+  --from: var(--color-aoyama-town-left);
 }
 .aoyama-kv .campus-building .r {
-  --from: #cbd4e1;
+  --from: var(--color-aoyama-town-right);
 }
 
 .aoyama-kv .ring,
@@ -30,15 +30,15 @@
   opacity: 0;
 }
 .aoyama-kv .ring {
-  fill: rgb(110 148 66 / 0.07);
-  stroke: #93ba63;
+  fill: color-mix(in srgb, var(--color-brand-logo) 7%, transparent);
+  stroke: var(--color-aoyama-ripple);
   stroke-width: 3px;
   vector-effect: non-scaling-stroke;
   transform-box: fill-box;
   transform-origin: center;
 }
 .aoyama-kv .centerpulse {
-  fill: rgb(147 186 99 / 0.35);
+  fill: color-mix(in srgb, var(--color-aoyama-ripple) 35%, transparent);
   transform-box: fill-box;
   transform-origin: center;
 }

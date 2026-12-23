@@ -176,7 +176,7 @@ export function HeroStage({ title, illustration, lead, actions }: HeroStageProps
           {/* スマホ幅では、下に重ねる文字を読みやすくするため、イラストの下側を白くぼかす */}
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-[linear-gradient(180deg,transparent_36%,rgb(255_255_255/0.9)_54%,#fff_66%)] lg:hidden"
+            className="absolute inset-0 bg-linear-to-b/srgb from-transparent from-36% via-white/90 via-54% to-white to-66% lg:hidden"
           />
           {/* 文字を読みやすくするため、PC 幅では見出しの後ろのイラストを薄くする。
               画面の幅が変わっても文字とずれないよう、見出しと同じ max-w-7xl を基準に置く */}
@@ -195,7 +195,7 @@ export function HeroStage({ title, illustration, lead, actions }: HeroStageProps
           <button
             type="button"
             onClick={replay}
-            className="aoyama-after aoyama-replay absolute top-3 right-3.5 z-20 inline-flex min-h-9 items-center gap-2 rounded-full bg-white/90 px-3.5 text-xs font-bold text-slate-900 shadow-[0_4px_16px_rgb(15_23_42/0.08)] lg:top-auto lg:right-[78px] lg:bottom-9 lg:min-h-11 lg:px-5 lg:text-[13px]"
+            className="aoyama-after aoyama-replay absolute top-3 right-3.5 z-20 inline-flex min-h-9 items-center gap-2 rounded-full bg-white/90 px-3.5 text-xs font-bold text-slate-900 shadow-[0_4px_16px_--alpha(var(--color-slate-900)/8%)] lg:top-auto lg:right-[78px] lg:bottom-9 lg:min-h-11 lg:px-5 lg:text-[13px]"
           >
             <Play aria-hidden="true" className="size-3 fill-brand-800 text-brand-800" />
             もう一度再生

@@ -101,7 +101,7 @@ export function DoorCards({ panels }: DoorCardsProps) {
               >
                 {/* 表（閉じているとき）。どちらも選んでいない間は、押せることが伝わるよう小さく揺らす */}
                 <span
-                  className={`absolute inset-0 flex flex-col justify-center gap-[3px] rounded-[20px] bg-(--door) bg-[radial-gradient(circle_at_20%_20%,rgb(255_255_255/0.12)_0_18%,transparent_19%),radial-gradient(circle_at_80%_85%,rgb(255_255_255/0.1)_0_22%,transparent_23%)] px-3.5 text-left text-white shadow-[0_18px_40px_-18px_rgb(15_23_42/0.5)] backface-hidden lg:items-center lg:gap-3 lg:rounded-[28px] lg:text-center ${
+                  className={`absolute inset-0 flex flex-col justify-center gap-[3px] rounded-[20px] bg-(--door) bg-[radial-gradient(circle_at_20%_20%,--alpha(var(--color-white)/12%)_0_18%,transparent_19%),radial-gradient(circle_at_80%_85%,--alpha(var(--color-white)/10%)_0_22%,transparent_23%)] px-3.5 text-left text-white shadow-[0_18px_40px_-18px_--alpha(var(--color-slate-900)/50%)] backface-hidden lg:items-center lg:gap-3 lg:rounded-[28px] lg:text-center ${
                     door === null ? "aoyama-wiggle" : ""
                   } ${d === "bunkei" ? "[animation-delay:1.5s]" : ""}`}
                 >

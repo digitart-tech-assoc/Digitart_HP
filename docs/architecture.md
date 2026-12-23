@@ -95,6 +95,7 @@ app  →  features  →  components / lib
 | 記事のカテゴリ | `features/news/schema.ts` の `ARTICLE_CATEGORIES` |
 | 直近のイベントの種類 | `features/events/components/EventCalendar.tsx` の `TYPE_DOT_CLASS` |
 | 所属学部のグラフ・Instagram | `faculty-*`・`instagram`（それ以外の用途には使わない） |
+| 青山強化宣言のページ（`/aoyama-initiative`）の背景・見分ける色・イラストの色 | `aoyama-*`（それ以外のページには使わない。イラストの色は SVG の中の値と合わせる） |
 
 - 緑が必要なときは、`emerald-*`・`green-*` ではなく `brand-50`〜`brand-950` の濃淡を使う（`brand-500` が `brand`、`brand-600` が `brand-strong` と同じ色）
 - 季節のタグやイラストなど、色の違いで見分ける・飾るための色は、Tailwind の標準の色（`sky-*`・`amber-*` など）のクラスを使ってよい。標準の色にない値が必要なときは、`@theme` に用途の分かる名前で追加する

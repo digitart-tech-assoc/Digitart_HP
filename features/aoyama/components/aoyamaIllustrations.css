@@ -46,14 +46,14 @@
     transform: scaleY(0.8);
   }
 }
-/* 入口の光。イラストの中の色なので、ブランドカラーのトークンではなく色をそのまま書く */
+/* 入口の光。色は join.svg と同じ値を @theme に置いたトークンで参照する */
 @keyframes aoyama-ill-doorGlow {
   0%,
   100% {
-    fill: #e2f0a8;
+    fill: var(--color-aoyama-door-glow);
   }
   50% {
-    fill: #ffffff;
+    fill: var(--color-white);
   }
 }
 @keyframes aoyama-ill-draw {
@@ -385,7 +385,7 @@
   }
   .aoyama-deck-card[aria-expanded="true"] {
     z-index: 5;
-    box-shadow: 0 34px 60px -22px rgb(15 23 42 / 0.6);
+    box-shadow: 0 34px 60px -22px color-mix(in srgb, var(--color-slate-900) 60%, transparent);
   }
   .aoyama-deck[data-selected] .aoyama-deck-card[data-pos="0"][aria-expanded="true"] {
     transform: translateX(-90px) translateY(-26px) rotate(-3deg) scale(1.07);
