@@ -237,12 +237,12 @@ export const PLAN_IDEAS = [
  */
 export const FEATURED_WORKS = [
   {
-    title: "CONTINUITY PROTOCOL（体験版）",
+    title: "hit & blow",
     kind: "ゲーム",
-    creator: "SHIPPU",
-    desc: "移動基地を守りながら、拠点を広げて生き延びるゲーム。",
-    url: "https://unityroom.com/games/continuity_protocol_demo",
-    image: "/images/sagamihara-fes/2026/works/continuity-protocol.webp",
+    creator: "くろむ",
+    desc: "数字を当て合うゲーム。対戦相手のAIを強化学習でつくりました。",
+    url: "https://www.chrom.jp/hit-and-blow",
+    image: "/images/sagamihara-fes/2026/works/hit-and-blow.webp",
     action: "遊ぶ",
   },
   {
