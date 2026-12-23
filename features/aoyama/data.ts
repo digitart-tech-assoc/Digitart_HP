@@ -78,7 +78,7 @@ export function parseDoor(search: string, hash: string): Door | undefined {
   return DOORS.find((door) => door === fromHash) ?? DOORS.find((door) => door === fromQuery);
 }
 
-/** 立ち上げメンバーの募集の、話を聞く申し込み先。オンライン相談の日程を個別に決めるため、問い合わせフォームにする */
+/** 立ち上げメンバーの募集の問い合わせ先 */
 export const FOUNDING_APPLY_URL = "https://auth.digitart.jp/contact";
 
 /** 所属ごとの案内の先頭に書く文章。byPhase は text と rest の間に入る、入学前（3月まで）か4月からかで変わる一文 */

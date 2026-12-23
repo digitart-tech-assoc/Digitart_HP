@@ -704,10 +704,7 @@ function FoundingMembers() {
               rel="noopener noreferrer"
               className="group inline-flex min-h-15 w-full items-center justify-between gap-[18px] rounded-full border-[1.5px] border-brand-800 py-2 pr-2 pl-6 text-slate-900 transition-colors duration-300 hover:bg-brand-50 lg:w-auto lg:self-start"
             >
-              <span className="flex flex-col leading-[1.35]">
-                <span className="text-base font-black">まずは話を聞いてみる</span>
-                <span className="text-xs font-bold text-slate-600">オンライン相談・30分</span>
-              </span>
+              <span className="text-base font-black">質問をする</span>
               <span
                 aria-hidden="true"
                 className="flex size-11 flex-none items-center justify-center rounded-full border-[1.5px] border-brand-800 text-brand-800 transition-[background-color,color,translate] duration-300 group-hover:translate-x-[3px] group-hover:bg-brand-800 group-hover:text-white"
