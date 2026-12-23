@@ -553,21 +553,30 @@ function TrackRecord({ builtOn }: { builtOn: string }) {
           lead="2019年、5人の勉強会として始まりました。プログラミングがはじめての状態から、学び、作品をつくり、学園祭で展示する。その積み重ねを青山にも持ち込みます。"
         />
         <div className="flex flex-col gap-2.5 lg:gap-4">
-          <dl className="grid grid-cols-2 gap-2.5 lg:grid-cols-4 lg:gap-4">
+          {/* スマホ幅では、イラストを縦に積むとカードが長くなりすぎるため、小さくして数字の右に置く。
+              説明の行数が違っても4枚の高さがそろうよう、行の高さを同じにする */}
+          <dl className="grid auto-rows-fr grid-cols-2 gap-2.5 lg:grid-cols-4 lg:gap-4">
             {TRACK_RECORD.map((stat) => (
               <div
                 key={stat.label}
-                className="flex reveal flex-col gap-1.5 rounded-[22px] bg-white p-[18px] lg:px-[26px] lg:py-6"
+                className="relative flex reveal flex-col gap-1 rounded-[18px] bg-white p-4 lg:gap-1.5 lg:rounded-[22px] lg:px-[26px] lg:py-6"
               >
-                <InlineSvg svg={statSvgs[stat.icon]} className="order-0 mb-1.5 w-[76px]" />
-                <dt className="order-2 text-[15px] font-bold text-slate-900">{stat.label}</dt>
-                <dd className="order-1 flex items-baseline gap-1 text-brand-800">
-                  <span className="text-[42px] leading-none font-semibold lg:text-[60px]">
+                <InlineSvg
+                  svg={statSvgs[stat.icon]}
+                  className="absolute top-3 right-3 order-0 w-9 max-[359px]:hidden lg:static lg:mb-1.5 lg:w-[76px]"
+                />
+                <dt className="order-2 text-[13px] font-bold text-slate-900 lg:text-[15px]">
+                  {stat.label}
+                </dt>
+                <dd className="order-1 mb-1 flex items-baseline gap-1 text-brand-800 lg:mb-0">
+                  <span className="text-[32px] leading-none font-semibold lg:text-[60px]">
                     {"value" in stat ? stat.value : <YearsSinceFounded builtOn={builtOn} />}
                   </span>
-                  <span className="text-base font-bold lg:text-[17px]">{stat.unit}</span>
+                  <span className="text-sm font-bold lg:text-[17px]">{stat.unit}</span>
                 </dd>
-                <dd className="order-3 text-[12.5px] leading-[1.6] text-slate-600">{stat.note}</dd>
+                <dd className="order-3 text-xs leading-[1.6] text-slate-600 lg:text-[12.5px]">
+                  {stat.note}
+                </dd>
               </div>
             ))}
           </dl>
