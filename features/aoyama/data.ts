@@ -314,6 +314,14 @@ export const NOT_CONTRIBUTED = "未寄稿";
  */
 export const SENPAI: Senpai[] = [
   {
+    name: "みぎ",
+    role: "青山の定例で講座を担当",
+    faculty: "理工学部",
+    skill: "Web制作・デザイン",
+    tone: "teal",
+    quote: NOT_CONTRIBUTED,
+  },
+  {
     name: "くろむ",
     role: "青山の定例で講座を担当",
     faculty: "社会情報学部",
@@ -322,14 +330,6 @@ export const SENPAI: Senpai[] = [
     tone: "green",
     quote:
       "「これ作ってみたい」を形にするのが好きで、Webアプリ開発やサーバー構築などをやっています。自分で色々試しながら、気づいたことや面白かったことを気軽に共有し合えるのがDigitartの魅力です。青山キャンパスで会えるのを楽しみにしています！",
-  },
-  {
-    name: "みぎ",
-    role: "青山の定例で講座を担当",
-    faculty: "理工学部",
-    skill: "Web制作・デザイン",
-    tone: "teal",
-    quote: NOT_CONTRIBUTED,
   },
   {
     name: "Raito",
