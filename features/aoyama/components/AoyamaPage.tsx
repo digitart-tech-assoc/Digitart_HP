@@ -186,7 +186,7 @@ function Hero({ builtOn }: { builtOn: string }) {
               <span className="text-brand-800">青山で一緒に</span>。
             </h1>
             <p className="aoyama-lead text-sm leading-[1.85] font-medium text-slate-600 [transition-delay:1.05s] lg:max-w-[440px] lg:text-base lg:leading-[1.95]">
-              コードを書く人も、企画やデザインが好きな人も。2027年4月から、青山キャンパスでも毎週集まります。
+              コードを書く人も、企画やデザインが好きな人も。2027年4月から青山キャンパスでも毎週集まります。
             </p>
           </>
         }
@@ -509,7 +509,7 @@ function Roadmap({ builtOn }: { builtOn: string }) {
               入学前から青山祭まで。
             </>
           }
-          lead="参加したいものに、参加したいだけ。相模原で続けてきた行事を、青山でも開いていきます。"
+          lead="全部出る必要はありません。気になるイベントだけふらっと参加してみてください。相模原で続けてきた行事を青山でも開いていきます。"
         />
         {/* 6つの項目の上に横長のイラストを置く。縦に並ぶスマホ幅では合わないので出さない */}
         <InlineSvg svg={readRoadmapSvg()} className="-mb-6 hidden reveal lg:block" />
