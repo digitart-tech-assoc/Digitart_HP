@@ -75,7 +75,7 @@ app  →  features  →  components / lib
 
 | 部品 | 場所 | 用途 |
 |---|---|---|
-| `ButtonLink` / `buttonClassName` | `components/ui/Button.tsx` | ボタンの見た目のリンク / `<button>` に付けるクラス。`variant`（primary・outline・outline-dark・outline-light・neutral）と `size`（sm・md・lg）を選ぶ |
+| `ButtonLink` / `buttonClassName` | `components/ui/Button.tsx` | ボタンの見た目のリンク / `<button>` に付けるクラス。`variant`（primary・solid・outline・outline-dark・outline-light・neutral）と `size`（sm・md・lg）を選ぶ |
 | `Card` / `cardClassName` | `components/ui/Card.tsx` | 白い面のカード（角丸・枠線・影）/ リンクなどに付けるクラス。`padding`（none・sm・md・lg）を選び、カード全体がリンクのときだけ `interactive` を付ける |
 | `Eyebrow` | `components/ui/Eyebrow.tsx` | 見出しの上の小さな英字ラベル |
 | `SectionLabel` | `components/ui/SectionLabel.tsx` | 緑の点つきの控えめなラベル（About・年間行事・団体の歩み・活動データの上部の見出しに使う） |
@@ -86,7 +86,19 @@ app  →  features  →  components / lib
 
 色は `app/globals.css` の `@theme` で定義したブランドカラー（`bg-brand`・`text-brand-strong` など）を使い、`#8cc63f` のような値を直接書かないでください。
 
+| 用途 | 使う色 |
+|---|---|
+| ブランドの緑（ボタン・リンク・アクセント） | `brand`・`brand-hover`・`brand-strong`・`brand-deep`、濃淡の `brand-50`〜`brand-950` |
+| 文字・背景・枠線の無彩色 | `slate-*` を基本にする |
+| エラー / 注意の表示 | `red-*` / `amber-*` |
+| ヒーローの写真に重ねる暗い緑 | `hero-overlay-top`・`hero-overlay-bottom`・`hero-overlay-edge`（濃さは `/28` のように不透明度で調整する） |
+| 記事のカテゴリ | `features/news/schema.ts` の `ARTICLE_CATEGORIES` |
+| 直近のイベントの種類 | `features/events/components/EventCalendar.tsx` の `TYPE_DOT_CLASS` |
+| 所属学部のグラフ・Instagram | `faculty-*`・`instagram`（それ以外の用途には使わない） |
+
 - 緑が必要なときは、`emerald-*`・`green-*` ではなく `brand-50`〜`brand-950` の濃淡を使う（`brand-500` が `brand`、`brand-600` が `brand-strong` と同じ色）
+- 季節のタグやイラストなど、色の違いで見分ける・飾るための色は、Tailwind の標準の色（`sky-*`・`amber-*` など）のクラスを使ってよい。標準の色にない値が必要なときは、`@theme` に用途の分かる名前で追加する
+- インラインスタイル（`style`）は、スクロール量・データ・画像の URL など、実行時に決まる値にだけ使う。2 つの状態の切り替えはクラスを出し分ける
 - 白・淡い背景の上の文字は `brand-700` 以上にする（`brand-600` 以下は文字として読むにはコントラストが足りない）。白い文字を載せる背景も `brand-700` 以上にする（ブランドカラーそのままの `primary` ボタンは除く）
 
 フォントは、欧文が Geist（等幅は Geist Mono）、日本語が Noto Sans JP です（`app/layout.tsx` で読み込み、`app/globals.css` の `--font-sans`・`--font-mono` で組み合わせている）。

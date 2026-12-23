@@ -44,13 +44,7 @@ export function JoinPage() {
       {/* ── How to Join ────────────────────────────────────── */}
       <section className="relative overflow-clip border-t border-slate-100 bg-slate-50/50 py-16 md:py-32">
         {/* Subtle background pattern */}
-        <div
-          className="pointer-events-none absolute inset-0 opacity-[0.05]"
-          style={{
-            backgroundImage: "radial-gradient(var(--color-brand) 1px, transparent 1px)",
-            backgroundSize: "40px 40px",
-          }}
-        ></div>
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(var(--color-brand)_1px,transparent_1px)] bg-size-[40px_40px] opacity-[0.05]"></div>
 
         <div className="relative z-10 mx-auto max-w-4xl px-6 md:px-12">
           <div className="mb-16 text-center md:mb-24">

@@ -30,8 +30,8 @@ export function ScrollIndicator() {
 
   return (
     <div
-      className="absolute bottom-6 left-1/2 z-20 flex -translate-x-1/2 flex-col items-center gap-1.5"
-      style={{ opacity, transition: "opacity 0.3s" }}
+      className="absolute bottom-6 left-1/2 z-20 flex -translate-x-1/2 flex-col items-center gap-1.5 transition-opacity duration-300"
+      style={{ opacity }}
       aria-hidden="true"
     >
       <span className="text-[9px] font-bold tracking-[0.28em] text-white/55 uppercase">Scroll</span>

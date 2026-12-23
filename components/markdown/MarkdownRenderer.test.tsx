@@ -39,14 +39,19 @@ describe("MarkdownRenderer のサニタイズ", () => {
     const html = render(
       [
         '<iframe src="https://open.spotify.com/embed/track/abc" allow="camera; geolocation"></iframe>',
+        '<iframe src="https://www.youtube.com/embed/_VRyQ2zrrik" width="315" height="504"></iframe>',
         '<iframe src="https://example.com/embed/"></iframe>',
         // 接頭辞が一致するように見せかけた別のホスト
         '<iframe src="https://open.spotify.com.example.com/embed/"></iframe>',
+        '<iframe src="https://www.youtube.com.example.com/embed/video"></iframe>',
       ].join("\n\n"),
     );
 
-    expect(html.match(/<iframe/g)).toHaveLength(1);
+    expect(html.match(/<iframe/g)).toHaveLength(2);
     expect(html).toContain('src="https://open.spotify.com/embed/track/abc"');
+    expect(html).toContain('src="https://www.youtube.com/embed/_VRyQ2zrrik"');
+    expect(html).toContain('width="315"');
+    expect(html).toContain('height="504"');
     expect(html).toContain(`allow="${IFRAME_ALLOW}"`);
     expect(html).not.toContain("camera");
     expect(html).not.toContain("example.com");
@@ -189,5 +194,35 @@ describe("MarkdownRenderer のリンクカード", () => {
 
     expect(html).not.toContain("リンク先のタイトル");
     expect(html).not.toContain("data-link-card");
+  });
+});
+
+describe("MarkdownRenderer の X 投稿埋め込み", () => {
+  it("OGP 情報があっても、単独の X 投稿 URL は公式ウィジェットで表示する", () => {
+    const url = "https://x.com/claudeai/status/2132534213522149429";
+    const html = renderToStaticMarkup(
+      <MarkdownRenderer content={url} linkPreviews={{ [url]: { title: "X OGP のタイトル" } }} />,
+    );
+
+    expect(html).toContain('class="twitter-tweet"');
+    expect(html).toContain('href="https://x.com/i/status/2132534213522149429"');
+    expect(html).toContain("X で投稿を表示");
+    expect(html).not.toContain("X OGP のタイトル");
+  });
+
+  it("ウィジェットを読み込めないときの投稿へのリンクは、本文のリンクと同じ見た目にする", () => {
+    const html = render("https://x.com/claudeai/status/2132534213522149429");
+
+    // Tailwind の preflight で色と下線が消えないよう、本文のリンクのクラスを付ける
+    expect(html).toMatch(
+      /<a href="https:\/\/x\.com\/i\/status\/2132534213522149429" class="(?=[^"]*\btext-brand-700\b)(?=[^"]*\bunderline\b)/,
+    );
+  });
+
+  it("文字付きの X リンクは埋め込みに変換しない", () => {
+    const html = render("[Claudeの投稿](https://x.com/claudeai/status/2132534213522149429)");
+
+    expect(html).not.toContain("twitter-tweet");
+    expect(html).toContain("Claudeの投稿");
   });
 });

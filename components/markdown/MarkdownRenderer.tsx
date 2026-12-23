@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { type ReactNode, useMemo } from "react";
 import ReactMarkdown, { type Components } from "react-markdown";
 import rehypeKatex from "rehype-katex";
 import rehypeRaw from "rehype-raw";
@@ -9,16 +10,20 @@ import remarkMath from "remark-math";
 import "katex/dist/katex.min.css";
 import { CodeBlock } from "@/components/markdown/CodeBlock";
 import { LinkCard } from "@/components/markdown/LinkCard";
-import { type LinkPreviews, rehypeMarkLinkCards } from "@/components/markdown/linkPreview";
+import {
+  type LinkPreviews,
+  rehypeMarkLinkCards,
+  rehypeMarkXPostEmbeds,
+} from "@/components/markdown/linkPreview";
 import {
   IFRAME_ALLOW,
   markdownSanitizeSchema,
   rehypeAllowedIframes,
   rehypePrefixFragmentLinks,
 } from "@/components/markdown/sanitizeSchema";
+import { XPostEmbed } from "@/components/markdown/XPostEmbed";
 
 import type { Element, Root } from "hast";
-import type { ReactNode } from "react";
 
 /**
  * 本文のリンクのクラス。
@@ -97,17 +102,16 @@ type MarkdownRendererProps = {
   linkPreviews?: LinkPreviews;
 };
 
-/**
- * 記事本文の Markdown を表示する。
- * 公開ページと管理画面のプレビューで同じ見た目になるよう、両方からこのコンポーネントを使う。
- */
-export function MarkdownRenderer({
-  content,
-  openLinksInNewTab = false,
+type ComponentsOptions = Required<Pick<MarkdownRendererProps, "openLinksInNewTab" | "variant">> &
+  Pick<MarkdownRendererProps, "resolveImageSrc" | "linkPreviews">;
+
+/** Markdown の要素ごとに、描画する部品を作る */
+function createComponents({
+  openLinksInNewTab,
   resolveImageSrc,
-  variant = "article",
+  variant,
   linkPreviews,
-}: MarkdownRendererProps) {
+}: ComponentsOptions): Components {
   const linkClass = LINK_CLASS[variant];
 
   /**
@@ -146,8 +150,13 @@ export function MarkdownRenderer({
     const {
       "data-link-card": _linkCard,
       "data-link-card-nested": _nested,
+      "data-x-post-embed": _xPostEmbed,
       ...rest
-    } = props as P & { "data-link-card"?: unknown; "data-link-card-nested"?: unknown };
+    } = props as P & {
+      "data-link-card"?: unknown;
+      "data-link-card-nested"?: unknown;
+      "data-x-post-embed"?: unknown;
+    };
     const url = node?.properties.dataLinkCard;
     const card =
       typeof url === "string" && linkPreviews && Object.hasOwn(linkPreviews, url) ? (
@@ -159,6 +168,9 @@ export function MarkdownRenderer({
       ) : null;
     return { card, rest };
   }
+
+  /** X の公式ウィジェットを表示する。部品は URL ごとに作り直し、URL を書き換えたときに前の投稿が残らないようにする */
+  const xPostEmbed = (url: string) => <XPostEmbed key={url} url={url} linkClass={linkClass} />;
 
   const components: Components = {
     h1: heading(
@@ -180,6 +192,8 @@ export function MarkdownRenderer({
     h6: heading(6),
     p: ({ node, ...props }) => {
       const { card, rest } = linkCardOf(node, props);
+      const xPostUrl = node?.properties.dataXPostEmbed;
+      if (typeof xPostUrl === "string") return xPostEmbed(xPostUrl);
       if (card) return card;
       return <p className="mb-5 text-base leading-relaxed font-medium text-slate-700" {...rest} />;
     },
@@ -229,9 +243,10 @@ export function MarkdownRenderer({
     li: ({ node, ...props }) => {
       // 詰めて書いた箇条書きの「URL だけの項目」は、項目の中にカードを置く（箇条書きの記号は残す）
       const { card, rest } = linkCardOf(node, props);
+      const xPostUrl = node?.properties.dataXPostEmbed;
       return (
         <li className="pl-1 leading-relaxed" {...rest}>
-          {card ?? rest.children}
+          {typeof xPostUrl === "string" ? xPostEmbed(xPostUrl) : (card ?? rest.children)}
         </li>
       );
     },
@@ -335,6 +350,27 @@ export function MarkdownRenderer({
     );
   }
 
+  return components;
+}
+
+/**
+ * 記事本文の Markdown を表示する。
+ * 公開ページと管理画面のプレビューで同じ見た目になるよう、両方からこのコンポーネントを使う。
+ */
+export function MarkdownRenderer({
+  content,
+  openLinksInNewTab = false,
+  resolveImageSrc,
+  variant = "article",
+  linkPreviews,
+}: MarkdownRendererProps) {
+  // 部品が描画のたびに新しい関数になると、React が別の部品とみなして中身を作り直す。
+  // 管理画面のプレビューで 1 文字入力するたびに X の埋め込みが読み込み直されないよう、props が変わるまで同じ部品を使う
+  const components = useMemo(
+    () => createComponents({ openLinksInNewTab, resolveImageSrc, variant, linkPreviews }),
+    [openLinksInNewTab, resolveImageSrc, variant, linkPreviews],
+  );
+
   return (
     <ReactMarkdown
       remarkPlugins={[remarkGfm, remarkMath]}
@@ -346,7 +382,9 @@ export function MarkdownRenderer({
         [rehypeSanitize, markdownSanitizeSchema],
         rehypePrefixFragmentLinks,
         rehypeAllowedIframes,
-        ...(variant === "article" ? [rehypeArticleHeadingLevels, rehypeMarkLinkCards] : []),
+        ...(variant === "article"
+          ? [rehypeArticleHeadingLevels, rehypeMarkLinkCards, rehypeMarkXPostEmbeds]
+          : []),
         rehypeKatex,
       ]}
       components={components}

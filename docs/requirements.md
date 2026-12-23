@@ -133,7 +133,7 @@
 - カテゴリは `notice`（お知らせ）または `column`（コラム）とする
 - 記事本文はGitHub Flavored Markdown、HTML（許可リストにある要素・属性のみ。8章を参照）、数式、コードブロックに対応する
 - 外部リンクは新しいタブで開き、内部リンクはNext.jsのLinkを使用する。文章の中に書いた長いURLがスマホ幅で本文からはみ出さないよう、リンクはどこでも折り返せるようにする（`overflow-wrap: anywhere`）
-- 本文にURLだけを書いた段落（`https://...` または `<https://...>` だけの段落）は、リンク先のOGP（タイトル・説明・画像）を使ったリンクカードで表示する。日本語を含むURL（パスやドメイン）もカードにする。箇条書き（番号付きを含む）・引用の中の、URLだけを書いた項目・段落もカードにする（入れ子の中では上下の余白を小さくする）。`[文字](URL)` のように文字を付けたリンクや、文章の中のURLはカードにしない。カードの高さは文字の量で決まり、リンク先の画像は比率にかかわらず枠に合わせて切り抜く。OGPは記事ページを作るビルドのときに取得し（`features/news/linkPreview.ts`。Next.jsのfetchのキャッシュは使わない）、取得できなかったURL（タイムアウト5秒・エラー・HTML以外・タイトルなし・内部のアドレス）は、ビルドを止めずに警告を出し、文字のリンクのまま表示する。サイト名にはリンク先が名乗る名前ではなくURLのホスト名を表示し、画像はhttpsのものだけを使う
+- 本文にURLだけを書いた段落（`https://...` または `<https://...>` だけの段落）は、リンク先のOGP（タイトル・説明・画像）を使ったリンクカードで表示する。日本語を含むURL（パスやドメイン）もカードにする。箇条書き（番号付きを含む）・引用の中の、URLだけを書いた項目・段落もカードにする（入れ子の中では上下の余白を小さくする）。`[文字](URL)` のように文字を付けたリンクや、文章の中のURLはカードにしない。カードの高さは文字の量で決まり、リンク先の画像は比率にかかわらず枠に合わせて切り抜く。OGPは記事ページを作るビルドのときに取得し（`features/news/linkPreview.ts`。Next.jsのfetchのキャッシュは使わない）、取得できなかったURL（タイムアウト5秒・エラー・HTML以外・タイトルなし・内部のアドレス）は、ビルドを止めずに警告を出し、文字のリンクのまま表示する。サイト名にはリンク先が名乗る名前ではなくURLのホスト名を表示し、画像はhttpsのものだけを使う。ただし、Xの投稿のURL（`x.com`・`twitter.com`）だけを書いた段落・項目は、リンクカードではなくXの公式ウィジェットで表示する（OGPも取得しない）。ウィジェットを読み込めないとき（`platform.twitter.com` への通信が止められているときなど）は、本文のリンクと同じ見た目の投稿へのリンクを表示する
 - 本文の画像は、1枚目も含めてすべて遅延読み込み（`loading="lazy"`）にする。lazyでない画像にはReactがプリロードを出力し、記事一覧のリンクが記事ページを先読みしたときに、開いていない記事の画像まで読み込まれるため
 - 存在しないslugは404とする
 - 記事ごとにタイトル、概要、画像、パスを使用してメタデータを生成する
@@ -187,6 +187,7 @@
    - 未送信の内容があるときは、ページを離れる前に確認を出す
    - 本文に相対パスなど表示できない画像があるときは、エディタの上部に警告を出し、プレビューでも読み込まない
    - 本文にURLだけを書いた段落は、公開後のページと同じくプレビューでもリンクカードで表示する。ブラウザからは他のサイトのHTMLを読めない（CORS）ため、入力が0.8秒止まったら、Server Action（`fetchLinkPreviewsAction`。ログインしていなければ何も返さない）でOGPを取得する。1回に取得するURLは10件まで（Workers Freeプランは1リクエストで外部へのリクエストが50件までで、リダイレクトも1件と数えるため）。10件を超えるときは、取得が終わったら続けて残りを取得する。一度取りに行ったURLは、失敗したものも含めて取り直さない
+   - XのURLだけを書いた段落・項目は、公開後のページと同じくプレビューでもXの公式ウィジェットで表示する。文字の入力では表示済みの埋め込みを読み込み直さない（URLを書き換えたときは新しい投稿を読み込む）。段落の追加、画像の挿入、リンクカードの情報の取得では、読み込み直すことがある。XのURLはカードにしないため、OGPを取得しない
 7. 投稿時にMarkdownファイルと画像をGitHub APIへ送信する
 8. 記事追加用ブランチとPull Requestを作成し、管理者の承認後に公開する
 
@@ -343,7 +344,7 @@ docs/                   ドキュメント
 - `GITHUB_TOKEN` は対象リポジトリのみを対象にしたFine-grained Personal Access Tokenとし、権限は Contents: Read and write と Pull requests: Read and write だけにする。**Workflows権限は付与しない**（付与しないことで、万一 `.github/workflows/` への書き込みが試みられてもGitHub側で拒否される）
 - GitHub Actionsのワークフローは、必要な権限だけを `permissions` で指定する。秘密情報を扱うワークフローや CI で使うツールは、実行時に最新版を取得せず、`package-lock.json` や digest でバージョンと中身を固定したものを使う。アクション（`uses:`）は後から付け替えられるタグではなく、コミット SHA で指定する（バージョンは `# v7.0.1` のようにコメントで書く）。秘密情報を扱うワークフローでは、必要なツールだけを専用の lockfile から install スクリプトを実行せずに入れる
 - 記事のfrontmatterはYAMLだけを読み込む（`features/news/articles.ts`）。`gray-matter` は `---js` と書くとfrontmatterをJavaScriptとして実行するため、記事だけのPRでビルド中にコードを動かせないよう、JavaScript・JSONのエンジンを無効にしている
-- 記事本文のHTMLは、PRのレビューの見落としがそのままXSSにならないよう、許可リスト（`components/markdown/sanitizeSchema.ts`）にある要素・属性だけを描画する。`<script>`・`<style>`・`on*` 属性・`style` 属性・`javascript:` のURLなどは描画しない。iframeは許可したURL（現在はSpotifyの埋め込み）のものだけを表示し、新しいサービスを埋め込むときは許可リストに追加する。iframeの `allow` 属性は記事側の値を使わず、`sanitizeSchema.ts` の `IFRAME_ALLOW` を固定で付ける。id・name には既定どおり `user-content-` を付け（DOM clobbering対策）、ページ内リンク（`#...`）の飛び先もそれに合わせる
+- 記事本文のHTMLは、PRのレビューの見落としがそのままXSSにならないよう、許可リスト（`components/markdown/sanitizeSchema.ts`）にある要素・属性だけを描画する。`<script>`・`<style>`・`on*` 属性・`style` 属性・`javascript:` のURLなどは描画しない。iframeは許可したURL（現在はSpotifyとYouTubeの埋め込み）のものだけを表示し、新しいサービスを埋め込むときは許可リストに追加する。Xの投稿URLを単独で記載した場合は、記事HTMLのスクリプトを実行せず、描画側から公式ウィジェットを読み込んで埋め込む。iframeの `allow` 属性は記事側の値を使わず、`sanitizeSchema.ts` の `IFRAME_ALLOW` を固定で付ける。id・name には既定どおり `user-content-` を付け（DOM clobbering対策）、ページ内リンク（`#...`）の飛び先もそれに合わせる
 - 記事のリンクカードのOGPの取得（`features/news/linkPreview.ts`）は、管理画面から任意のURLを取りに行かせられるため、`localhost`・`*.local`・`*.internal`・プライベートやループバックなどのIPv4アドレス・IPv6アドレスを直接書いたURLには接続しない。リダイレクトは自動で追わず、移動先を毎回同じ条件で確かめる（最大5回）。HTMLは `</head>` まで（最大1MB）しか読まない。名前解決の結果が内部のアドレスになるホスト名（DNSリバインディング）は防げないが、本番のWorkersからは内部のネットワークに届かない（推定）
 - 全ページに `X-Content-Type-Options: nosniff`、`Referrer-Policy: strict-origin-when-cross-origin`、`Content-Security-Policy: frame-ancestors 'none'`、`X-Frame-Options: DENY` を付け、他サイトのiframeに埋め込ませない（値は `lib/securityHeaders.ts`。`next.config.ts` の `headers()` で付ける）
 - 管理画面（`/admin` 配下）は `X-Robots-Tag: noindex, nofollow` とmetadataの `robots` で検索結果に載せない

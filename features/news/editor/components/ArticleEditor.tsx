@@ -4,6 +4,7 @@ import { AlertCircle, ImagePlus, Loader2, Send } from "lucide-react";
 import { useActionState, useRef, useState } from "react";
 
 import { MarkdownRenderer } from "@/components/markdown/MarkdownRenderer";
+import { buttonClassName } from "@/components/ui/Button";
 import { publishArticleAction } from "@/features/news/editor/actions";
 import { filterReferencedImages } from "@/features/news/editor/articleFile";
 import { ArticleMetaFields } from "@/features/news/editor/components/ArticleMetaFields";
@@ -112,7 +113,11 @@ export function ArticleEditor() {
           type="submit"
           form="publish-form"
           disabled={isPending || isProcessing}
-          className="flex shrink-0 items-center gap-2 rounded-xl bg-brand-700 px-4 py-2.5 text-sm font-bold whitespace-nowrap text-white shadow-lg shadow-brand-200 transition-all hover:-translate-y-0.5 hover:bg-brand-600 active:translate-y-0 disabled:opacity-50 md:px-6 md:text-base"
+          className={buttonClassName({
+            variant: "solid",
+            size: "sm",
+            className: "shrink-0 whitespace-nowrap",
+          })}
         >
           {isPending ? <Loader2 className="animate-spin" size={20} /> : <Send size={20} />}
           {isPending ? "送信中..." : "投稿リクエストを送信"}
