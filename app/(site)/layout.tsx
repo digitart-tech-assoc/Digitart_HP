@@ -5,6 +5,8 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { SAGAMIHARA_FES_2026 } from "@/features/festival/data";
 import { getAllArticles } from "@/features/news/articles";
 import {
+  AOYAMA_INITIATIVE_PATH,
+  AOYAMA_INITIATIVE_TITLE,
   ORGANIZATION_ID,
   SAGAMIHARA_FES_2026_PATH,
   SITE_ALTERNATE_NAMES,
@@ -96,6 +98,7 @@ function getPageTitles(): Record<string, string> {
       getAllArticles().map((article) => [`/news/${article.slug}`, article.title]),
     ),
     [SAGAMIHARA_FES_2026_PATH]: SAGAMIHARA_FES_2026.title,
+    [AOYAMA_INITIATIVE_PATH]: AOYAMA_INITIATIVE_TITLE,
   };
 }
 

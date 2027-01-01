@@ -1,0 +1,424 @@
+/*
+ * 青山強化宣言のページの、ヒーローより下のイラストとカードの動き。
+ * イラストの SVG（public/images/aoyama-initiative/）は要素に style="animation: aoyama-ill-…" を書いているので、
+ * その名前のアニメーションをここで定義する。ほかのページのアニメーションと名前がぶつからないよう、aoyama-ill- を付けている
+ */
+
+/* ── イラスト（.aoyama-ill） ──────────────────────────── */
+
+/* 伸び縮み・揺れは、要素の足元を軸にする */
+.aoyama-ill .g {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+.aoyama-ill {
+  display: block;
+  height: auto;
+  overflow: visible;
+}
+
+@keyframes aoyama-ill-blink {
+  0%,
+  90%,
+  100% {
+    transform: scaleY(1);
+  }
+  94% {
+    transform: scaleY(0.1);
+  }
+}
+@keyframes aoyama-ill-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+@keyframes aoyama-ill-breathe {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(0.8);
+  }
+}
+/* 入口の光。色は join.svg と同じ値を @theme に置いたトークンで参照する */
+@keyframes aoyama-ill-doorGlow {
+  0%,
+  100% {
+    fill: var(--color-aoyama-door-glow);
+  }
+  50% {
+    fill: var(--color-white);
+  }
+}
+@keyframes aoyama-ill-draw {
+  0% {
+    stroke-dashoffset: 100;
+    opacity: 1;
+  }
+  40%,
+  85% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+@keyframes aoyama-ill-drop {
+  0% {
+    transform: translateY(-70px);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  32%,
+  86% {
+    transform: none;
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+    opacity: 0;
+  }
+}
+@keyframes aoyama-ill-enter {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  82% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--ex), var(--ey));
+    opacity: 0;
+  }
+}
+@keyframes aoyama-ill-pop {
+  0%,
+  8% {
+    transform: scale(0);
+  }
+  18%,
+  85% {
+    transform: scale(1);
+  }
+  100% {
+    transform: scale(0);
+  }
+}
+@keyframes aoyama-ill-rise {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+@keyframes aoyama-ill-twinkle {
+  0%,
+  100% {
+    opacity: 0.15;
+    transform: scale(0.5);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes aoyama-ill-typing {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes aoyama-ill-walk {
+  0% {
+    transform: translateX(0);
+    opacity: 0;
+  }
+  6% {
+    opacity: 1;
+  }
+  92% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(var(--wx));
+    opacity: 0;
+  }
+}
+@keyframes aoyama-ill-wave {
+  0%,
+  100% {
+    transform: skewY(0);
+  }
+  50% {
+    transform: skewY(-8deg);
+  }
+}
+
+/* ── 所属のカード・紹介のシート ────────────────────────── */
+
+/* どちらのカードも選んでいない間、押せることが伝わるよう、ときどき小さく揺らす */
+.aoyama-wiggle {
+  animation: aoyama-wiggle 3s ease-in-out infinite;
+}
+@keyframes aoyama-wiggle {
+  0%,
+  86%,
+  100% {
+    rotate: 0deg;
+  }
+  90% {
+    rotate: -1.5deg;
+  }
+  95% {
+    rotate: 1.5deg;
+  }
+}
+
+/* 所属のカードを選んで開いた案内 */
+.aoyama-panel-in {
+  animation: aoyama-panel-in 0.5s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+@keyframes aoyama-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+/* 先輩のカードを選んで開いた紹介 */
+.aoyama-sheet-in {
+  animation: aoyama-sheet-in 0.6s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+@keyframes aoyama-sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.98);
+  }
+}
+
+/* ── 放課後の定例までの時間割（features/aoyama/components/PopInRows.tsx）。スマホ幅だけ ── */
+
+/* data-armed は JS が動いてから付く。付くまでは、すべて見える状態にしておく */
+[data-armed] > :not([data-shown]) :is(.aoyama-pop, .aoyama-finale-card) {
+  opacity: 0;
+}
+
+/* 1限〜5限: その場で小さく弾んで出る */
+[data-shown] .aoyama-pop {
+  animation: aoyama-pop 0.45s var(--pop-delay, 0ms) both;
+}
+@keyframes aoyama-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(16px) scale(0.8);
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(-3px) scale(1.04);
+    animation-timing-function: ease-in-out;
+  }
+  100% {
+    transform: none;
+  }
+}
+
+/* 放課後: ひと呼吸おいてから、カードが大きく飛び出し、輪と四角が広がる */
+.aoyama-finale {
+  --finale-delay: calc(var(--pop-delay, 0ms) + 220ms);
+}
+.aoyama-finale[data-shown] .aoyama-pop {
+  animation-delay: var(--finale-delay);
+}
+.aoyama-finale[data-shown] .aoyama-finale-card {
+  animation: aoyama-finale-card 0.75s var(--finale-delay) both;
+}
+@keyframes aoyama-finale-card {
+  0% {
+    opacity: 0;
+    transform: scale(0.3) rotate(-5deg);
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
+  }
+  20% {
+    opacity: 1;
+  }
+  42% {
+    transform: scale(1.12) rotate(1.5deg);
+    animation-timing-function: ease-in-out;
+  }
+  68% {
+    transform: scale(0.97) rotate(-0.5deg);
+    animation-timing-function: ease-in-out;
+  }
+  100% {
+    transform: none;
+  }
+}
+
+/* 輪と四角は演出の間だけ見せる。広がり始めるのは、カードがいちばん大きくなるころ */
+.aoyama-finale-ring,
+.aoyama-finale-spark {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.aoyama-finale-ring {
+  inset: 0;
+  border: 3px solid var(--color-brand-400);
+  border-radius: 22px;
+}
+.aoyama-finale[data-shown] .aoyama-finale-ring {
+  animation: aoyama-finale-ring 0.8s calc(var(--finale-delay) + 220ms)
+    cubic-bezier(0.1, 0.7, 0.3, 1);
+}
+.aoyama-finale[data-shown] .aoyama-finale-ring + .aoyama-finale-ring {
+  animation-delay: calc(var(--finale-delay) + 360ms);
+}
+@keyframes aoyama-finale-ring {
+  from {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.22, 1.6);
+  }
+}
+.aoyama-finale-spark {
+  width: 10px;
+  height: 10px;
+  margin: -5px;
+}
+.aoyama-finale[data-shown] .aoyama-finale-spark {
+  animation: aoyama-finale-spark 0.85s calc(var(--finale-delay) + 200ms)
+    cubic-bezier(0.1, 0.7, 0.3, 1);
+}
+@keyframes aoyama-finale-spark {
+  0% {
+    opacity: 1;
+    transform: scale(0.4);
+  }
+  55% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--sx), var(--sy)) rotate(160deg) scale(1);
+  }
+}
+
+/* ── 先輩のカード（features/aoyama/components/SenpaiDeck.tsx）。PC 幅だけ（スマホ幅は名簿） ── */
+
+/* 中央で扇のように広げる。選ぶと左に寄せて重ね、右に紹介を開く */
+@media (width >= 64rem) {
+  .aoyama-deck {
+    position: relative;
+    height: 400px;
+  }
+  .aoyama-deck-card {
+    position: absolute;
+    top: 40px;
+    left: 50%;
+    z-index: 1;
+    margin-left: -115px;
+    transition:
+      transform 0.7s cubic-bezier(0.3, 1.35, 0.5, 1),
+      opacity 0.4s,
+      filter 0.4s,
+      box-shadow 0.4s;
+  }
+  .aoyama-deck-card[data-pos="1"] {
+    z-index: 2;
+  }
+  .aoyama-deck[data-selected] .aoyama-deck-card:not([aria-expanded="true"]) {
+    opacity: 0.55;
+    filter: grayscale(0.5);
+  }
+
+  /* 選ぶ前: 3枚を横に広げる */
+  .aoyama-deck:not([data-selected]) .aoyama-deck-card[data-pos="0"] {
+    transform: translateX(-270px) rotate(-6deg);
+  }
+  .aoyama-deck:not([data-selected]) .aoyama-deck-card[data-pos="1"] {
+    transform: translateY(-12px);
+  }
+  .aoyama-deck:not([data-selected]) .aoyama-deck-card[data-pos="2"] {
+    transform: translateX(270px) rotate(6deg);
+  }
+  .aoyama-deck:not([data-selected]) .aoyama-deck-card[data-pos="0"]:hover {
+    transform: translateX(-270px) translateY(-16px) rotate(-3deg);
+  }
+  .aoyama-deck:not([data-selected]) .aoyama-deck-card[data-pos="1"]:hover {
+    transform: translateY(-26px);
+  }
+  .aoyama-deck:not([data-selected]) .aoyama-deck-card[data-pos="2"]:hover {
+    transform: translateX(270px) translateY(-16px) rotate(3deg);
+  }
+
+  /* 選んだ後: 重ねて扇にし、選んだカードを持ち上げる */
+  .aoyama-deck[data-selected] .aoyama-deck-card[data-pos="0"] {
+    transform: translateX(-120px) rotate(-11deg);
+  }
+  .aoyama-deck[data-selected] .aoyama-deck-card[data-pos="1"] {
+    transform: translateY(-8px);
+  }
+  .aoyama-deck[data-selected] .aoyama-deck-card[data-pos="2"] {
+    transform: translateX(120px) rotate(11deg);
+  }
+  .aoyama-deck-card[aria-expanded="true"] {
+    z-index: 5;
+    box-shadow: 0 34px 60px -22px color-mix(in srgb, var(--color-slate-900) 60%, transparent);
+  }
+  .aoyama-deck[data-selected] .aoyama-deck-card[data-pos="0"][aria-expanded="true"] {
+    transform: translateX(-90px) translateY(-26px) rotate(-3deg) scale(1.07);
+  }
+  .aoyama-deck[data-selected] .aoyama-deck-card[data-pos="1"][aria-expanded="true"] {
+    transform: translateY(-30px) scale(1.07);
+  }
+  .aoyama-deck[data-selected] .aoyama-deck-card[data-pos="2"][aria-expanded="true"] {
+    transform: translateX(90px) translateY(-26px) rotate(3deg) scale(1.07);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aoyama-ill *,
+  [data-shown] *,
+  .aoyama-wiggle,
+  .aoyama-panel-in,
+  .aoyama-sheet-in {
+    animation: none !important;
+  }
+  .aoyama-deck-card {
+    transition: none;
+  }
+}
+
+/* 画面外にあるイラスト・カードの無限アニメーションを止め、見えない部分の再描画を防ぐ（PauseOffscreenAnimations） */
+.aoyama-ill[data-offscreen] *,
+.aoyama-wiggle[data-offscreen] {
+  animation-play-state: paused !important;
+}
+
+@media (scripting: enabled) {
+  .aoyama-door-panels[data-closed] {
+    display: none;
+  }
+}

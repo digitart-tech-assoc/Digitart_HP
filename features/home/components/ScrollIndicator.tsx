@@ -28,9 +28,10 @@ export function ScrollIndicator() {
     };
   }, []);
 
+  // 高さの低い画面では、ヒーローのお知らせに重なってタップを遮るため表示しない
   return (
     <div
-      className="absolute bottom-6 left-1/2 z-20 flex -translate-x-1/2 flex-col items-center gap-1.5 transition-opacity duration-300"
+      className="pointer-events-none absolute bottom-6 left-1/2 z-20 flex -translate-x-1/2 flex-col items-center gap-1.5 transition-opacity duration-300 [@media(max-height:779px)]:hidden"
       style={{ opacity }}
       aria-hidden="true"
     >
